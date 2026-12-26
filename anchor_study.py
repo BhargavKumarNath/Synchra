@@ -444,7 +444,7 @@ def build_jobs(name: str) -> list[dict]:
             "bits8": (24, 32, 40, 48, 64, 96),
             "bits12": (48, 64, 80, 96, 128, 192),
             "random": (64, 96, 128, 160, 192),
-            "bits20": (96, 128, 160, 192, 256, 384),
+            "bits20": (128, 160, 192, 224, 256, 384),
         }
         return [
             job(name, hidden=128, count=n, pair=p, data=d)

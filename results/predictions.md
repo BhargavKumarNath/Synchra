@@ -38,3 +38,11 @@ Rules, fixed now:
 - Order: the kernel predictions are run and committed before any student is measured on this grid.
 
 My numbers: main rule 12 of 15 held-out and 8 of 11 MLP conditions. The linear-teacher conditions (Exp 7b) are the most likely misses. The best baseline gets 8 of 15 or fewer. The claim is refuted if the main rule gets fewer than 12, or if a baseline does as well.
+
+## Added 2026-12-26, before any student of Experiment 11 (message length, gate 2a), kernel rows already in `results/price.jsonl`
+
+Price here is the full recipe (anchors, then task), 128 hidden units, 99% in all 6 swaps.
+- Bit pairs, 1 + n + n(n-1)/2: 37, 79, 137, 211 anchors at 8, 12, 16 and 20 bits. Linear growth from 128 at 16 bits: 68, 98, 128, 158. Counting, P/8: 273, 337, 401, 465.
+- Kernel: its error at 128 anchors and 16 bits (the price in Experiment 7) is about 0.085. The same error is reached at 28, 80 and 224 anchors at 8, 12 and 20 bits.
+- My bet on the grid: 32 at 8 bits, 80 at 12, 128 at 16, 224 at 20. Growth is faster than linear: the price at 20 bits is at least 5 times the price at 8 bits. Refuted if it is 3 times or less (linear growth predicts 2.3).
+- Every pair solves its own task at 99.9% or better, 20 bits included. If not, that length is reported as not trained, not as a price.
