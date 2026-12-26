@@ -13,3 +13,21 @@ warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be remo
 Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 2571.74it/s]
 Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1331.55it/s]
 {'kind': 'bridge linear', 'from': 4, 'to': 5, 'count': 16384, 'exact': 0.00048828125, 'slots': [0.2451171875, 0.1920166015625, 0.107177734375, 0.1578369140625]}
+{'kind': 'bridge mlp', 'from': 4, 'to': 5, 'count': 16384, 'exact': 0.854736328125, 'slots': [0.9478759765625, 0.945556640625, 0.9610595703125, 0.9906005859375]}
+{'kind': 'late refit', 'from': 4, 'to': 5, 'count': 16384, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1196.87it/s]
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1294.70it/s]
+{'kind': 'bridge linear', 'from': 5, 'to': 4, 'count': 16384, 'exact': 0.0009765625, 'slots': [0.1585693359375, 0.172119140625, 0.12060546875, 0.2916259765625]}
+{'kind': 'bridge mlp', 'from': 5, 'to': 4, 'count': 16384, 'exact': 0.89111328125, 'slots': [0.9718017578125, 0.96826171875, 0.9554443359375, 0.9892578125]}
+{'kind': 'late refit', 'from': 5, 'to': 4, 'count': 16384, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1052.64it/s]
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1220.31it/s]
+{'kind': 'bridge linear', 'from': 6, 'to': 7, 'count': 16384, 'exact': 0.0003662109375, 'slots': [0.2059326171875, 0.02392578125, 0.099609375, 0.214111328125]}
+{'kind': 'bridge mlp', 'from': 6, 'to': 7, 'count': 16384, 'exact': 0.9095458984375, 'slots': [0.9676513671875, 0.9755859375, 0.9732666015625, 0.9901123046875]}
+{'kind': 'late refit', 'from': 6, 'to': 7, 'count': 16384, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1183.06it/s]
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1268.75it/s]
+{'kind': 'bridge linear', 'from': 7, 'to': 6, 'count': 16384, 'exact': 0.0001220703125, 'slots': [0.2464599609375, 0.0394287109375, 0.0614013671875, 0.122314453125]}
+{'kind': 'bridge mlp', 'from': 7, 'to': 6, 'count': 16384, 'exact': 0.755615234375, 'slots': [0.95166015625, 0.918212890625, 0.921630859375, 0.935302734375]}
+{'kind': 'late refit', 'from': 7, 'to': 6, 'count': 16384, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
