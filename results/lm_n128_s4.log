@@ -10,3 +10,5 @@ n128 s4 step 1750 loss 0.0535 exact 0.9678 slots [0.995, 0.979, 0.997, 0.997] 26
 n128 s4 step 2000 loss 0.0237 exact 0.9873 slots [0.999, 0.99, 1.0, 0.998] 3012s
 n128 s4 step 2250 loss 0.0069 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 3429s
 n128 s4 step 2500 loss 0.0043 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 3836s
+n128 s4 step 2750 loss 0.0030 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 4211s
+n128 s4 step 3000 loss 0.0027 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 4606s

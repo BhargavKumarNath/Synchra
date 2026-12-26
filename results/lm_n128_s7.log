@@ -10,3 +10,5 @@ n128 s7 step 1750 loss 0.0207 exact 0.9893 slots [0.999, 0.993, 1.0, 0.997] 2629
 n128 s7 step 2000 loss 0.0173 exact 0.9922 slots [0.996, 0.996, 1.0, 1.0] 3026s
 n128 s7 step 2250 loss 0.0055 exact 0.9990 slots [1.0, 0.999, 1.0, 1.0] 3454s
 n128 s7 step 2500 loss 0.0031 exact 0.9990 slots [1.0, 0.999, 1.0, 1.0] 3861s
+n128 s7 step 2750 loss 0.0026 exact 0.9990 slots [1.0, 0.999, 1.0, 1.0] 4229s
+n128 s7 step 3000 loss 0.0026 exact 0.9990 slots [1.0, 0.999, 1.0, 1.0] 4622s

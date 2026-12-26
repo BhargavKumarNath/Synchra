@@ -10,3 +10,5 @@ n128 s6 step 1750 loss 0.0288 exact 0.9727 slots [1.0, 0.991, 0.982, 0.999] 2640
 n128 s6 step 2000 loss 0.0268 exact 0.9785 slots [0.999, 0.997, 0.995, 0.987] 3040s
 n128 s6 step 2250 loss 0.0073 exact 0.9980 slots [1.0, 1.0, 0.998, 1.0] 3461s
 n128 s6 step 2500 loss 0.0036 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 3862s
+n128 s6 step 2750 loss 0.0041 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 4236s
+n128 s6 step 3000 loss 0.0025 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 4622s

@@ -197,3 +197,39 @@ warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be remo
 {'kind': 'anchors only', 'from': 1, 'to': 3, 'count': 512, 'rmse': 0.06688164919614792, 'exact': 0.96923828125, 'slots': [0.985595703125, 0.9876708984375, 0.9954833984375, 0.999755859375]}
 warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
 Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1332.41it/s]
+{'kind': 'anchors only', 'from': 2, 'to': 3, 'count': 512, 'rmse': 0.054317180067300797, 'exact': 0.9915771484375, 'slots': [0.9998779296875, 0.99267578125, 0.9989013671875, 1.0]}
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1757.19it/s]
+{'kind': 'anchors only', 'from': 4, 'to': 3, 'count': 512, 'rmse': 0.05787919461727142, 'exact': 0.9884033203125, 'slots': [0.998779296875, 0.992431640625, 0.9959716796875, 0.9993896484375]}
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 2214.37it/s]
+{'kind': 'anchors only', 'from': 5, 'to': 3, 'count': 512, 'rmse': 0.05463184788823128, 'exact': 0.99560546875, 'slots': [0.999267578125, 0.99658203125, 0.9998779296875, 0.9998779296875]}
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1859.48it/s]
+{'kind': 'anchors only', 'from': 6, 'to': 3, 'count': 512, 'rmse': 0.0551445446908474, 'exact': 0.9952392578125, 'slots': [0.99951171875, 0.9967041015625, 0.999267578125, 0.999755859375]}
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1415.30it/s]
+{'kind': 'anchors only', 'from': 7, 'to': 3, 'count': 512, 'rmse': 0.05558180436491966, 'exact': 0.9906005859375, 'slots': [1.0, 0.9912109375, 0.99951171875, 0.9998779296875]}
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1688.52it/s]
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1103.61it/s]
+{'kind': 'late refit', 'from': 1, 'to': 2, 'count': 1024, 'exact': 0.989501953125, 'slots': [0.9930419921875, 0.9969482421875, 0.9993896484375, 1.0]}
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 957.32it/s]
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1038.37it/s]
+{'kind': 'bridge linear', 'from': 2, 'to': 1, 'count': 1024, 'exact': 0.0, 'slots': [0.1383056640625, 0.017822265625, 0.22314453125, 0.1396484375]}
+{'kind': 'bridge mlp', 'from': 2, 'to': 1, 'count': 1024, 'exact': 0.3897705078125, 'slots': [0.9556884765625, 0.5447998046875, 0.8631591796875, 0.8590087890625]}
+{'kind': 'late refit', 'from': 2, 'to': 1, 'count': 1024, 'exact': 0.9991455078125, 'slots': [0.9998779296875, 0.999267578125, 1.0, 1.0]}
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 924.47it/s]
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1241.27it/s]
+{'kind': 'bridge linear', 'from': 4, 'to': 5, 'count': 1024, 'exact': 0.0006103515625, 'slots': [0.2269287109375, 0.1868896484375, 0.103515625, 0.1685791015625]}
+{'kind': 'bridge mlp', 'from': 4, 'to': 5, 'count': 1024, 'exact': 0.6650390625, 'slots': [0.8389892578125, 0.8851318359375, 0.9136962890625, 0.979248046875]}
+{'kind': 'late refit', 'from': 4, 'to': 5, 'count': 1024, 'exact': 0.9967041015625, 'slots': [1.0, 0.996826171875, 1.0, 0.9998779296875]}
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1036.23it/s]
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 896.05it/s]
+{'kind': 'bridge linear', 'from': 5, 'to': 4, 'count': 1024, 'exact': 0.0006103515625, 'slots': [0.1549072265625, 0.1658935546875, 0.1046142578125, 0.283447265625]}
+{'kind': 'bridge mlp', 'from': 5, 'to': 4, 'count': 1024, 'exact': 0.65185546875, 'slots': [0.90380859375, 0.8348388671875, 0.875732421875, 0.971923828125]}
+{'kind': 'late refit', 'from': 5, 'to': 4, 'count': 1024, 'exact': 0.9993896484375, 'slots': [1.0, 0.9996337890625, 0.9998779296875, 0.9998779296875]}
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1266.78it/s]
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 955.43it/s]
