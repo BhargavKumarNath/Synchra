@@ -63,25 +63,51 @@ class Sender(nn.Module):
         return m + SIGMA * torch.randn_like(m) if self.training else m
 
 
-class HalfForward:
-    """The frozen LM, with its matrix products in fp16. Used for training only.
+def two_parts(x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    """x as a coarse and a fine bf16 number. Their sum is nearly exact."""
+    coarse = x.to(torch.bfloat16)
+    return coarse, (x - coarse.float()).to(torch.bfloat16)
 
-    bf16 is too coarse for this model: its gradient has a cosine of only 0.27 with
-    the full precision one. This version reaches 0.97 at 2.5 times the speed.
+
+def product(x: torch.Tensor, weight: tuple[torch.Tensor, torch.Tensor]) -> torch.Tensor:
+    a, b = two_parts(x)
+    out = F.linear(a, weight[0]).float()
+    return out.add_(F.linear(a, weight[1])).add_(F.linear(b, weight[0]))
+
+
+class FrozenLinear(torch.autograd.Function):
+    """A linear layer with fixed weights, from three fast bf16 products."""
+
+    @staticmethod
+    def forward(ctx, x, weight, transposed, bias):
+        ctx.transposed = transposed
+        return product(x, weight).add_(bias)
+
+    @staticmethod
+    def backward(ctx, grad):
+        return product(grad, ctx.transposed), None, None, None
+
+
+class FastForward:
+    """The frozen LM, with quick matrix products. Used for training only.
+
+    Plain bf16 is too coarse for this model: its gradient has a cosine of only 0.27
+    with the full precision one. fp16 reaches 0.96, and this version 0.999.
     """
 
     def __init__(self, lm: nn.Module, place: torch.Tensor, mask: torch.Tensor) -> None:
-        def half(layer: nn.Linear) -> tuple[torch.Tensor, torch.Tensor]:
-            return layer.weight.half(), layer.bias.half()
+        def parts(layer: nn.Linear) -> tuple:
+            w = layer.weight
+            return two_parts(w), two_parts(w.T.contiguous()), layer.bias
 
         self.layers = [
             (
                 x.input_layernorm,
                 x.post_attention_layernorm,
-                half(x.attention.query_key_value),
-                half(x.attention.dense),
-                half(x.mlp.dense_h_to_4h),
-                half(x.mlp.dense_4h_to_h),
+                parts(x.attention.query_key_value),
+                parts(x.attention.dense),
+                parts(x.mlp.dense_h_to_4h),
+                parts(x.mlp.dense_4h_to_h),
             )
             for x in lm.layers
         ]
@@ -99,14 +125,13 @@ class HalfForward:
     def __call__(self, x: torch.Tensor) -> torch.Tensor:
         n, length, _ = x.shape
         for norm1, norm2, qkv, dense, up, down in self.layers:
-            heads = F.linear(norm1(x).half(), *qkv).float().view(n, length, 8, 192)
+            heads = FrozenLinear.apply(norm1(x), *qkv).view(n, length, 8, 192)
             q, k, v = heads.transpose(1, 2).chunk(3, dim=-1)
-            # In full precision: this product overflows fp16.
             weight = self.turn(q) @ self.turn(k).transpose(-1, -2) / 8 + self.mask
             seen = (weight.softmax(dim=-1) @ v).transpose(1, 2).reshape(n, length, 512)
-            wide = F.gelu(F.linear(norm2(x).half(), *up))
-            x = x + F.linear(seen.half(), *dense).float()
-            x = x + F.linear(wide, *down).float()
+            wide = F.gelu(FrozenLinear.apply(norm2(x), *up))
+            x = x + FrozenLinear.apply(seen, *dense)
+            x = x + FrozenLinear.apply(wide, *down)
         return self.final(x)
 
 
@@ -131,7 +156,7 @@ class Receiver(nn.Module):
         )
         self.readout = nn.Linear(SOFT * 512, 64) if seed is None else None
         self.frozen = [] if seed is None else [sub.load_lm(seed)]  # not a submodule
-        self.half = True  # fp16 for training, off for scoring
+        self.quick = True  # quick products for training, off for scoring
         if seed is None:
             return
         tok, lm = sub.tokenizer(), self.frozen[0]
@@ -154,7 +179,7 @@ class Receiver(nn.Module):
         allowed &= torch.ones(size, size, dtype=torch.bool).tril()
         self.mask = torch.zeros(1, 1, size, size).masked_fill(~allowed, -1e9)
         self.place, self.last = torch.tensor(place)[None], last
-        self.fast = HalfForward(lm.gpt_neox, self.place, self.mask)
+        self.fast = FastForward(lm.gpt_neox, self.place, self.mask)
 
     def forward(self, m: torch.Tensor) -> torch.Tensor:
         soft = self.net(m).view(-1, SOFT, 512)
@@ -163,7 +188,7 @@ class Receiver(nn.Module):
         x = torch.cat(
             [soft * self.scale, self.questions.expand(len(soft), -1, -1)], dim=1
         )
-        if self.half:
+        if self.quick:
             at_end = self.fast(x)[:, self.last]
         else:
             out = self.frozen[0].gpt_neox(
@@ -183,9 +208,9 @@ def loss_fn(logits: torch.Tensor, slots: torch.Tensor) -> torch.Tensor:
 @torch.no_grad()
 def score(receiver: Receiver, m: torch.Tensor, messages: torch.Tensor) -> dict:
     """Share of messages with all 4 slots right, and with each slot right."""
-    receiver.half = False  # full precision for every reported number
+    receiver.quick = False  # full precision for every reported number
     guess = torch.cat([receiver(part).argmax(dim=2) for part in m.split(1024)])
-    receiver.half = True
+    receiver.quick = True
     right = guess == sub.slot_ids(messages)
     return {
         "exact": right.all(dim=1).double().mean().item(),
