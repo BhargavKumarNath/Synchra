@@ -68,3 +68,19 @@ Experiment 12 failed its gate with 11 of 15. These rules were chosen by looking 
 - Baselines: 155 for everything, and P/8.
 - Success for a rule: 12 of 14. The kernel claim holds only if A or B reaches 12 and beats rule C and both baselines.
 - My numbers: A 12, B 10, C 11, constant 7, P/8 4. The misses of C should be the correlated (markov) messages and the 10-bit ones.
+
+## Added 2026-12-26, before any language model student was trained (Experiment 13, gate 3)
+
+The training-free rules of Experiment 12b, applied to the linear adapter of Pythia-70m seeds 1, 2, 4, 5, 6 and 7 (rows of kind `predict` in `results/lm_handoff.jsonl`), for the anchors stage alone read by the teacher's receiver at 99%:
+- Rule A, kernel error at or below 0.065: not before 1,024 anchors. The error gets stuck near 0.09 from 128 to 384 and rises again near 512.
+- Rule B, 1% of the variance left open: 128.
+- Rule C, 1.3 x independent functions: 1.3 x 61 = 79.
+- Published pair formula (2611.20000), d (1 + 1/r) with d = 61 and r near 1: 122.
+
+What decides the key question, fixed now, for the full recipe (anchors, then task), 99% in all 6 swaps on held-out sentences:
+- "About 61, the idea carries over": 128 anchors or fewer. "About 513, it does not": more than 384. In between: partly.
+- My bet: 256. At 64 the median is between 40% and 90%. At 128 the median is 95% or more, but the worst swap is below 99%.
+- Zero-shot swap: below 0.1%. Linear bridge between codes: below 1% at every N. MLP bridge: below 10% at 256.
+- Late refit (A's sender refitted from its hidden states onto B's code, after training): 70 to 92% at 256, so below anchors first. If it matches anchors first within 2 points at the same N, then sharing before training has no advantage here, and I will say so.
+- Anchors stage alone at 256: 70 to 92%, so the task stage closes the gap.
+- Every student solves its own task at 99% or better.

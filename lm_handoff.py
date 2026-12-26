@@ -361,7 +361,7 @@ def anchors_only(seed: int, counts: tuple[int, ...]) -> None:
 def predict(seed: int, counts: tuple[int, ...]) -> None:
     """The rules of Experiment 12b for a linear adapter. Trains no student."""
     teacher, receiver = load_pair("base", TEACHER)
-    _, held = sub.split()
+    held = sub.split()[1][:2048]
     x = torch.cat([inputs(seed), torch.ones(65536, 1)], dim=1).double()
     with torch.no_grad():
         code = teacher(inputs(TEACHER)).double()
