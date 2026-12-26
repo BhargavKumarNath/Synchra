@@ -1,0 +1,19 @@
+  seed 3: stopped at step 5000
+  seed 1: stopped at step 5000
+  seed 2: stopped at step 5000
+anchors first  16: own A 100.000% B 100.000%  swap A->B 86.105% B->A 70.039%  overlap 97.248%
+  seed 1: stopped at step 6000
+  seed 2: stopped at step 5000
+anchors first  20: own A 100.000% B 100.000%  swap A->B 99.998% B->A 100.000%  overlap 99.926%
+  seed 1: stopped at step 6000
+  seed 2: stopped at step 6000
+anchors first 256: own A 100.000% B 100.000%  swap A->B 100.000% B->A 99.998%  overlap 99.986%
+  seed 1: stopped at step 6000
+  seed 2: stopped at step 6000
+anchors first  32: own A 100.000% B 100.000%  swap A->B 100.000% B->A 100.000%  overlap 99.991%
+  seed 1: stopped at step 6000
+  seed 2: stopped at step 6000
+anchors first  64: own A 100.000% B 100.000%  swap A->B 100.000% B->A 100.000%  overlap 99.972%
+  seed 1: stopped at step 7000
+  seed 2: stopped at step 7000
+anchors first   8: own A 100.000% B 100.000%  swap A->B 0.049% B->A 0.070%  overlap 51.847%

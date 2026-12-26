@@ -1,0 +1,19 @@
+  seed 3: stopped at step 5000
+  seed 2: stopped at step 6000
+anchors 256 seed 2: own 100.00%  reads teacher 49.97%  anchor rmse 0.0478
+    weight gap per input bit / teacher size: [0.0, 0.04, 0.11, 0.01, 0.12, 0.04, 0.01, 0.04, 0.54, 0.03, 0.02, 0.02, 0.03, 0.28, 0.03, 0.01]
+  seed 4: stopped at step 9000
+anchors 256 seed 4: own 100.00%  reads teacher 50.00%  anchor rmse 0.0413
+    weight gap per input bit / teacher size: [0.01, 0.07, 0.04, 0.04, 0.02, 0.02, 0.02, 0.01, 0.03, 0.05, 0.02, 0.5, 0.02, 0.02, 0.28, 0.02]
+  seed 5: stopped at step 5000
+anchors 256 seed 5: own 100.00%  reads teacher 100.00%  anchor rmse 0.0011
+    weight gap per input bit / teacher size: [0.0, 0.0, 0.0, 0.01, 0.01, 0.0, 0.0, 0.0, 0.0, 0.0, 0.01, 0.0, 0.0, 0.0, 0.0, 0.0]
+  seed 4: stopped at step 5000
+anchors  64 seed 4: own 100.00%  reads teacher 100.00%  anchor rmse 0.0013
+    weight gap per input bit / teacher size: [0.0, 0.01, 0.01, 0.01, 0.0, 0.0, 0.01, 0.0, 0.01, 0.0, 0.01, 0.01, 0.01, 0.0, 0.0, 0.0]
+  seed 5: stopped at step 7000
+anchors  64 seed 5: own 100.00%  reads teacher 79.86%  anchor rmse 0.0118
+    weight gap per input bit / teacher size: [0.01, 0.04, 0.1, 0.08, 0.03, 0.03, 0.03, 0.05, 0.07, 0.01, 0.35, 0.05, 0.01, 0.01, 0.02, 0.05]
+  seed 4: stopped at step 7000
+anchors  32 seed 4: own 100.00%  reads teacher 73.78%  anchor rmse 0.0078
+    weight gap per input bit / teacher size: [0.02, 0.14, 0.08, 0.13, 0.09, 0.06, 0.08, 0.03, 0.1, 0.01, 0.1, 0.09, 0.03, 0.01, 0.03, 0.02]

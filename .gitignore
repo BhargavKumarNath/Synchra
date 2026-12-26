@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+.vscode/
+.claude/settings.local.json
+results/.lock
+# Language model weights and cached activations: large, and can be rebuilt.
+hf_cache/
+activations/

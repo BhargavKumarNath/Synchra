@@ -1,0 +1,8 @@
+20 of 20 pairs to train
+teacher h0 random: own 100.000%, step 5000
+seeds      random h0   n=64   n/P  0.47 draw 123 pair [1, 2]  own 100.000%  swap 100.000% 100.000%  pre>T 100.00% 100.00%  rmseT 0.0023 0.0028  steps [6000, 5000] 189s
+seeds      random h0   n=16   n/P  0.12 draw 123 pair [1, 2]  own 100.000%  swap  86.636%  70.914%  pre>T  35.27%  27.34%  rmseT 0.0328 0.0445  steps [6000, 5000] 189s
+seeds      random h0   n=20   n/P  0.15 draw 123 pair [1, 2]  own 100.000%  swap  99.986% 100.000%  pre>T 100.00% 100.00%  rmseT 0.0095 0.0085  steps [6000, 5000] 191s
+seeds      random h0   n=32   n/P  0.24 draw 123 pair [1, 2]  own 100.000%  swap 100.000% 100.000%  pre>T 100.00% 100.00%  rmseT 0.0039 0.0029  steps [7000, 6000] 228s
+/Users/bhargavkumarnath/.local/share/uv/python/cpython-3.12.15-macos-aarch64-none/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '

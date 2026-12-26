@@ -1,0 +1,43 @@
+chance exact match = 1/65536 = 0.0015%
+  seed 3: stopped at step 5000
+  teacher exact 100.000%
+  seed 1: stopped at step 14000
+  seed 2: stopped at step 8000
+  anchors {'count': 20, 'rmse_A': 0.0032286790665239096, 'rmse_B': 0.006615809630602598, 'rmse_A_vs_B_all': 0.039341799914836884}
+
+[analog8_anchor20] pairs trained (236s)
+  own   {'A': 1.0, 'B': 1.0, 'A_noisy': 0.9999237060546875, 'B_noisy': 0.999755859375}
+  swap  {'A_to_B': 0.5102081298828125, 'B_to_A': 0.8497314453125, 'A_to_B_bits': 0.9632081985473633}
+  code  {'median_abs_m': 0.3266861140727997, 'frac_abs_m_over_0.95': 0.0, 'mean_best_match_corr': 0.9947420954704285, 'linear_readout_A': 0.006439208984375, 'linear_readout_B': 0.0089111328125, 'subspace_overlap': 0.9844416379928589}
+  linear   n=     4  exact   0.153%  noisy   0.154%  mse 1.3e-01
+  linear   n=     8  exact  14.562%  noisy  14.382%  mse 2.5e-02
+  linear   n=    16  exact  55.114%  noisy  54.812%  mse 1.9e-03
+  linear   n=    32  exact  56.989%  noisy  56.815%  mse 1.5e-03
+  linear   n=    64  exact  59.676%  noisy  59.324%  mse 1.1e-03
+  linear   n=   128  exact  62.092%  noisy  61.711%  mse 1.0e-03
+  linear   n=   256  exact  62.259%  noisy  61.867%  mse 9.8e-04
+  linear   n=  1024  exact  62.448%  noisy  62.060%  mse 9.6e-04
+  linear   n=  4096  exact  62.421%  noisy  62.040%  mse 9.5e-04
+  linear   n= 16384  exact  62.361%  noisy  62.004%  mse 9.5e-04
+  linear   n= 61440  exact  62.381%  noisy  61.907%  mse 9.4e-04
+  seed 1: stopped at step 6000
+  seed 2: stopped at step 4000
+  anchors {'count': 32, 'rmse_A': 0.0011602595914155245, 'rmse_B': 0.016518807038664818, 'rmse_A_vs_B_all': 0.02435683272778988}
+
+[analog8_anchor32] pairs trained (104s)
+  own   {'A': 1.0, 'B': 1.0, 'A_noisy': 1.0, 'B_noisy': 0.999359130859375}
+  swap  {'A_to_B': 0.6043548583984375, 'B_to_A': 0.99322509765625, 'A_to_B_bits': 0.9395837783813477}
+  code  {'median_abs_m': 0.32724717259407043, 'frac_abs_m_over_0.95': 0.0, 'mean_best_match_corr': 0.9979763031005859, 'linear_readout_A': 0.006439208984375, 'linear_readout_B': 0.006591796875, 'subspace_overlap': 0.9899200797080994}
+  linear   n=     4  exact   0.267%  noisy   0.256%  mse 1.0e-01
+  linear   n=     8  exact  14.900%  noisy  14.723%  mse 6.2e-02
+  linear   n=    16  exact  67.679%  noisy  67.485%  mse 1.1e-03
+  linear   n=    32  exact  64.089%  noisy  64.075%  mse 6.9e-04
+  linear   n=    64  exact  69.809%  noisy  69.663%  mse 5.9e-04
+  linear   n=   128  exact  68.458%  noisy  68.485%  mse 5.0e-04
+  linear   n=   256  exact  68.487%  noisy  68.489%  mse 4.7e-04
+  linear   n=  1024  exact  68.606%  noisy  68.596%  mse 4.6e-04
+  linear   n=  4096  exact  68.547%  noisy  68.614%  mse 4.5e-04
+  linear   n= 16384  exact  68.777%  noisy  68.767%  mse 4.5e-04
+  linear   n= 61440  exact  68.373%  noisy  68.455%  mse 4.6e-04
+
+Saved results.json and plots in /Users/bhargavkumarnath/dev/learning/communication/results

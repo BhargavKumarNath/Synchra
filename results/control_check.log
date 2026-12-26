@@ -1,0 +1,10 @@
+chance exact match = 1/65536 = 0.0015%
+  seed 1: stopped at step 5000
+  seed 2: stopped at step 7000
+
+[analog8] pairs trained (125s)
+  own   {'A': 1.0, 'B': 1.0, 'A_noisy': 0.9999847412109375, 'B_noisy': 1.0}
+  swap  {'A_to_B': 0.0, 'B_to_A': 0.0, 'A_to_B_bits': 0.4950122833251953}
+  code  {'median_abs_m': 0.32728639245033264, 'frac_abs_m_over_0.95': 0.0, 'mean_best_match_corr': 0.42410334944725037, 'linear_readout_A': 0.0074920654296875, 'linear_readout_B': 0.007781982421875, 'subspace_overlap': 0.46289560198783875}
+
+Saved results.json and plots in /Users/bhargavkumarnath/dev/learning/communication/results

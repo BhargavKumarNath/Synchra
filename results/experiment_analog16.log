@@ -1,0 +1,50 @@
+chance exact match = 1/65536 = 0.0015%
+  seed 1: stopped at step 14000
+  seed 2: stopped at step 2000
+
+[analog16] pairs trained (89s)
+  own   {'A': 1.0, 'B': 1.0, 'A_noisy': 1.0, 'B_noisy': 1.0}
+  swap  {'A_to_B': 4.57763671875e-05, 'B_to_A': 0.0, 'A_to_B_bits': 0.4989032745361328}
+  code  {'median_abs_m': 0.3809886872768402, 'frac_abs_m_over_0.95': 0.000484466552734375, 'mean_best_match_corr': 0.5226767063140869}
+  linear   n=     4  exact   0.036%  noisy   0.037%  mse 2.4e-01
+  linear   n=     8  exact   1.622%  noisy   1.628%  mse 1.7e-01
+  linear   n=    16  exact  26.394%  noisy  26.317%  mse 1.2e-01
+  linear   n=    32  exact  94.369%  noisy  94.317%  mse 2.6e-02
+  linear   n=    64  exact  99.611%  noisy  99.589%  mse 1.5e-02
+  linear   n=   128  exact  99.721%  noisy  99.718%  mse 1.3e-02
+  linear   n=   256  exact  99.785%  noisy  99.782%  mse 1.2e-02
+  linear   n=  1024  exact  99.805%  noisy  99.805%  mse 1.1e-02
+  linear   n=  4096  exact  99.810%  noisy  99.819%  mse 1.1e-02
+  linear   n= 16384  exact  99.816%  noisy  99.823%  mse 1.1e-02
+  linear   n= 61440  exact  99.845%  noisy  99.854%  mse 1.1e-02
+  mlp64    n=     4  exact   0.033%  noisy   0.032%  mse 2.3e-01
+  mlp64    n=     8  exact   1.004%  noisy   0.992%  mse 1.8e-01
+  mlp64    n=    16  exact  19.011%  noisy  18.941%  mse 9.5e-02
+  mlp64    n=    32  exact  66.554%  noisy  66.382%  mse 4.7e-02
+  mlp64    n=    64  exact  79.551%  noisy  79.351%  mse 4.0e-02
+  mlp64    n=   128  exact  60.847%  noisy  60.727%  mse 6.2e-02
+  mlp64    n=   256  exact  95.887%  noisy  95.828%  mse 2.4e-02
+  mlp64    n=  1024  exact  99.774%  noisy  99.748%  mse 9.5e-03
+  mlp64    n=  4096  exact  99.805%  noisy  99.797%  mse 8.7e-03
+  mlp64    n= 16384  exact  99.828%  noisy  99.819%  mse 7.9e-03
+  mlp64    n= 61440  exact  99.902%  noisy  99.870%  mse 7.8e-03
+  mlp1024  n=     4  exact   0.056%  noisy   0.054%  mse 2.3e-01
+  mlp1024  n=     8  exact   1.371%  noisy   1.381%  mse 1.8e-01
+  mlp1024  n=    16  exact  35.472%  noisy  35.400%  mse 8.7e-02
+  mlp1024  n=    32  exact  90.948%  noisy  90.813%  mse 3.3e-02
+  mlp1024  n=    64  exact  93.658%  noisy  93.556%  mse 2.8e-02
+  mlp1024  n=   128  exact  68.103%  noisy  67.905%  mse 5.5e-02
+  mlp1024  n=   256  exact  85.336%  noisy  85.187%  mse 3.4e-02
+  mlp1024  n=  1024  exact  99.999%  noisy  99.997%  mse 3.3e-03
+  mlp1024  n=  4096  exact  99.982%  noisy  99.978%  mse 5.6e-03
+  mlp1024  n= 16384  exact  99.982%  noisy  99.980%  mse 5.9e-03
+  mlp1024  n= 61440  exact 100.000%  noisy 100.000%  mse 6.3e-03
+  deep     n=    16  exact   5.354%  noisy   5.371%  mse 1.2e-01
+  deep     n=    64  exact  87.425%  noisy  87.266%  mse 3.3e-02
+  deep     n=   256  exact  98.232%  noisy  98.171%  mse 1.7e-02
+  deep     n=  1024  exact  99.975%  noisy  99.969%  mse 4.0e-03
+  deep     n=  4096  exact  99.998%  noisy  99.998%  mse 1.1e-03
+  deep     n= 16384  exact 100.000%  noisy 100.000%  mse 1.5e-04
+  deep     n= 61440  exact 100.000%  noisy 100.000%  mse 9.9e-05
+
+Saved /Users/bhargavkumarnath/dev/learning/communication/results/results.json and /Users/bhargavkumarnath/dev/learning/communication/results/alignment.png

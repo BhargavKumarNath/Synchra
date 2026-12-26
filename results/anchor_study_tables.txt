@@ -1,0 +1,161 @@
+
+## capacity and refine
+(0,)  threshold None  before the task None
+  n=    0 pairs 1  swap median    0.000 range    0.000 to    0.000   before task    0.000 (0.00 to 0.00)   read by teacher    0.000  own min  100.000  anchor rmse 0.0000
+(16,)  threshold 96  before the task 128
+  n=   16 pairs 3  swap median    0.217 range    0.166 to    0.273   before task    0.179 (0.10 to 0.33)   read by teacher    0.360  own min  100.000  anchor rmse 0.0027
+  n=   32 pairs 3  swap median   16.801 range    3.046 to   25.172   before task    0.719 (0.60 to 0.85)   read by teacher   36.845  own min  100.000  anchor rmse 0.0079
+  n=   48 pairs 3  swap median   52.228 range   30.110 to   82.054   before task    2.500 (1.39 to 14.30)   read by teacher   75.829  own min  100.000  anchor rmse 0.0102
+  n=   64 pairs 3  swap median   99.355 range   78.548 to   99.727   before task   71.780 (48.10 to 77.31)   read by teacher   99.052  own min  100.000  anchor rmse 0.0107
+  n=   96 pairs 3  swap median   99.977 range   99.837 to   99.998   before task   99.973 (96.62 to 100.00)   read by teacher   99.988  own min  100.000  anchor rmse 0.0081
+  n=  128 pairs 3  swap median   99.994 range   99.986 to   99.998   before task   99.970 (99.93 to 100.00)   read by teacher   99.985  own min  100.000  anchor rmse 0.0097
+  n=  192 pairs 3  swap median   99.998 range   99.991 to  100.000   before task   99.998 (99.99 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0074
+  n=  256 pairs 3  swap median   99.998 range   99.988 to  100.000   before task  100.000 (99.99 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0066
+  n=  512 pairs 3  swap median  100.000 range   99.988 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0070
+  n= 1024 pairs 3  swap median  100.000 range   99.988 to  100.000   before task  100.000 (99.99 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0075
+(32,)  threshold 96  before the task 192
+  n=    0 pairs 1  swap median    0.003 range    0.002 to    0.005   before task    0.000 (0.00 to 0.00)   read by teacher    0.002  own min  100.000  anchor rmse 0.0000
+  n=   16 pairs 3  swap median    0.881 range    0.078 to    1.230   before task    0.252 (0.12 to 0.38)   read by teacher    1.376  own min  100.000  anchor rmse 0.0032
+  n=   32 pairs 3  swap median   43.270 range   23.466 to   57.019   before task    1.309 (0.92 to 1.62)   read by teacher   45.892  own min  100.000  anchor rmse 0.0018
+  n=   48 pairs 3  swap median   98.009 range   93.573 to   99.054   before task    3.079 (2.29 to 4.05)   read by teacher   96.294  own min  100.000  anchor rmse 0.0035
+  n=   64 pairs 3  swap median   99.160 range   98.468 to   99.510   before task    6.809 (5.24 to 8.60)   read by teacher   97.782  own min  100.000  anchor rmse 0.0054
+  n=   96 pairs 3  swap median   99.710 range   99.416 to   99.930   before task   52.501 (31.19 to 77.02)   read by teacher   99.426  own min  100.000  anchor rmse 0.0066
+  n=  128 pairs 3  swap median   99.942 range   99.557 to   99.995   before task   99.434 (98.33 to 99.82)   read by teacher   99.860  own min  100.000  anchor rmse 0.0070
+  n=  192 pairs 3  swap median   99.987 range   99.840 to  100.000   before task   99.985 (99.98 to 100.00)   read by teacher   99.959  own min  100.000  anchor rmse 0.0076
+  n=  256 pairs 3  swap median   99.998 range   99.821 to  100.000   before task   99.998 (99.99 to 100.00)   read by teacher   99.989  own min  100.000  anchor rmse 0.0074
+  n=  512 pairs 3  swap median   99.981 range   99.870 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher   99.998  own min  100.000  anchor rmse 0.0082
+  n= 1024 pairs 3  swap median  100.000 range   99.998 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher   99.998  own min  100.000  anchor rmse 0.0083
+(64,)  threshold 96  before the task 192
+  n=   16 pairs 3  swap median    0.257 range    0.137 to    0.456   before task    0.239 (0.14 to 0.28)   read by teacher    0.583  own min  100.000  anchor rmse 0.0009
+  n=   32 pairs 3  swap median   18.634 range   14.009 to   63.678   before task    1.340 (1.08 to 1.41)   read by teacher   39.226  own min  100.000  anchor rmse 0.0020
+  n=   48 pairs 3  swap median   66.299 range   59.525 to   87.704   before task    3.542 (2.56 to 3.92)   read by teacher   84.958  own min  100.000  anchor rmse 0.0019
+  n=   64 pairs 3  swap median   73.487 range   66.840 to   95.146   before task    6.998 (4.83 to 7.80)   read by teacher   95.684  own min  100.000  anchor rmse 0.0021
+  n=   96 pairs 3  swap median   99.748 range   99.611 to   99.960   before task   31.367 (26.41 to 36.61)   read by teacher   99.400  own min  100.000  anchor rmse 0.0048
+  n=  128 pairs 3  swap median   99.936 range   99.911 to   99.979   before task   81.834 (78.26 to 86.11)   read by teacher   99.914  own min  100.000  anchor rmse 0.0061
+  n=  192 pairs 3  swap median   99.995 range   99.922 to  100.000   before task   99.834 (99.72 to 99.95)   read by teacher   99.995  own min  100.000  anchor rmse 0.0070
+  n=  256 pairs 3  swap median  100.000 range   99.998 to  100.000   before task   99.993 (99.99 to 100.00)   read by teacher   99.998  own min  100.000  anchor rmse 0.0061
+  n=  512 pairs 3  swap median  100.000 range  100.000 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0054
+  n= 1024 pairs 3  swap median  100.000 range   99.998 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0060
+(128,)  threshold 128  before the task 192
+  n=    0 pairs 1  swap median    0.001 range    0.000 to    0.002   before task    0.000 (0.00 to 0.00)   read by teacher    0.000  own min  100.000  anchor rmse 0.0000
+  n=   16 pairs 3  swap median    0.256 range    0.208 to    0.336   before task    0.172 (0.10 to 0.22)   read by teacher    0.324  own min  100.000  anchor rmse 0.0013
+  n=   32 pairs 3  swap median   37.707 range   25.078 to   67.831   before task    1.480 (1.23 to 1.75)   read by teacher   56.293  own min  100.000  anchor rmse 0.0016
+  n=   48 pairs 3  swap median   90.417 range   34.045 to   97.371   before task    4.066 (3.88 to 4.77)   read by teacher   91.869  own min  100.000  anchor rmse 0.0016
+  n=   64 pairs 3  swap median   95.780 range   93.556 to   99.583   before task    9.241 (7.16 to 10.06)   read by teacher   93.219  own min  100.000  anchor rmse 0.0022
+  n=   96 pairs 3  swap median   97.580 range   78.889 to   99.814   before task   36.300 (29.83 to 41.24)   read by teacher   99.401  own min  100.000  anchor rmse 0.0037
+  n=  128 pairs 3  swap median   99.937 range   99.702 to   99.965   before task   78.426 (72.84 to 83.79)   read by teacher   99.894  own min  100.000  anchor rmse 0.0040
+  n=  192 pairs 3  swap median   99.996 range   99.992 to  100.000   before task   99.371 (99.09 to 99.74)   read by teacher  100.000  own min  100.000  anchor rmse 0.0039
+  n=  256 pairs 3  swap median  100.000 range   99.997 to  100.000   before task   99.969 (99.90 to 99.99)   read by teacher  100.000  own min  100.000  anchor rmse 0.0034
+  n=  512 pairs 3  swap median  100.000 range  100.000 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0038
+  n= 1024 pairs 3  swap median  100.000 range   99.998 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0041
+(256,)  threshold 96  before the task 256
+  n=   64 pairs 3  swap median   95.667 range   82.828 to   98.199   before task   17.425 (16.05 to 20.31)   read by teacher   93.247  own min  100.000  anchor rmse 0.0022
+  n=   96 pairs 3  swap median   99.881 range   99.236 to   99.998   before task   40.533 (38.80 to 46.52)   read by teacher   99.517  own min  100.000  anchor rmse 0.0018
+  n=  128 pairs 3  swap median   99.990 range   99.973 to  100.000   before task   82.297 (81.50 to 88.20)   read by teacher   99.805  own min  100.000  anchor rmse 0.0027
+  n=  192 pairs 3  swap median   99.998 range   99.986 to  100.000   before task   99.135 (98.91 to 99.37)   read by teacher   99.928  own min  100.000  anchor rmse 0.0035
+  n=  256 pairs 3  swap median  100.000 range   99.998 to  100.000   before task   99.889 (99.82 to 99.95)   read by teacher   99.992  own min  100.000  anchor rmse 0.0035
+  n= 1024 pairs 3  swap median  100.000 range  100.000 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0030
+
+## fixed_code
+(32,)  threshold 128  before the task 128
+  n=   16 pairs 3  swap median    0.625 range    0.278 to    1.491   before task    0.461 (0.16 to 0.57)   read by teacher    1.818  own min  100.000  anchor rmse 0.0021
+  n=   20 pairs 3  swap median    1.392 range    0.397 to    1.991   before task    0.857 (0.40 to 1.69)   read by teacher    5.733  own min  100.000  anchor rmse 0.0019
+  n=   32 pairs 3  swap median   23.111 range   16.856 to   32.141   before task    4.580 (2.29 to 6.24)   read by teacher   40.774  own min  100.000  anchor rmse 0.0047
+  n=   64 pairs 3  swap median   98.319 range   73.886 to   99.861   before task   39.823 (27.47 to 50.78)   read by teacher   99.875  own min  100.000  anchor rmse 0.0075
+  n=  128 pairs 3  swap median   99.999 range   99.992 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0038
+(64,)  threshold None  before the task 128
+  n=   16 pairs 3  swap median    0.187 range    0.117 to    0.250   before task    0.608 (0.43 to 0.77)   read by teacher    1.578  own min  100.000  anchor rmse 0.0014
+  n=   20 pairs 3  swap median    2.705 range    2.316 to    4.541   before task    1.222 (0.87 to 1.61)   read by teacher    7.600  own min  100.000  anchor rmse 0.0021
+  n=   32 pairs 3  swap median   17.754 range   12.936 to   26.064   before task    7.054 (3.92 to 7.85)   read by teacher   22.641  own min  100.000  anchor rmse 0.0022
+  n=   64 pairs 3  swap median   39.212 range   30.931 to   87.965   before task   39.558 (35.48 to 47.06)   read by teacher   69.698  own min  100.000  anchor rmse 0.0040
+  n=  128 pairs 3  swap median   99.956 range   87.144 to  100.000   before task   99.602 (99.22 to 99.91)   read by teacher   99.997  own min  100.000  anchor rmse 0.0049
+
+## seeds
+(123,)  threshold 20  before the task 20
+  n=   16 pairs 3  swap median   78.775 range   30.438 to  100.000   before task   31.303 (24.15 to 44.43)   read by teacher   88.719  own min  100.000  anchor rmse 0.0053
+  n=   20 pairs 3  swap median  100.000 range   99.840 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0025
+  n=   32 pairs 3  swap median  100.000 range   99.973 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0025
+  n=   64 pairs 3  swap median  100.000 range  100.000 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0027
+
+## draws
+(124,)  threshold 20  before the task 20
+  n=   16 pairs 1  swap median   55.428 range   50.206 to   60.651   before task   38.216 (29.97 to 46.46)   read by teacher   78.423  own min  100.000  anchor rmse 0.0058
+  n=   20 pairs 1  swap median  100.000 range  100.000 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0018
+  n=   32 pairs 1  swap median  100.000 range  100.000 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0016
+  n=   64 pairs 1  swap median  100.000 range  100.000 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0028
+(125,)  threshold 20  before the task 20
+  n=   16 pairs 1  swap median   91.819 range   87.578 to   96.060   before task   33.542 (31.61 to 35.47)   read by teacher   98.222  own min  100.000  anchor rmse 0.0030
+  n=   20 pairs 1  swap median  100.000 range  100.000 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0025
+  n=   32 pairs 1  swap median  100.000 range  100.000 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0022
+  n=   64 pairs 1  swap median  100.000 range  100.000 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0017
+
+## draws_mlp
+(124,)  threshold 96  before the task 192
+  n=   64 pairs 1  swap median   87.291 range   83.018 to   91.563   before task    9.377 (8.04 to 10.71)   read by teacher   95.763  own min  100.000  anchor rmse 0.0022
+  n=   96 pairs 1  swap median   99.783 range   99.718 to   99.849   before task   34.250 (29.87 to 38.63)   read by teacher   99.731  own min  100.000  anchor rmse 0.0032
+  n=  128 pairs 1  swap median   99.935 range   99.902 to   99.968   before task   80.566 (78.77 to 82.36)   read by teacher   99.827  own min  100.000  anchor rmse 0.0046
+  n=  192 pairs 1  swap median   99.996 range   99.995 to   99.997   before task   99.538 (99.51 to 99.56)   read by teacher  100.000  own min  100.000  anchor rmse 0.0030
+(125,)  threshold 64  before the task 192
+  n=   64 pairs 1  swap median   99.508 range   99.409 to   99.606   before task    6.584 (6.21 to 6.96)   read by teacher   82.832  own min  100.000  anchor rmse 0.0019
+  n=   96 pairs 1  swap median   99.390 range   99.380 to   99.400   before task   30.950 (28.38 to 33.53)   read by teacher   98.868  own min  100.000  anchor rmse 0.0030
+  n=  128 pairs 1  swap median   99.934 range   99.910 to   99.957   before task   78.030 (74.81 to 81.25)   read by teacher   99.901  own min  100.000  anchor rmse 0.0035
+  n=  192 pairs 1  swap median   99.995 range   99.991 to  100.000   before task   99.802 (99.78 to 99.83)   read by teacher   99.995  own min  100.000  anchor rmse 0.0036
+
+## structured
+('copy',)  threshold 14  before the task 14
+  n=    0 pairs 3  swap median    0.000 range    0.000 to    0.049   before task    0.000 (0.00 to 0.00)   read by teacher    0.000  own min  100.000  anchor rmse 0.0000
+  n=    8 pairs 3  swap median    6.177 range    3.979 to    9.741   before task    4.089 (2.49 to 6.57)   read by teacher    9.167  own min  100.000  anchor rmse 0.0023
+  n=   12 pairs 3  swap median   51.416 range   43.066 to   98.267   before task   59.241 (41.06 to 64.99)   read by teacher   94.812  own min  100.000  anchor rmse 0.0098
+  n=   14 pairs 3  swap median  100.000 range   99.951 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0018
+  n=   16 pairs 3  swap median  100.000 range  100.000 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0021
+  n=   20 pairs 3  swap median  100.000 range  100.000 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0022
+  n=   32 pairs 3  swap median  100.000 range  100.000 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0014
+  n=   64 pairs 3  swap median  100.000 range  100.000 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0013
+('markov',)  threshold 32  before the task 32
+  n=    0 pairs 3  swap median    0.000 range    0.000 to    0.002   before task    0.000 (0.00 to 0.00)   read by teacher    0.000  own min   99.989  anchor rmse 0.0000
+  n=    8 pairs 3  swap median   43.938 range   33.320 to   62.155   before task   29.735 (28.75 to 35.65)   read by teacher   41.879  own min   99.991  anchor rmse 0.0008
+  n=   12 pairs 3  swap median   61.012 range   54.997 to   86.475   before task   46.647 (44.32 to 51.75)   read by teacher   76.240  own min   99.990  anchor rmse 0.0013
+  n=   14 pairs 3  swap median   96.497 range   80.516 to   99.973   before task   63.682 (54.48 to 73.12)   read by teacher   90.631  own min   99.990  anchor rmse 0.0008
+  n=   16 pairs 3  swap median   92.408 range   76.877 to   99.969   before task   64.688 (54.55 to 71.87)   read by teacher   91.557  own min   99.990  anchor rmse 0.0008
+  n=   20 pairs 3  swap median   91.894 range   90.139 to   99.978   before task   68.589 (59.53 to 88.39)   read by teacher   99.246  own min   99.990  anchor rmse 0.0008
+  n=   32 pairs 3  swap median   99.991 range   99.990 to   99.992   before task   99.990 (99.99 to 99.99)   read by teacher   99.990  own min   99.990  anchor rmse 0.0007
+  n=   64 pairs 3  swap median   99.991 range   99.990 to   99.992   before task   99.990 (99.99 to 99.99)   read by teacher   99.990  own min   99.990  anchor rmse 0.0013
+('parity',)  threshold 20  before the task 20
+  n=    0 pairs 3  swap median    0.000 range    0.000 to    0.000   before task    0.000 (0.00 to 0.00)   read by teacher    0.000  own min  100.000  anchor rmse 0.0000
+  n=    8 pairs 3  swap median    0.378 range    0.342 to    0.537   before task    0.415 (0.29 to 0.49)   read by teacher    0.488  own min  100.000  anchor rmse 0.0033
+  n=   12 pairs 3  swap median    2.844 range    1.855 to    4.858   before task    1.416 (0.81 to 4.71)   read by teacher    6.213  own min  100.000  anchor rmse 0.0146
+  n=   14 pairs 3  swap median   46.558 range   24.561 to   53.296   before task    7.275 (3.88 to 14.67)   read by teacher   50.085  own min  100.000  anchor rmse 0.0111
+  n=   16 pairs 3  swap median   99.121 range   97.900 to   99.927   before task   35.400 (26.34 to 70.48)   read by teacher   91.797  own min  100.000  anchor rmse 0.0051
+  n=   20 pairs 3  swap median  100.000 range   99.805 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0044
+  n=   32 pairs 3  swap median  100.000 range  100.000 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0033
+  n=   64 pairs 3  swap median  100.000 range  100.000 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0045
+
+## spanning
+('copy',)  threshold 13  before the task 13
+  n=   13 pairs 3  swap median  100.000 range  100.000 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0014
+('markov',)  threshold 17  before the task 17
+  n=   17 pairs 3  swap median   99.990 range   99.990 to   99.991   before task   99.990 (99.99 to 99.99)   read by teacher   99.990  own min   99.990  anchor rmse 0.0005
+('parity',)  threshold 17  before the task 17
+  n=   17 pairs 3  swap median  100.000 range  100.000 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0028
+('random',)  threshold 17  before the task 17
+  n=   17 pairs 3  swap median  100.000 range   99.994 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0039
+
+## receiver
+('copy',)  threshold 4096  before the task 256
+  n=   20 pairs 3  swap median    5.432 range    2.466 to   10.596   before task    9.985 (6.64 to 16.99)   read by teacher   22.485  own min  100.000  anchor rmse 0.2882
+  n=   64 pairs 3  swap median   99.487 range   84.351 to  100.000   before task   96.252 (56.18 to 97.73)   read by teacher   99.146  own min  100.000  anchor rmse 0.1652
+  n=  256 pairs 3  swap median  100.000 range   99.951 to  100.000   before task  100.000 (99.90 to 100.00)   read by teacher   99.927  own min  100.000  anchor rmse 0.0496
+  n= 1024 pairs 3  swap median  100.000 range   98.584 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0427
+  n= 4096 pairs 3  swap median  100.000 range   99.707 to  100.000   before task  100.000 (100.00 to 100.00)   read by teacher  100.000  own min  100.000  anchor rmse 0.0380
+('parity',)  threshold None  before the task None
+  n=   20 pairs 3  swap median    0.464 range    0.122 to    0.708   before task    0.647 (0.49 to 1.32)   read by teacher    0.964  own min  100.000  anchor rmse 0.3266
+  n=   64 pairs 3  swap median   21.777 range   10.376 to   54.810   before task   32.324 (17.99 to 79.39)   read by teacher   51.123  own min  100.000  anchor rmse 0.2055
+  n=  256 pairs 3  swap median   58.850 range   38.110 to   69.727   before task   75.488 (57.42 to 99.73)   read by teacher   75.537  own min  100.000  anchor rmse 0.2343
+  n= 1024 pairs 3  swap median   40.527 range   29.492 to   73.706   before task   76.562 (58.72 to 100.00)   read by teacher   76.221  own min  100.000  anchor rmse 0.2589
+  n= 4096 pairs 3  swap median   51.086 range   38.525 to   75.122   before task   88.342 (58.28 to 100.00)   read by teacher   88.599  own min  100.000  anchor rmse 0.2651
+('random',)  threshold None  before the task None
+  n=   20 pairs 3  swap median    0.049 range    0.017 to    0.093   before task    0.230 (0.12 to 0.51)   read by teacher    0.196  own min  100.000  anchor rmse 0.3297
+  n=   64 pairs 3  swap median    1.551 range    0.711 to    3.500   before task    3.249 (1.55 to 8.67)   read by teacher    4.929  own min   99.991  anchor rmse 0.2536
+  n=  256 pairs 3  swap median   38.423 range   28.233 to   99.991   before task   99.575 (57.58 to 99.99)   read by teacher   99.910  own min  100.000  anchor rmse 0.1563
+  n= 1024 pairs 3  swap median   98.387 range   44.846 to  100.000   before task   82.436 (59.28 to 100.00)   read by teacher   81.945  own min  100.000  anchor rmse 0.1543
+  n= 4096 pairs 3  swap median   48.868 range   30.898 to   99.879   before task   63.720 (59.70 to 100.00)   read by teacher   63.773  own min  100.000  anchor rmse 0.1582

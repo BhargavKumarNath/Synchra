@@ -1,0 +1,141 @@
+chance exact match = 1/65536 = 0.0015%
+  seed 1: stopped at step 9000
+  seed 2: stopped at step 6000
+
+[analog] pairs trained (82s)
+  own   {'A': 1.0, 'B': 1.0, 'A_noisy': 0.99749755859375, 'B_noisy': 0.9873504638671875}
+  swap  {'A_to_B': 0.0, 'B_to_A': 0.0, 'A_to_B_bits': 0.4814271926879883}
+  linear   n=     4  exact   0.000%  noisy   0.000%  mse 5.5e-01
+  linear   n=     8  exact   0.003%  noisy   0.004%  mse 4.0e-01
+  linear   n=    16  exact   0.003%  noisy   0.003%  mse 2.1e-01
+  linear   n=    32  exact   0.002%  noisy   0.002%  mse 1.7e-01
+  linear   n=    64  exact   0.000%  noisy   0.000%  mse 1.6e-01
+  linear   n=   128  exact   0.000%  noisy   0.000%  mse 1.6e-01
+  linear   n=   256  exact   0.000%  noisy   0.001%  mse 1.5e-01
+  linear   n=  1024  exact   0.000%  noisy   0.000%  mse 1.5e-01
+  linear   n=  4096  exact   0.000%  noisy   0.000%  mse 1.5e-01
+  linear   n= 16384  exact   0.000%  noisy   0.000%  mse 1.5e-01
+  linear   n= 61440  exact   0.000%  noisy   0.000%  mse 1.5e-01
+  mlp64    n=     4  exact   0.002%  noisy   0.001%  mse 4.7e-01
+  mlp64    n=     8  exact   0.001%  noisy   0.001%  mse 1.0e+00
+  mlp64    n=    16  exact   0.005%  noisy   0.004%  mse 8.7e-01
+  mlp64    n=    32  exact   0.005%  noisy   0.006%  mse 6.3e-01
+  mlp64    n=    64  exact   0.002%  noisy   0.002%  mse 3.8e-01
+  mlp64    n=   128  exact   0.003%  noisy   0.003%  mse 2.3e-01
+  mlp64    n=   256  exact   0.003%  noisy   0.003%  mse 1.7e-01
+  mlp64    n=  1024  exact   0.000%  noisy   0.000%  mse 1.4e-01
+  mlp64    n=  4096  exact   0.000%  noisy   0.000%  mse 1.4e-01
+  mlp64    n= 16384  exact   0.000%  noisy   0.000%  mse 1.4e-01
+  mlp64    n= 61440  exact   0.000%  noisy   0.000%  mse 1.4e-01
+  mlp1024  n=     4  exact   0.002%  noisy   0.001%  mse 5.7e-01
+  mlp1024  n=     8  exact   0.002%  noisy   0.002%  mse 1.1e+00
+  mlp1024  n=    16  exact   0.003%  noisy   0.002%  mse 1.2e+00
+  mlp1024  n=    32  exact   0.003%  noisy   0.002%  mse 8.5e-01
+  mlp1024  n=    64  exact   0.005%  noisy   0.005%  mse 4.7e-01
+  mlp1024  n=   128  exact   0.005%  noisy   0.005%  mse 2.9e-01
+  mlp1024  n=   256  exact   0.002%  noisy   0.002%  mse 1.9e-01
+  mlp1024  n=  1024  exact   0.001%  noisy   0.000%  mse 1.4e-01
+  mlp1024  n=  4096  exact   0.000%  noisy   0.000%  mse 1.4e-01
+  mlp1024  n= 16384  exact   0.000%  noisy   0.000%  mse 1.3e-01
+  mlp1024  n= 61440  exact   0.000%  noisy   0.000%  mse 1.3e-01
+  deep     n=    16  exact   0.006%  noisy   0.005%  mse 3.3e-01
+  deep     n=    64  exact   0.005%  noisy   0.005%  mse 3.0e-01
+  deep     n=   256  exact   0.011%  noisy   0.014%  mse 2.9e-01
+  deep     n=  1024  exact   0.022%  noisy   0.025%  mse 1.8e-01
+  deep     n=  4096  exact  10.386%  noisy   7.061%  mse 5.0e-03
+  deep     n= 16384  exact  44.869%  noisy  32.202%  mse 1.1e-03
+  deep     n= 61440  exact  50.439%  noisy  36.963%  mse 9.5e-04
+  seed 1: stopped at step 3000
+  seed 2: stopped at step 3000
+
+[binary] pairs trained (34s)
+  own   {'A': 1.0, 'B': 1.0, 'A_noisy': 1.0, 'B_noisy': 1.0}
+  swap  {'A_to_B': 0.0, 'B_to_A': 0.0, 'A_to_B_bits': 0.5}
+  linear   n=     4  exact   0.023%  noisy   0.022%  mse 1.1e+00
+  linear   n=     8  exact   2.956%  noisy   2.956%  mse 6.3e-01
+  linear   n=    16  exact  93.125%  noisy  93.107%  mse 8.9e-02
+  linear   n=    32  exact 100.000%  noisy 100.000%  mse 2.1e-04
+  linear   n=    64  exact 100.000%  noisy 100.000%  mse 6.9e-05
+  linear   n=   128  exact 100.000%  noisy 100.000%  mse 2.8e-05
+  linear   n=   256  exact 100.000%  noisy 100.000%  mse 1.3e-05
+  linear   n=  1024  exact 100.000%  noisy 100.000%  mse 3.3e-06
+  linear   n=  4096  exact 100.000%  noisy 100.000%  mse 8.9e-07
+  linear   n= 16384  exact 100.000%  noisy 100.000%  mse 2.2e-07
+  linear   n= 61440  exact 100.000%  noisy 100.000%  mse 6.3e-08
+  mlp64    n=     4  exact   0.019%  noisy   0.018%  mse 9.0e-01
+  mlp64    n=     8  exact   0.693%  noisy   0.698%  mse 7.0e-01
+  mlp64    n=    16  exact  21.064%  noisy  21.083%  mse 3.9e-01
+  mlp64    n=    32  exact  84.294%  noisy  84.277%  mse 1.6e-01
+  mlp64    n=    64  exact  99.490%  noisy  99.487%  mse 5.9e-02
+  mlp64    n=   128  exact 100.000%  noisy 100.000%  mse 5.1e-03
+  mlp64    n=   256  exact 100.000%  noisy 100.000%  mse 3.2e-04
+  mlp64    n=  1024  exact 100.000%  noisy 100.000%  mse 4.5e-05
+  mlp64    n=  4096  exact 100.000%  noisy 100.000%  mse 2.5e-05
+  mlp64    n= 16384  exact 100.000%  noisy 100.000%  mse 2.3e-05
+  mlp64    n= 61440  exact 100.000%  noisy 100.000%  mse 2.0e-05
+  mlp1024  n=     4  exact   0.059%  noisy   0.060%  mse 1.0e+00
+  mlp1024  n=     8  exact   3.324%  noisy   3.325%  mse 6.1e-01
+  mlp1024  n=    16  exact  71.691%  noisy  71.691%  mse 2.3e-01
+  mlp1024  n=    32  exact  99.999%  noisy  99.999%  mse 4.5e-02
+  mlp1024  n=    64  exact 100.000%  noisy 100.000%  mse 8.9e-03
+  mlp1024  n=   128  exact 100.000%  noisy 100.000%  mse 1.7e-03
+  mlp1024  n=   256  exact 100.000%  noisy 100.000%  mse 4.2e-04
+  mlp1024  n=  1024  exact 100.000%  noisy 100.000%  mse 7.8e-05
+  mlp1024  n=  4096  exact 100.000%  noisy 100.000%  mse 1.9e-05
+  mlp1024  n= 16384  exact 100.000%  noisy 100.000%  mse 8.9e-06
+  mlp1024  n= 61440  exact 100.000%  noisy 100.000%  mse 6.8e-06
+  deep     n=    16  exact   2.221%  noisy   2.236%  mse 5.8e-01
+  deep     n=    64  exact  95.361%  noisy  95.349%  mse 1.8e-01
+  deep     n=   256  exact 100.000%  noisy 100.000%  mse 6.7e-03
+  deep     n=  1024  exact 100.000%  noisy 100.000%  mse 1.2e-03
+  deep     n=  4096  exact 100.000%  noisy 100.000%  mse 1.9e-04
+  deep     n= 16384  exact 100.000%  noisy 100.000%  mse 2.6e-05
+  deep     n= 61440  exact 100.000%  noisy 100.000%  mse 9.8e-06
+  seed 1: stopped at step 5000
+  seed 6: stopped at step 5000
+
+[codebook] pairs trained (76s)
+  own   {'A': 1.0, 'B': 1.0, 'A_noisy': 1.0, 'B_noisy': 1.0}
+  swap  {'A_to_B': 0.0, 'B_to_A': 0.0, 'A_to_B_bits': 0.5}
+  linear   n=     4  exact   0.006%  noisy   0.006%  mse 2.3e-01
+  linear   n=     8  exact   0.164%  noisy   0.166%  mse 1.9e-01
+  linear   n=    16  exact   2.441%  noisy   2.439%  mse 2.0e-01
+  linear   n=    32  exact   7.103%  noisy   6.144%  mse 4.1e-01
+  linear   n=    64  exact  38.395%  noisy  29.551%  mse 9.9e-02
+  linear   n=   128  exact  84.395%  noisy  72.097%  mse 6.8e-02
+  linear   n=   256  exact  98.688%  noisy  96.252%  mse 6.1e-02
+  linear   n=  1024  exact 100.000%  noisy 100.000%  mse 5.6e-02
+  linear   n=  4096  exact 100.000%  noisy 100.000%  mse 5.5e-02
+  linear   n= 16384  exact 100.000%  noisy 100.000%  mse 5.5e-02
+  linear   n= 61440  exact 100.000%  noisy 100.000%  mse 5.5e-02
+  mlp64    n=     4  exact   0.003%  noisy   0.004%  mse 2.3e-01
+  mlp64    n=     8  exact   0.080%  noisy   0.080%  mse 1.9e-01
+  mlp64    n=    16  exact   1.222%  noisy   1.217%  mse 1.7e-01
+  mlp64    n=    32  exact   8.969%  noisy   8.930%  mse 1.3e-01
+  mlp64    n=    64  exact  27.462%  noisy  27.452%  mse 1.0e-01
+  mlp64    n=   128  exact  99.706%  noisy  99.703%  mse 9.1e-03
+  mlp64    n=   256  exact 100.000%  noisy 100.000%  mse 1.7e-04
+  mlp64    n=  1024  exact 100.000%  noisy 100.000%  mse 3.1e-05
+  mlp64    n=  4096  exact 100.000%  noisy 100.000%  mse 1.3e-05
+  mlp64    n= 16384  exact 100.000%  noisy 100.000%  mse 1.0e-05
+  mlp64    n= 61440  exact 100.000%  noisy 100.000%  mse 9.8e-06
+  mlp1024  n=     4  exact   0.005%  noisy   0.005%  mse 2.2e-01
+  mlp1024  n=     8  exact   0.091%  noisy   0.093%  mse 1.9e-01
+  mlp1024  n=    16  exact   2.123%  noisy   2.129%  mse 1.7e-01
+  mlp1024  n=    32  exact  17.377%  noisy  17.329%  mse 1.2e-01
+  mlp1024  n=    64  exact  50.888%  noisy  50.738%  mse 7.3e-02
+  mlp1024  n=   128  exact  91.695%  noisy  91.585%  mse 3.6e-02
+  mlp1024  n=   256  exact 100.000%  noisy 100.000%  mse 3.2e-03
+  mlp1024  n=  1024  exact 100.000%  noisy 100.000%  mse 9.9e-05
+  mlp1024  n=  4096  exact 100.000%  noisy 100.000%  mse 2.1e-05
+  mlp1024  n= 16384  exact 100.000%  noisy 100.000%  mse 7.8e-06
+  mlp1024  n= 61440  exact 100.000%  noisy 100.000%  mse 4.8e-06
+  deep     n=    16  exact   0.433%  noisy   0.432%  mse 1.6e-01
+  deep     n=    64  exact  35.783%  noisy  35.646%  mse 7.2e-02
+  deep     n=   256  exact 100.000%  noisy 100.000%  mse 4.0e-03
+  deep     n=  1024  exact 100.000%  noisy 100.000%  mse 6.2e-04
+  deep     n=  4096  exact 100.000%  noisy 100.000%  mse 1.1e-04
+  deep     n= 16384  exact 100.000%  noisy 100.000%  mse 1.5e-05
+  deep     n= 61440  exact 100.000%  noisy 100.000%  mse 4.8e-06
+
+Saved /Users/bhargavkumarnath/dev/learning/communication/results/results.json and /Users/bhargavkumarnath/dev/learning/communication/results/alignment.png

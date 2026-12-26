@@ -1,0 +1,121 @@
+# Research plan
+
+Written 2026-12-26, before any of these runs. Results go in `README.md`, predictions in `results/predictions.md`. Work through the stages in order. A gate decides whether the next stage is worth doing.
+
+## The claim we are trying to earn or kill
+
+> The number of shared examples two models need to speak the same private code can be predicted **before training**. It depends on which functions the sender learns easily on its messages, not on its parameter count, and it can be lowered by choosing the examples.
+
+If this holds from toy senders to language models, it gives a price list for connecting models. If it fails, we want to know where.
+
+**Why it might be new.** Close prior work, to be read and checked in Stage 1:
+
+| Work | What it already has |
+|---|---|
+| Relative representations (arXiv 2209.15430), bootstrapped anchors (2303.00721) | Shared anchors to compare latent spaces after training |
+| Latent Space Communication via K-V Cache Alignment, in `research_papers/` | A shared space that new language models can join |
+| Communicating Activations Between Language Model Agents (2501.14082), Cache-to-Cache (2510.03215) | Passing internal states between language models |
+| Kernel learning curves (2002.02561, 2006.13198) | How many examples a network needs, from its kernel's spectrum |
+
+None of these titles is evidence of a gap. The possible gap is the combination: a *predicted* price for a shared code, tested by swapping partners that never met.
+
+## Stage 0: make the baseline solid
+
+1. Confirm the machine: tests pass, free memory, and the time for one pair on 4 workers.
+2. **Second teacher (Experiment 10):** `uv run anchor_study.py teachers --workers 4`. 18 pairs, 64 and 256 hidden units, 64, 96 and 128 anchors, teacher seed 8 instead of 3. Nothing else changes.
+3. **Engine check:** the earlier rows came from the Mac GPU. Rerun 64 hidden units, 96 and 128 anchors, teacher seed 3, on the CPU, so a teacher effect cannot be confused with an engine effect. Give these rows their own `exp` name.
+
+**Gate:** all scores reach 99% by 128 anchors at both sizes. If not, add 192 and 256, and rewrite finding 7 as a range before going on. If 256 hidden units needs more than 400, finding 7 is wrong: stop and work out why.
+
+## Stage 1: is the idea new?
+
+At most one hour. Search for work that predicts the number of anchors or paired examples needed to align networks, or that fixes a shared code before training. Write a short "Prior work" section in the README: closest papers, what they did, what is left. Read each paper you cite, at least its abstract and method.
+
+**Gate:** if someone has already shown the claim above, say so plainly and use Stage 3 to extend it, not to repeat it.
+
+## Stage 2: what sets the price?
+
+**2a. Message length.** 8, 12, 16 and 20 bits. Sender fixed at 128 hidden units, channel at 8 floats, 3 seed pairs, a grid fine enough to tell the predictions apart.
+
+| Bits | Single bits and pairs: 1 + n + n(n-1)/2 | Counting, P/8 | Linear growth, scaled to 128 at 16 bits |
+|---|---|---|---|
+| 8 | 37 | 273 | 68 |
+| 12 | 79 | 337 | 98 |
+| 16 | 137 | 401 | 128 |
+| 20 | 211 | 465 | 158 |
+
+20 bits is about a million messages: score in chunks. Check that a pair solves its own task before trusting its swap score.
+
+**2b. Predict the price without training.** The first stage, anchors only, is close to kernel regression with the sender's tangent kernel. For each finished condition, compute that kernel from a randomly initialised sender, regress the teacher's code (before `tanh`) from N anchors, and record the N at which the error is small enough for the teacher's receiver. Compare with the measured "before the task stage" column of Experiment 7. Fix the error threshold on **one** condition, then predict all the others with no further tuning. Experiment 7b (a linear code still costs about 128) is the hardest case and must be included.
+
+**2c. Choose the anchors.** Greedy selection on the same kernel (pivoted Cholesky, the kernel version of `spanning_anchors`) against random anchors, at 64 and 128 hidden units. Prediction: fewer anchors, but not below 40.
+
+**Gate:** 2b counts as a success if the predicted price is within a factor of 1.5 of the measured one for at least 80% of the held-out conditions. If it fails, report it and go on to Stage 3 with the measured rule only.
+
+## Stage 3: a narrow handoff between two small language models
+
+Only after Stage 0 passes and 2a is done. No free text generation.
+
+**Models: Pythia-70m, seeds 1 and 2, with seed 3 as the teacher** (`EleutherAI/pythia-70m-seed1` and so on, the PolyPythias suite, arXiv 2503.09543). Same architecture, same data and tokenizer, different seeds: the language model version of Pair A and Pair B. The suite also has 14M, 31M, 160M and 410M models with the same seeds, which gives a capacity axis later. All language model weights stay frozen.
+
+**Message.** A fixed sentence with 4 slots of 16 values, so 16 bits and 65,536 messages, as before. Example: "Sarah left the red key in the kitchen." Every slot value must be a single token with a leading space. Enough such names, colours, objects and places exist in the Pythia tokenizer.
+
+**Interface.**
+
+```
+sentence -> frozen LM A -> hidden state (middle layer, last token)
+         -> sender adapter: Linear(512, 8), tanh, noise 0.01 = the channel m
+         -> receiver adapter: MLP(8 -> 4 soft prompt vectors)
+         -> frozen LM B, followed by a fixed question per slot
+         -> forced choice between the 16 values of that slot
+```
+
+Exact match means all 4 slots are right. Chance is 1/65,536. Keep some value combinations out of training and out of the anchors, and score on those only.
+
+**Before any comparison, check the substrate:**
+
+| Check | Why |
+|---|---|
+| A linear probe reads all 4 slots from A's hidden state | The information has to be there |
+| B answers from the full sentence as text | Reference point for B's own ability |
+| Shuffled `m` and no `m` give chance | No leak through the question |
+| A receiver of the same size with B removed | Shows whether B does anything, or the adapter does all the work |
+| Seed 1 to its own receiver reaches 99% | Otherwise there is no code to share |
+
+**Three regimes, same compute.** Every regime gets the same task steps, the same batch size, the same N shared sentences and the same number of alignment steps.
+
+| Regime | How the alignment steps are used |
+|---|---|
+| Zero-shot swap | More task training, no shared examples |
+| Bridge afterwards | A map from A's code to B's, fitted on N pairs of codes (linear and MLP) |
+| Anchors first | The sender adapter is fitted to the teacher's code on N sentences, before the task |
+
+N = 16, 64, 256 and 1,024 to start, 3 seed pairs. Also report per-slot accuracy, so a near miss shows.
+
+**Predictions to register, with numbers, before running.** A linear adapter has 513 weights per float. If slots are encoded independently, the sentences span only about 61 directions (1 + 4 x 15). So the price should be near 61 and not near 513. Measure the effective rank of A's hidden states first, then commit the predicted number.
+
+**Failure modes to log for every run:**
+
+| Failure | Sign |
+|---|---|
+| Near-miss code | Low error on the code, high per-slot accuracy, poor exact match |
+| Collapse | A channel float with almost no variance, or many messages sharing one code |
+| Seed variance | A gap of more than 5 points between seed pairs |
+| Adapter does all the work | The receiver without B scores as well as with it |
+
+**Cost.** Cache the frozen hidden states once (about 130 MB per model in float32). Time 20 training steps before planning the grid, and shrink the grid instead of the number of seeds.
+
+**Gate:** anchors first beats the bridge at the same N in all 3 seed pairs, on held-out sentences.
+
+## Stage 4: only if Stage 3 passes, in this order
+
+1. **Does B understand, or just decode?** Ask a question that was never used in training and needs two slots together.
+2. **A late joiner.** A third model that never saw the others learns the code from N sentences alone, then talks to both.
+3. **Different sizes.** 14M to 160M, then a different family and tokenizer (SmolLM2-135M).
+4. **More information.** Wider channels and longer facts: how do shared examples per transferred bit change?
+
+## When to stop
+
+- A gate fails and the reason is understood: write it up. A clear negative result is a good outcome.
+- The same bug or failure survives three real attempts: log it and take the next independent item.
+- Everything through Stage 3 is finished, or usage runs out: leave the README correct and everything pushed.

@@ -1,0 +1,20 @@
+name: check
+on: [push]
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx install uv
+      - run: uv sync --locked
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run pytest -q
+      - name: One linear pair, end to end, against the second teacher
+        run: |
+          uv run python - <<'PY'
+          import anchor_study as study
+          row = study.run_job(study.job("ci", count=20, teacher_seed=study.SECOND_TEACHER))
+          study.show([row])
+          assert min(row["a_to_b"], row["b_to_a"]) >= 0.99
+          PY

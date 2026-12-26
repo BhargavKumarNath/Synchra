@@ -1,0 +1,514 @@
+# Building a Better Communication Pipeline Between Two AI Models
+
+**The idea:** make two AI models understand each other. That means removing as much friction as possible between them while transferring a lot of information.
+
+**How it is tested here:** a small, fully measurable version of the problem. A sender compresses a private 16-bit message `x` into a small channel vector `m`, and a receiver rebuilds `x` from `m`. Each sender and receiver pair is trained together and learns its own private code. The experiments then ask what it takes for a receiver from one pair to understand a sender from another. Friction is measured as the number of shared examples needed, and information as how much of the message gets through a channel of a given width.
+
+This file is the running log of every experiment, including the ones that failed. The next experiments, with the rule that decides whether each one is worth running, are in [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md).
+
+## Findings so far
+
+1. One linear layer into 4 floats can carry all 16 bits exactly (Experiment 1).
+2. Separately trained pairs cannot read each other at all, on any channel tested (Experiment 3).
+3. Binary channels are cheapest to align: a linear bridge needs 32 paired examples (Experiment 3).
+4. Continuous channels are also cheap to align if they are wide enough: 64 pairs at 16 floats (Experiment 4).
+5. Below 16 floats the linear bridge fails completely, while a deep bridge still works at a cost of thousands of pairs (Experiment 5).
+6. About 20 shared anchors, learned before the task, give two 8-float pairs the same code. They then read each other with no bridge (Experiment 6). This holds across seeds and anchor sets, while 16 anchors is a lottery (Experiment 8).
+7. **The price does not follow the sender's size.** Growing the sender from 408 to 6,408 weights leaves the anchors needed at 96 to 128, against 801 if every weight had to be pinned down (Experiment 7).
+8. For a linear sender, the price is the number of dimensions the messages span, plus one. Anchors chosen to cover those dimensions reach that minimum exactly: 17, or 13 when four bits are copies (Experiment 9).
+9. Sharing the code works better than sharing a receiver, which often leaves the sender stuck in a nearly right code (Experiment 9).
+
+## Setup
+
+| Part | Definition |
+|---|---|
+| Message `x` | 16 random bits, so 65,536 possible messages |
+| Sender | `tanh(Linear(16, d))`, plus Gaussian noise (std 0.01) during training |
+| Receiver | MLP with 3 hidden layers of 256, GELU, 16 output logits |
+| Training | AdamW, peak learning rate 3e-3, OneCycle over 20,000 steps, batch 1,024 |
+| Stopping rule | Check every 1,000 steps, stop at the first 100% exact match |
+| Exact match | Share of messages where all 16 bits are right. Chance is 1/65,536 = 0.0015% |
+
+The `tanh` bounds the channel. Without a bound, the sender could scale up its weights until the noise no longer mattered.
+
+**Bridge experiments.** Pair A and Pair B are trained separately and frozen. A bridge is fitted on `n` paired examples `(m_A, m_B)` to map A's code onto B's. The score is the exact match of `receiver_B(bridge(sender_A(x)))` on messages that were not used for fitting.
+
+| Bridge | Definition | Draws per point |
+|---|---|---|
+| Linear | Closed-form ridge regression with a bias | 3 |
+| MLP 64 / MLP 1,024 | One hidden layer, 3,000 steps | 3 |
+| Deep | 3 hidden layers of 256, 10,000 steps, a capacity control | 1 |
+
+Pair counts tested: 4, 8, 16, 32, 64, 128, 256, 1,024, 4,096, 16,384 and 61,440 (the deep bridge skips 4, 8, 32 and 128). "Pairs needed" always means the smallest tested count that reaches 99% and stays there. Scores are noise-free unless stated.
+
+## How to run
+
+```bash
+uv run receiver.py                              # Experiment 1, saves model.pt (about 1 min)
+uv run pytest -v                                # tests on model.pt
+uv run test_communication.py                    # sample outputs, then the tests
+uv run effective_bits.py                        # Experiment 2
+uv run experiment.py --channels analog16        # one channel of Experiments 3 to 6
+uv run anchor_check.py --first 16 20 32         # Experiment 6, anchors fitted first
+uv run anchor_check.py 64:4 256:2               # Experiment 6, seed checks (anchors:seed)
+uv run experiment.py                            # every channel (over an hour)
+
+# Experiments 7 to 9: resumable, finished pairs are skipped (about 2 to 3 hours in total)
+uv run anchor_study.py capacity refine fixed_code --gpu            # Experiment 7
+uv run anchor_study.py seeds draws draws_mlp --gpu                 # Experiment 8
+uv run anchor_study.py structured spanning receiver --gpu          # Experiment 9
+uv run anchor_study.py teachers --workers 4                        # Experiment 10, on CPU
+uv run anchor_plots.py                          # tables and plots for 7 to 9
+uv run anchor_rank.py                           # the counting bound
+uv run code_complexity.py                       # how simple the codes are
+```
+
+| File | Purpose |
+|---|---|
+| `sender.py` | Message generator and sender |
+| `receiver.py` | Receiver and the joint training loop |
+| `test_communication.py` | Tests, plus a printout of sample messages |
+| `effective_bits.py` | Noise and rounding checks on `m` |
+| `experiment.py` | All cross-pair experiments and plots |
+| `anchor_check.py` | Anchor reliability by seed, and the anchors-first recipe |
+| `anchor_study.py` | Experiments 7 to 9: senders, message types, anchors and scoring |
+| `batched.py` | GPU engine that trains several pairs at once |
+| `anchor_plots.py` | Tables and plots for Experiments 7 to 9 |
+| `anchor_rank.py`, `code_complexity.py` | The two analyses behind Experiment 7 |
+| `test_anchor_study.py` | Tests of the message types, the anchors and the training schedule |
+| `results/anchor_study.jsonl` | One row per trained pair for Experiments 7 to 9 |
+| `results/predictions.md` | Predictions, written before the results they concern |
+| `research_papers/` | Reference papers |
+| `RESEARCH_PLAN.md` | What comes next, with predictions and gates |
+| `CLAUDE.md`, `.claude/`, `scripts/cloud_setup.sh` | Rules and setup for autonomous cloud sessions |
+| `.github/workflows/check.yml` | Tests, plus one linear pair trained end to end, on every push |
+| `results/results.json` | Numbers for Experiments 3 to 5 and the joint anchor sweep |
+| `results/anchors_first.log`, `results/anchor_check.log` | Numbers for the other two parts of Experiment 6 |
+
+Experiments 1 to 6 run on CPU, at about 450 MB of memory for `receiver.py`. Experiments 7 to 9 use the Mac GPU with `--gpu`, at about 500 MB. On Linux, leave `--gpu` out: `uv sync` installs the CPU build of PyTorch there.
+
+## Experiment 1: can 16 bits fit through 4 floats?
+
+**Result: yes.** All 65,536 messages are decoded exactly.
+
+| Seed | Exact match | Step reached |
+|---|---|---|
+| 0 | 100% | 10,000 |
+| 1 | 100% | 9,000 |
+| 2 | 100% | 6,000 |
+
+```
+x = 0010000111000100
+m = [+0.7513, -0.2906, -0.1468, +0.3395]
+y = 0010000111000100  match: True
+```
+
+**Tests** (all pass on the seed 0 model):
+
+| Test | What it checks |
+|---|---|
+| `test_test_set_covers_every_message` | The evaluation set holds all 65,536 distinct messages |
+| `test_bottleneck_is_four_bounded_numbers` | `m` is 4 numbers in [-1, 1] |
+| `test_output_matches_every_message` | Every message decodes exactly |
+| `test_receiver_depends_on_m` | Shuffling `m` drops bit accuracy to about 50% |
+
+## Experiment 2: how many bits are really inside the 4 floats?
+
+**Result: 16 effective bits, about 4 per float**, not the 128 bits that four float32 values occupy.
+
+| Noise std on `m` | Information recovered (lower bound, bits) | Exact match |
+|---|---|---|
+| 0 | 16.00 | 100% |
+| 0.005 | 15.99 | 99.96% |
+| 0.01 (training level) | 15.93 | 98.90% |
+| 0.02 | 13.89 | 79.6% |
+| 0.03 | 5.14 | 48.0% |
+
+| Rounding each float to | Total bits | Exact match |
+|---|---|---|
+| 4 bits | 16 | 19.9% |
+| 5 bits | 20 | 86.3% |
+| 6 bits | 24 | 99.66% |
+| 7 bits | 28 | 99.98% |
+| 8 bits | 32 | 100% |
+
+- The bound comes from this receiver's cross-entropy, so it measures what this decoder can extract.
+- Each float is the main carrier for exactly 4 input bits, holding 61% of a bit's weight on average.
+- In theory, four values in [-1, 1] at this noise level could carry roughly 22 bits.
+
+## Experiment 3: swapping receivers, and the cost of a bridge
+
+**Question:** does `receiver_B` understand `sender_A`, and how many paired examples fix it?
+
+Channels: analog (4 floats), binary (16 values of ±1, straight-through gradient) and codebook (8 slots of 4 one-hot symbols). Four slots of 4 symbols would hold only 8 bits, so 8 slots were used.
+
+**Zero-shot swap: 0 of 65,536 messages right on all three channels**, with about 50% of bits correct.
+
+| Bridge | Binary, 16 bits | Codebook, 8 × 4 | Analog, 4 floats |
+|---|---|---|---|
+| Linear | 32 | 1,024 (98.7% at 256) | never (0%) |
+| MLP 64 | 64 | 128 | never (0%) |
+| MLP 1,024 | 32 | 256 | never (0%) |
+| Deep | 256 (95% at 64) | 256 | never (50% at 61,440) |
+
+![Alignment cost by channel](results/alignment.png)
+
+- **Binary:** the linear bridge's error goes to about zero. For ±1 codes, that means B's code is A's with bits reordered or flipped.
+- **Analog:** the relation between the codes is strongly nonlinear. The deep bridge starts working at about 4,096 pairs.
+
+**What went wrong on the way:** the codebook first failed to learn its own task, so its first bridge results were thrown out.
+
+| Codebook training attempt | Seed 1 | Seed 2 |
+|---|---|---|
+| Plain straight-through softmax | 29.4% | 54.5% |
+| Gumbel noise, temperature 2 to 0.3 | **100%** | 75.0% |
+| Same, plus a symbol-balance penalty | 75.0% | 62.5% |
+| Gumbel noise, fixed temperature 1 | 81.3% | 67.2% |
+| Temperature 2 to 0.3, sender learning rate 3e-2 | 66.4% | 81.3% |
+| Temperature 4 to 0.5, sender learning rate 1e-2 | 100% | 48.2% |
+| Soft Gumbel, sender learning rate 3e-3 | 70.5% | 51.6% |
+| Soft Gumbel, sender learning rate 1e-2 | 65.3% | 76.6% |
+
+With the second recipe, seeds 3, 4 and 5 stalled at 44.4%, 60.9% and 49.9% after 12,000 steps, and seed 6 reached 100%. The codebook therefore uses **seeds 1 and 6**, while every other channel uses seeds 1 and 2.
+
+## Experiment 4: is it discreteness or width?
+
+**Question:** binary had 16 channel values and analog had 4. Does a 16-float analog channel also align cheaply?
+
+**Result: yes.** The linear bridge reaches 99.6% at 64 pairs, so dense packing was the main problem, not continuous values.
+
+| Bridge | Binary, 16 bits | Analog, 16 floats | Analog, 4 floats |
+|---|---|---|---|
+| Linear | 32 | 64 (94% at 32) | never |
+| MLP 64 | 64 | 1,024 (96% at 256) | never |
+| MLP 1,024 | 32 | 1,024 | never |
+| Deep | 256 | 1,024 (98% at 256) | never |
+
+- The code stayed continuous: median |m| is 0.38, and only 0.05% of values exceed 0.95.
+- Zero-shot swap still fails, with 3 of 65,536 messages right.
+- Discrete values still help: fewer pairs, and 100% instead of a 99.8% plateau with the linear bridge.
+
+## Experiment 5: how narrow can the channel get?
+
+**Question:** as the channel narrows from 16 to 4 floats, does alignment cost rise smoothly or jump?
+
+**Result: both, depending on the bridge.** The linear bridge jumps from 64 pairs to never somewhere between 12 and 16 floats. The deep bridge gets gradually more expensive.
+
+Pairs needed for 99%, with the best score reached if it never got there:
+
+| Floats | Linear | MLP 64 | MLP 1,024 | Deep |
+|---|---|---|---|---|
+| 16 | 64 | 1,024 | 1,024 | 1,024 |
+| 12 | never (13.6%) | never (65.6%) | never (96.1%) | 4,096 |
+| 8 | never (0.04%) | never (0.4%) | never (2.8%) | 16,384 |
+| 6 | never (0.01%) | never (0.1%) | never (0.4%) | 16,384 |
+| 4 | never (0%) | never (0.01%) | never (0.01%) | never (50%) |
+
+![Alignment cost by channel width](results/width_sweep.png)
+
+**Why the linear bridge jumps:** below 16 floats, each sender keeps only some directions of the input, and two seeds keep different ones.
+
+| Floats | Overlap of the directions A and B keep | Messages a linear readout recovers from A's `m` |
+|---|---|---|
+| 16 | 100% | 99.98% |
+| 12 | 73% | 21.1% |
+| 8 | 46% | 0.7% |
+| 6 | 29% | 0.1% |
+| 4 | 23% | 0.02% |
+
+Two random subspaces would overlap by width/16, which is close to what was measured.
+
+**Prediction made before the run:** a sharp jump for the linear bridge just below 16 floats. The jump was right. The theoretical ceilings behind it (98.9% at 12 floats, 59.8% at 8) turned out to be far above what the codes reached.
+
+**Caveats:** 13 to 15 floats were not tested, so the exact threshold is unknown. "Never" for the one-hidden-layer MLPs partly reflects their short training: at 12 floats the wide MLP hit 96% at 1,024 pairs, then fell to about 50% with more data.
+
+## Experiment 6: do shared anchors rescue a narrow channel?
+
+**Question:** at 8 floats, a linear bridge never works and a deep bridge needs 16,384 pairs. Does a small set of shared examples during training fix that?
+
+**Result: yes, from about 20 anchors, if they are learned before the task.** The two pairs end up with the same code, so no bridge is needed.
+
+**Setup.** A third pair (seed 3) that solves the task supplies the shared spec: its codes for N fixed messages, as pairs `(x, m_anchor)`. A (seed 1) and B (seed 2) train separately and see only those N anchors. Anchor messages are never used to fit or score a bridge. Re-training the control after the code change gave identical results.
+
+### 6a. Anchors and task trained together
+
+Loss: task loss + 10 × mean squared error on the anchors.
+
+| Anchors | Overlap | A to B, no bridge | B to A, no bridge | Linear bridge, best | Pairs for 99% |
+|---|---|---|---|---|---|
+| 0 (control) | 46% | 0% | 0% | 0.04% | never |
+| 4 | 55% | 0.006% | 0.01% | 0.09% | never |
+| 8 | 49% | 0.02% | 0.02% | 0.10% | never |
+| 16 | 90% | 44.6% | 25.3% | 54% | never |
+| 20 | 98% | 51.0% | 85.0% | 62% | never |
+| 32 | 99% | 60.4% | 99.3% | 70% | never |
+| 64 | 99.98% | 99.997% | 100% | 99.996% | 16 (0 with no bridge) |
+| 256 | 98% | 50.0% | 60.7% | 50% | never |
+
+![Effect of shared anchors](results/anchors.png)
+
+256 anchors did worse than 64, so more seeds were tested. The score is how well the new receiver reads the shared code with no bridge:
+
+| Anchors | Seed 2 | Seed 4 | Seed 5 |
+|---|---|---|---|
+| 32 | not run | 73.8% | not run |
+| 64 | not run | 100% | 79.9% |
+| 256 | 50.0% | 50.0% | 100% |
+
+So success is a matter of luck. In both 256-anchor failures, the sender's weights are clearly off for two of the 16 input bits and close to the shared code elsewhere. The likely cause is that the pair settles into a nearly right code that already solves its own task.
+
+### 6b. Anchors first, then the task
+
+The sender is fitted to the anchors alone for 3,000 steps, then trained as in 6a.
+
+| Anchors | Overlap | A to B, no bridge | B to A, no bridge |
+|---|---|---|---|
+| 8 | 52% | 0.05% | 0.07% |
+| 16 | 97% | 86.1% | 70.0% |
+| 20 | 99.9% | 99.998% | 100% |
+| 32 | 99.99% | 100% | 100% |
+| 64 | 99.97% | 100% | 100% |
+| 256 | 99.99% | 100% | 99.998% |
+
+- **The threshold matches a parameter count.** The sender has 17 parameters per output (16 weights and a bias), so about 17 anchors are enough to determine it. 16 falls just short and 20 works.
+- **This is a shared code, not a cheaper translation.** Anchors replace the bridge instead of making it easier to learn.
+- **Overlap is a poor success measure.** In 6a, 99% overlap still left one direction at 60%.
+
+**Caveats:** 6b used one seed pair per anchor count. The low threshold depends on the sender being one linear layer, and a larger sender should need more anchors (tested in Experiments 7 and 8). Anchors also have to be shared before training, so this doesn't help two models that are already trained.
+
+## Experiment 7: does the price of a shared code grow with the sender?
+
+**Question:** Experiment 6 needed about 20 anchors for a sender with 17 weights per output. Do anchors just pin down weights, one equation at a time? If so, real models would need millions.
+
+**Result: no.** From 408 to 6,408 weights, the number of anchors needed stays between 96 and 128.
+
+**Setup.** Same anchors-first recipe, 8 floats and 16-bit messages as Experiment 6b. The only variable is the sender: `tanh(Linear(H, 8)(GELU(Linear(16, H)(x))))` with `H` hidden units. The teacher (seed 3) has the same size as the students. Each point trains 3 pairs of students: seeds (1, 2), (4, 5) and (6, 7).
+
+**The counting bound.** One anchor fixes 8 numbers, so P weights need at least P/8 anchors to be pinned down. `anchor_rank.py` confirms it at 0, 16, 32 and 64 hidden units: the anchors determine every weight at exactly P/8 (rounded up) and not one anchor earlier.
+
+**Two ratios.** Anchors / P is the ratio asked for, but it looks small even when counting explains everything: the linear sender needs only 0.15 anchors per weight. Numbers shared per weight (8 × anchors / P) is the fair test, because pure counting predicts a value of about 1 or more.
+
+### 7a. Bigger senders
+
+Anchors needed means the smallest tested count where every run scores at least 99%, and stays there at larger counts.
+
+| Hidden units | Weights P | P/8 | Anchors needed | Anchors / P | Numbers per weight | Needed before the task stage |
+|---|---|---|---|---|---|---|
+| linear | 136 | 17 | 20 | 0.147 | 1.18 | 20 |
+| 16 | 408 | 51 | 96 | 0.235 | 1.88 | 128 |
+| 32 | 808 | 101 | 96 | 0.119 | 0.95 | 192 |
+| 64 | 1,608 | 201 | 96 | 0.060 | 0.48 | 192 |
+| 128 | 3,208 | 401 | 128 | 0.040 | 0.32 | 192 |
+| 256 | 6,408 | 801 | 96 | 0.015 | 0.12 | 256 |
+
+![Anchors needed against sender size](results/capacity.png)
+
+Exact match between two students with no bridge, median of 6 scores (3 pairs, both directions), lowest in brackets:
+
+| Anchors | 16 hidden | 32 hidden | 64 hidden | 128 hidden | 256 hidden |
+|---|---|---|---|---|---|
+| 16 | 0.2% (0.2%) | 0.9% (0.1%) | 0.3% (0.1%) | 0.3% (0.2%) | not run |
+| 32 | 16.8% (3.0%) | 43.3% (23.5%) | 18.6% (14.0%) | 37.7% (25.1%) | not run |
+| 48 | 52.2% (30.1%) | 98.0% (93.6%) | 66.3% (59.5%) | 90.4% (34.0%) | not run |
+| 64 | 99.4% (78.5%) | 99.2% (98.5%) | 73.5% (66.8%) | 95.8% (93.6%) | 95.7% (82.8%) |
+| 96 | 99.98% (99.8%) | 99.7% (99.4%) | 99.7% (99.6%) | 97.6% (78.9%) | 99.9% (99.2%) |
+| 128 | 99.99% (99.99%) | 99.9% (99.6%) | 99.9% (99.9%) | 99.9% (99.7%) | 99.99% (99.97%) |
+| 192 | >99.99% (99.99%) | 99.99% (99.8%) | 99.99% (99.9%) | >99.99% (99.99%) | >99.99% (99.99%) |
+| 256 | >99.99% (99.99%) | >99.99% (99.8%) | 100% (>99.99%) | 100% (>99.99%) | 100% (>99.99%) |
+| 512 | 100% (99.99%) | 99.98% (99.9%) | 100% (100%) | 100% (100%) | not run |
+| 1,024 | 100% (99.99%) | 100% (>99.99%) | 100% (>99.99%) | 100% (>99.99%) | 100% (100%) |
+
+- **Anchors alone also flatten out,** at 192 to 256. The last column of the first table shows this: it tests whether the teacher's receiver can read a student that has only seen the anchors.
+- **The task does part of the work.** At 128 hidden units and 96 anchors, students score 30 to 41% after the anchors alone. After the task stage, the median swap is 97.6%. Being forced to encode every message pulls the students towards the same code.
+- **The task cannot do it alone.** With no anchors, swaps stay at 0.005% or lower.
+- Every student solved its own task (100%).
+
+### 7b. Same senders, but a linear shared code
+
+**Question:** is the price set by how complex the shared code is? Here the teacher is always the linear sender, and only the students are MLPs.
+
+| Anchors | 32 hidden | 64 hidden |
+|---|---|---|
+| 16 | 0.6% (0.3%) | 0.2% (0.1%) |
+| 20 | 1.4% (0.4%) | 2.7% (2.3%) |
+| 32 | 23.1% (16.9%) | 17.8% (12.9%) |
+| 64 | 98.3% (73.9%) | 39.2% (30.9%) |
+| 128 | >99.99% (99.99%) | 99.96% (87.1%) |
+
+**Result: a simpler code is not cheaper.** A linear student learns this code from 20 anchors. MLP students need about 128, and one of six scores at 64 hidden units was still 87% there. So the price depends on what the student could have learned, not on what it has to learn.
+
+### What sets the price
+
+`code_complexity.py` fits each teacher's code, before the `tanh`, with simple terms:
+
+| Teacher | Single bits (17 coefficients per float) | Plus bit pairs (137 per float) |
+|---|---|---|
+| 16 hidden | 91.6% | 99.95% |
+| 32 hidden | 85.9% | 99.94% |
+| 64 hidden | 83.0% | 99.8% |
+| 128 hidden | 85.5% | 99.9% |
+| 256 hidden | 86.0% | 99.7% |
+
+Small MLPs at these sizes behave almost like functions of single bits and bit pairs. Pinning down 137 coefficients takes about 137 anchors, close to the measured plateau, and the task stage lowers that slightly.
+
+**Working hypothesis:** the price of a shared code follows the *effective* complexity of the sender, not its parameter count. It is a hypothesis because the 137 was noticed after seeing the results up to 128 hidden units.
+
+**Predictions** (all logged in `results/predictions.md` before the data):
+
+| Prediction | Outcome |
+|---|---|
+| Threshold tracks P/8 | Wrong from 64 hidden units up |
+| 256 hidden units stays at or below about 137, not 801 | Right: 96 |
+| MLP students need clearly fewer than 128 anchors for a linear code | Wrong: about 128 |
+
+**What went wrong on the way:** training one pair at a time on the CPU would have taken about four hours, so `batched.py` trains several models at once on the GPU. It was checked against the CPU version first: the scores after the anchor stage were identical, and the final ones differed by at most 5 points at 16 anchors and 0.04 at 20. Its first version used 3.5 GB of memory and pushed swap past 2 GB. Smaller batches brought that down to about 0.5 GB.
+
+**Caveats:** one teacher per size, and 16-bit inputs only. More input bits mean more bit pairs, so the plateau should rise with message length. That is untested.
+
+## Experiment 8: is 20 anchors a real threshold or a lucky draw?
+
+**Result: real.** Experiment 6b used one seed pair and one set of anchors. This repeats the boundary for the linear sender.
+
+### 8a. Three seed pairs, same anchors
+
+| Anchors | Seeds 1, 2 | Seeds 4, 5 | Seeds 6, 7 |
+|---|---|---|---|
+| 16 | 86.6% / 70.9% | 45.5% / 30.4% | 100% / 99.9% |
+| 20 | 99.99% / 100% | 99.8% / 100% | 100% / 100% |
+| 32 | 100% / 100% | 99.97% / 100% | 100% / 100% |
+| 64 | 100% / 100% | 100% / 100% | 100% / 100% |
+
+Each cell shows A to B / B to A.
+
+### 8b. Three anchor draws, same seeds (1, 2)
+
+| Anchors | Draw 1 (as in 6b) | Draw 2 | Draw 3 |
+|---|---|---|---|
+| 16 | 86.6% / 70.9% | 50.2% / 60.7% | 96.1% / 87.6% |
+| 20 | 99.99% / 100% | 100% / 100% | 100% / 100% |
+| 32 | 100% / 100% | 100% / 100% | 100% / 100% |
+| 64 | 100% / 100% | 100% / 100% | 100% / 100% |
+
+- **20 works every time** (99.84% or better in 10 scores), and **16 is a lottery** (30% to 100%).
+- The reason is the counting bound: 17 anchors determine a linear sender, and 16 leave one direction per output free. Whether that direction matters depends on the run.
+- Before the task stage there is no luck at all: every student scores 24 to 46% at 16 anchors and 100% at 20.
+- 17 to 19 anchors were not tested.
+
+**The MLP sender has a threshold too, but a softer one.** The same three draws at 128 hidden units, seeds (1, 2):
+
+| Anchors | Draw 1 | Draw 2 | Draw 3 |
+|---|---|---|---|
+| 64 | 96.0% / 94.7% | 91.6% / 83.0% | 99.6% / 99.4% |
+| 96 | 94.4% / 78.9% | 99.8% / 99.7% | 99.4% / 99.4% |
+| 128 | 99.7% / 99.9% | 99.9% / 99.97% | 99.96% / 99.9% |
+| 192 | >99.99% / >99.99% | >99.99% / >99.99% | 100% / 99.99% |
+
+Two of the three draws already work at 96 or below. The drop to 78.9% in the first draw is the reason Experiment 7 lists 128 for this size.
+
+## Experiment 9: do structured messages change the picture?
+
+**Question:** random bits have no redundancy. When messages have structure, do anchors still lock two senders together, and is anchoring to a shared receiver cleaner than anchoring the code?
+
+**Setup.** Linear sender, 8 floats, the same 3 seed pairs. Only the messages change, and each message type has its own teacher (seed 3).
+
+| Messages | Rule | Information | Dimensions spanned |
+|---|---|---|---|
+| Random | 16 free bits | 16 bits | 16 |
+| Copied | 12 free bits, then bits 1 to 4 repeated | 12 bits | 12 |
+| Parity | 12 free bits, then the parity of each group of three | 12 bits | 16 |
+| Correlated | each bit repeats the previous one with probability 0.9 | 8.03 bits | 16 |
+
+Copied and parity messages carry the same information. They differ only in whether the redundancy is visible to a linear sender.
+
+For correlated bits, exact match is weighted by how likely each message is, and training stops at 99.99% instead of 100%, because the rarest messages have a probability near 1e-15. Always guessing the most common message would score 10.3%.
+
+### 9a. Anchoring the code
+
+Exact match between two students with no bridge, median of 6 scores, lowest in brackets:
+
+| Anchors | Copied | Parity | Correlated |
+|---|---|---|---|
+| 0 | 0.0% (0.0%) | 0.0% (0.0%) | 0.0% (0.0%) |
+| 8 | 6.2% (4.0%) | 0.4% (0.3%) | 43.9% (33.3%) |
+| 12 | 51.4% (43.1%) | 2.8% (1.9%) | 61.0% (55.0%) |
+| 14 | 100% (99.95%) | 46.6% (24.6%) | 96.5% (80.5%) |
+| 16 | 100% (100%) | 99.1% (97.9%) | 92.4% (76.9%) |
+| 20 | 100% (100%) | 100% (99.8%) | 91.9% (90.1%) |
+| 32 | 100% (100%) | 100% (100%) | 99.99% (99.99%) |
+| 64 | 100% (100%) | 100% (100%) | 99.99% (99.99%) |
+
+- **Anchors still work on structured messages.** With none, swaps score 0.05% or lower.
+- **Dimensions set the price, not information.** Copied and parity messages both hold 12 bits, but need 14 and 20 anchors. Correlated bits hold only 8 bits and need the most, 32.
+- **Correlated bits missed my prediction of 17.** Typical messages look alike, so random anchors repeat themselves. The first 20 span only 15 of the 17 directions (16 plus a bias), while 32 span all 17.
+
+**Anchors chosen on purpose.** If spanning is what matters, picking anchors that differ as much as possible should reach the minimum. This was predicted before the run.
+
+| Messages | Anchors | Exact match, median of 6 (lowest) |
+|---|---|---|
+| Random | 17 | 100% (99.99%) |
+| Copied | 13 | 100% (100%) |
+| Parity | 17 | 100% (100%) |
+| Correlated | 17 | 99.99% (99.99%) |
+
+**It does, in all 24 scores.** Correlated bits go from 32 random anchors to 17 chosen ones. For a linear sender this is the counting bound, so no smaller set can determine the code.
+
+![Structured messages](results/structured.png)
+
+### 9b. Anchoring to a frozen receiver instead
+
+The student never sees the teacher's codes. It gets N messages and the teacher's frozen receiver, and must make that receiver output the right bits. Then it trains with its own receiver as usual, with this loss kept on.
+
+| Shared messages | Random | Copied | Parity |
+|---|---|---|---|
+| 20 | 0.0% (0.0%) | 5.4% (2.5%) | 0.5% (0.1%) |
+| 64 | 1.6% (0.7%) | 99.5% (84.4%) | 21.8% (10.4%) |
+| 256 | 38.4% (28.2%) | 100% (99.95%) | 58.9% (38.1%) |
+| 1,024 | 98.4% (44.8%) | 100% (98.6%) | 40.5% (29.5%) |
+| 4,096 | 48.9% (30.9%) | 100% (99.7%) | 51.1% (38.5%) |
+
+**Result: it is worse in every case.**
+
+- **It gets stuck.** Many students settle where the shared receiver reads only 58 to 77% of their messages. This happened to 20 of 36 students on random and parity messages with 256 or more shared messages, and going from 256 to 4,096 did not help. A correct bit only says that `m` is somewhere in the right region, so there are many nearly right solutions.
+- **It costs more to share.** 20 code anchors are 160 numbers plus the messages. The receiver alone is 138,000 weights.
+- **It does work when the problem is easier:** copied messages reach 98.6% or better in every run from 256 messages.
+- **What was not tried:** a longer first stage, restarts, or using both losses together. The two losses are also on different scales (10 × squared error against cross-entropy).
+
+**Caveats for Experiment 9:** a linear sender only, one teacher per message type, and small embeddings were not tested. Four of the pairs contain a student that ran out of steps just short of its own target (99.99% instead of 100%, or a hair under 99.99% for correlated bits). They are kept in the tables.
+
+## Experiment 10: does the plateau survive a second teacher?
+
+**Status: ready to run, no results yet.**
+
+**Question:** Experiment 7 used one teacher per sender size. If that teacher happened to have an easy code, the plateau at 96 to 128 anchors could be luck.
+
+**Setup.** As in Experiment 7a, at 64 and 256 hidden units with 64, 96 and 128 anchors and the same 3 seed pairs. The only change is the teacher: seed 8 instead of seed 3. The prediction is in `results/predictions.md`.
+
+**Why it was not run on the Mac:** the memory check failed. Swap was already at 2.6 GB with nothing from this project running, above the 2 GB limit set for this machine, so the run moves to a cloud machine with 16 GB.
+
+## How this relates to the papers
+
+These are the papers in `research_papers/`. The comparisons are mine, not claims made by the authors.
+
+| Paper | Link to this project |
+|---|---|
+| *Latent Space Communication via K-V Cache Alignment* (Dery et al., 2026) | Gives each language model an adapter into one shared space, so a new model can join without retraining the others. The teacher's code plays that role here. It describes two losses that resemble 9a and 9b: matching the target's internal state, and the target model's own task loss. It mostly uses the second, so 9b's failure may be specific to this toy setup. |
+| *Multi-way Representation Alignment* (Achara et al., 2026) | Aligns many models to one shared reference instead of pair by pair, which needs one map per model. Students here also learn one reference and never meet each other. |
+| *Beyond Tokens* (Liu, 2026) | A survey that asks for tests on model pairs not seen in training. All swaps here are of that kind. |
+| *Semantics and Spatiality of Emergent Communication* (Ben Zion et al., 2024) | Shows that a protocol which loses nothing counts as semantically consistent automatically. So 100% exact match here says nothing about meaning. |
+| *Discretization Methods for Communication Learning* (Vanneste et al., 2023) | Compares ways to train discrete channels and finds ST-DRU the most reliable. It was not used here, but is worth trying on the codebook that failed to train in Experiment 3. |
+
+## Limits of the whole project
+
+- **One seed pair per channel in Experiments 3 to 6.** Repeated draws vary which examples are paired, not how the pairs were trained.
+- **No meaning is involved.** Messages are random bits or simple rules, so these results show how codes align, not how meaning does.
+- **Messages are only 16 bits,** and the largest sender has one hidden layer. How the price grows with message length is the main open question.
+- **Anchors are shared before training.** Nothing here helps two models that are already trained, beyond the bridges of Experiments 3 to 5.
+
+## What to test next
+
+The details, predictions and gates are in [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md). In order:
+
+1. **A second teacher** (Experiment 10), so that the baseline is solid.
+2. **Longer messages:** 8, 12, 16 and 20 bits. If the plateau comes from bit pairs, it should grow roughly with the square of the message length. This decides whether the idea scales.
+3. **Predicting the price before training,** and lowering it by choosing the anchors.
+4. **A narrow handoff between two small language models:** Pythia-70m seeds 1 and 2, passing a 16-bit fact through 8 floats. It compares a zero-shot swap, a bridge fitted afterwards, and anchors first, at the same compute.
