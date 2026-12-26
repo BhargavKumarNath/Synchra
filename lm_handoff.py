@@ -479,9 +479,9 @@ def main() -> None:
         case "full":
             full(args.seed, args.count)
         case "after":
-            after(pair, COARSE)
+            after(pair, (args.count,) if args.count else COARSE)
         case "only":
-            anchors_only(args.seed, FINE)
+            anchors_only(args.seed, (args.count,) if args.count else FINE)
         case "predict":
             predict(args.seed, FINE)
         case "swap":
