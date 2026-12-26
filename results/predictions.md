@@ -53,3 +53,8 @@ Fixed now: state after layer 3 of 6 at the final full stop, 8,192 held-out messa
 - Linear probe on held-out sentences: all 4 slots right in 99% or more, for seeds 1, 2 and 3.
 - The state is close to a sum of one vector per slot value: additive R2 of 0.9 or more. 99% of the variance lies in 40 to 70 directions (61 minus the mean is 60).
 - Pythia-70m reads the plain sentence badly: at least one slot below 80% in a forced choice of 16.
+
+## Added 2026-12-26, before any adapter was trained (Stage 3, own task)
+
+- Teacher, Pythia-70m seed 3, batch 128, 3,000 steps: at least 99% of held-out messages with all 4 slots right. If not, the step count is raised on seed 3 only, before any student exists.
+- The receiver without a language model does as well as the one with it (within 1 point). The four slots can be read from the 8 floats directly, so this task cannot show that B "understands".
