@@ -1,0 +1,15 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights:   1%|▏         | 1/76 [00:00<00:25,  2.90it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 218.63it/s]
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights:   3%|▎         | 2/76 [00:00<00:03, 19.68it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 730.30it/s]
+{'kind': 'bridge linear', 'from': 1, 'to': 2, 'count': 16384, 'exact': 0.0006103515625, 'slots': [0.2152099609375, 0.0826416015625, 0.2099609375, 0.1859130859375]}
+{'kind': 'bridge mlp', 'from': 1, 'to': 2, 'count': 16384, 'exact': 0.3714599609375, 'slots': [0.8011474609375, 0.5736083984375, 0.8553466796875, 0.97509765625]}
+{'kind': 'late refit', 'from': 1, 'to': 2, 'count': 16384, 'exact': 0.998779296875, 'slots': [0.9996337890625, 0.999267578125, 0.9998779296875, 1.0]}
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1440.96it/s]
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1071.76it/s]
+{'kind': 'bridge linear', 'from': 2, 'to': 1, 'count': 16384, 'exact': 0.0, 'slots': [0.1339111328125, 0.0096435546875, 0.2498779296875, 0.1390380859375]}
+{'kind': 'bridge mlp', 'from': 2, 'to': 1, 'count': 16384, 'exact': 0.7318115234375, 'slots': [0.9891357421875, 0.7908935546875, 0.9486083984375, 0.9844970703125]}
+{'kind': 'late refit', 'from': 2, 'to': 1, 'count': 16384, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 2571.74it/s]
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1331.55it/s]
+{'kind': 'bridge linear', 'from': 4, 'to': 5, 'count': 16384, 'exact': 0.00048828125, 'slots': [0.2451171875, 0.1920166015625, 0.107177734375, 0.1578369140625]}
