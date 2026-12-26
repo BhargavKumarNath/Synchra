@@ -19,7 +19,12 @@ class Receiver(nn.Module):
     pulling individual bits back out of one number is a staircase function.
     """
 
-    def __init__(self, hidden: int = 256, in_dim: int = BOTTLENECK) -> None:
+    def __init__(
+        self,
+        hidden: int = 256,
+        in_dim: int = BOTTLENECK,
+        out_dim: int = MESSAGE_BITS,
+    ) -> None:
         super().__init__()
         self.net = nn.Sequential(
             nn.Linear(in_dim, hidden),
@@ -28,17 +33,17 @@ class Receiver(nn.Module):
             nn.GELU(),
             nn.Linear(hidden, hidden),
             nn.GELU(),
-            nn.Linear(hidden, MESSAGE_BITS),
+            nn.Linear(hidden, out_dim),
         )
 
     def forward(self, m: torch.Tensor) -> torch.Tensor:
         return self.net(m)
 
 
-def all_messages() -> torch.Tensor:
-    """Every possible message, shape (65536, 16). About 4 MB."""
-    ids = torch.arange(2**MESSAGE_BITS).unsqueeze(1)
-    return ((ids >> torch.arange(MESSAGE_BITS)) & 1).float()
+def all_messages(bits: int = MESSAGE_BITS) -> torch.Tensor:
+    """Every possible message, shape (65536, 16) by default. About 4 MB."""
+    ids = torch.arange(2**bits).unsqueeze(1)
+    return ((ids >> torch.arange(bits)) & 1).float()
 
 
 @torch.no_grad()

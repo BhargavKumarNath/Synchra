@@ -15,6 +15,7 @@ uv run anchor_study.py spanning     # Exp 9a: anchors chosen to span the message
 uv run anchor_study.py receiver     # Exp 9b: anchor to a frozen receiver instead
 uv run anchor_study.py teachers     # Exp 10: does a second teacher agree?
 uv run anchor_study.py engine       # Exp 10: Exp 7a points again on the CPU
+uv run anchor_study.py length       # Exp 11: 8, 12, 16 and 20 bit messages
 uv run anchor_study.py --show capacity
 """
 
@@ -49,9 +50,11 @@ CACHE = RESULTS / "teachers"
 class MLPSender(nn.Module):
     """x -> one hidden layer -> tanh -> m. Same channel as the linear sender."""
 
-    def __init__(self, hidden: int, noise_std: float = SIGMA) -> None:
+    def __init__(
+        self, hidden: int, noise_std: float = SIGMA, bits: int = MESSAGE_BITS
+    ) -> None:
         super().__init__()
-        self.hidden = nn.Linear(MESSAGE_BITS, hidden)
+        self.hidden = nn.Linear(bits, hidden)
         self.linear = nn.Linear(hidden, WIDTH)
         self.noise_std = noise_std
 
@@ -60,13 +63,20 @@ class MLPSender(nn.Module):
         return m + self.noise_std * torch.randn_like(m) if self.training else m
 
 
-def build_sender(hidden: int) -> nn.Module:
+def message_bits(data: str) -> int:
+    """'bits12' means 12 free bits. Every other message type is 16 bits long."""
+    return int(data[4:]) if data.startswith("bits") else MESSAGE_BITS
+
+
+def build_sender(hidden: int, bits: int = MESSAGE_BITS) -> nn.Module:
     """hidden = 0 is the single linear layer used in Experiments 1 to 6."""
-    return MLPSender(hidden) if hidden else Sender(SIGMA, WIDTH)
+    if hidden:
+        return MLPSender(hidden, bits=bits)
+    return Sender(SIGMA, WIDTH, bits)
 
 
-def param_count(hidden: int) -> int:
-    return sum(p.numel() for p in build_sender(hidden).parameters())
+def param_count(hidden: int, bits: int = MESSAGE_BITS) -> int:
+    return sum(p.numel() for p in build_sender(hidden, bits).parameters())
 
 
 @functools.lru_cache
@@ -74,6 +84,7 @@ def dataset(name: str) -> tuple[torch.Tensor, torch.Tensor]:
     """All valid messages and their probabilities.
 
     random  16 free bits, 65,536 messages.
+    bitsN   N free bits, 2^N messages (Experiment 11).
     copy    12 free bits, then bits 0 to 3 repeated. 4,096 messages. The
             redundancy is linear: the messages span only 12 dimensions.
     parity  12 free bits, then the parity of each group of three. 4,096 messages.
@@ -81,7 +92,7 @@ def dataset(name: str) -> tuple[torch.Tensor, torch.Tensor]:
     markov  each bit repeats the previous one with probability 0.9. Every message
             is possible, but the entropy is 8.03 bits.
     """
-    x = all_messages()
+    x = all_messages(message_bits(name))
     p = torch.ones(len(x), dtype=torch.float64)
     if name in ("copy", "parity"):
         x = x[: 2**12].clone()
@@ -129,7 +140,12 @@ def pick_anchors(data: str, count: int, draw: int = 123) -> torch.Tensor:
 def exact(receiver, m: torch.Tensor, data: str) -> float:
     """Probability that a message drawn from the data is decoded exactly."""
     x, p = dataset(data)
-    right = ((receiver(m) > 0).float() == x).all(dim=1)
+    right = torch.cat(  # in chunks: 20 bits is a million messages
+        [
+            ((receiver(part) > 0).float() == bits).all(dim=1)
+            for part, bits in zip(m.split(65536), x.split(65536))
+        ]
+    )
     return 1.0 if right.all() else (right.double() @ p).item()
 
 
@@ -146,6 +162,7 @@ def train(
     anchors=None,
     ref_receiver=None,
     pre_steps: int = 3000,
+    steps: int = 20_000,
 ):
     """Anchors first, then task plus anchors. Returns (sender, receiver, log).
 
@@ -154,7 +171,9 @@ def train(
     """
     torch.manual_seed(seed)
     x_all, p_all = dataset(data)
-    sender, receiver = build_sender(hidden), Receiver(in_dim=WIDTH)
+    bits = message_bits(data)
+    sender = build_sender(hidden, bits)
+    receiver = Receiver(in_dim=WIDTH, out_dim=bits)
     params = [*sender.parameters(), *receiver.parameters()]
     log = {"seed": seed}
     bce = nn.BCEWithLogitsLoss()
@@ -182,15 +201,18 @@ def train(
             log["pre_code"] = sender(x_all)
         sender.train()
 
-    steps, lr = 20_000, 3e-3
+    if not steps:  # the anchors stage on its own
+        return sender, receiver, log
+    lr = 3e-3
     optimizer = torch.optim.AdamW(params, lr=lr, weight_decay=0.0)
     scheduler = torch.optim.lr_scheduler.OneCycleLR(
         optimizer, max_lr=lr, total_steps=steps
     )
     cdf = p_all.cumsum(0)
     for step in range(1, steps + 1):
-        if data == "random":  # same random stream as Experiments 1 to 6
-            x = torch.randint(0, 2, (1024, MESSAGE_BITS)).float()
+        if data == "random" or data.startswith("bits"):
+            # same random stream as Experiments 1 to 6
+            x = torch.randint(0, 2, (1024, bits)).float()
         elif data == "markov":
             draw = torch.rand(1024, dtype=torch.float64)
             x = x_all[torch.searchsorted(cdf, draw).clamp_max(len(cdf) - 1)]
@@ -233,7 +255,9 @@ def teacher(hidden: int, data: str, seed: int = TEACHER_SEED):
             path,
         )
     state = torch.load(path)
-    sender, receiver = build_sender(hidden), Receiver(in_dim=WIDTH)
+    bits = message_bits(data)
+    sender = build_sender(hidden, bits)
+    receiver = Receiver(in_dim=WIDTH, out_dim=bits)
     sender.load_state_dict(state["sender"])
     receiver.load_state_dict(state["receiver"])
     return (
@@ -415,6 +439,19 @@ def build_jobs(name: str) -> list[dict]:
         return [
             job(name, hidden=64, count=n, pair=p) for p in SEED_PAIRS for n in (96, 128)
         ]
+    if name == "length":  # Exp 11: the price against message length
+        grids = {
+            "bits8": (24, 32, 40, 48, 64, 96),
+            "bits12": (48, 64, 80, 96, 128, 192),
+            "random": (64, 96, 128, 160, 192),
+            "bits20": (96, 128, 160, 192, 256, 384),
+        }
+        return [
+            job(name, hidden=128, count=n, pair=p, data=d)
+            for p in SEED_PAIRS
+            for d, counts in grids.items()
+            for n in counts
+        ]
     raise ValueError(name)
 
 
@@ -446,7 +483,7 @@ def show(rows: list[dict]) -> None:
         rows, key=lambda r: (r["exp"], r["data"], r["hidden"], r["count"], r["pair"])
     ):
         s = r["students"]
-        params = param_count(r["hidden"])
+        params = param_count(r["hidden"], message_bits(r["data"]))
         print(
             f"{r['exp']:10s} {r['data']:6s} h{r['hidden']:<3d} n={r['count']:<5d}"
             f"n/P {r['count'] / params:5.2f} draw {r['draw']} pair {r['pair']}  "

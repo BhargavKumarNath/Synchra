@@ -26,3 +26,15 @@
 ## Added 2026-12-26, before the engine check of Experiment 10
 
 - Engine check, 64 hidden units, first teacher, CPU: all 12 scores reach 99% at 96 and at 128 anchors, as on the Mac GPU (lowest there 99.6% and 99.9%). Refuted if any score is more than 2 points lower than the GPU's lowest at the same count.
+
+## Added 2026-12-26, before any run of Experiment 12 (predicted price, gate 2b)
+
+Rules, fixed now:
+- Measured price: the smallest count on the grid in `price.py` at which all 6 students, trained on anchors only, are read by the teacher's receiver at 99% or better, and stay there at every larger count.
+- Predicted price, main rule: the smallest count at which the kernel's error on the code (RMSE after the tanh, mean of 3 untrained senders) is at or below a threshold, and stays there. The threshold is the kernel's error at the measured price of ONE condition: 64 hidden units, random bits, teacher seed 3. Nothing else is tuned.
+- Predicted price, second rule, no tuning at all: the smallest count at which the teacher's receiver reads the kernel's guess at 99%, mean of 3 untrained senders.
+- Held-out conditions: the other 15 in `CONDITIONS`. Success: ratio within 1.5 for at least 12 of 15. Also reported: the 11 MLP conditions alone.
+- Baselines, scored the same way on the same 15: a constant (the measured price of the first condition), P/8, and 1 + n + n(n-1)/2, the last two also after scaling to fit the first condition.
+- Order: the kernel predictions are run and committed before any student is measured on this grid.
+
+My numbers: main rule 12 of 15 held-out and 8 of 11 MLP conditions. The linear-teacher conditions (Exp 7b) are the most likely misses. The best baseline gets 8 of 15 or fewer. The claim is refuted if the main rule gets fewer than 12, or if a baseline does as well.

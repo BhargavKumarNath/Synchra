@@ -15,9 +15,14 @@ def make_messages(n: int, generator: torch.Generator | None = None) -> torch.Ten
 class Sender(nn.Module):
     """A single linear layer: x (16 bits) -> m (4 numbers in [-1, 1])."""
 
-    def __init__(self, noise_std: float = 0.01, out_dim: int = BOTTLENECK) -> None:
+    def __init__(
+        self,
+        noise_std: float = 0.01,
+        out_dim: int = BOTTLENECK,
+        in_dim: int = MESSAGE_BITS,
+    ) -> None:
         super().__init__()
-        self.linear = nn.Linear(MESSAGE_BITS, out_dim)
+        self.linear = nn.Linear(in_dim, out_dim)
         self.noise_std = noise_std
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:

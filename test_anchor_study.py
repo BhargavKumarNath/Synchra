@@ -5,6 +5,7 @@ import torch
 from torch import nn
 
 import anchor_study as study
+import price
 from batched import one_cycle
 
 
@@ -83,3 +84,33 @@ def test_second_teacher_is_a_new_condition():
     for j in study.build_jobs("teachers"):
         assert j["teacher_seed"] not in {study.TEACHER_SEED, *sum(study.SEED_PAIRS, ())}
         assert study.key(j) != study.key(j | {"teacher_seed": study.TEACHER_SEED})
+
+
+@pytest.mark.parametrize("hidden", [0, 32])
+def test_tangent_kernel_matches_autograd(hidden):
+    """The closed form against gradients of every output before the tanh."""
+    torch.manual_seed(0)
+    sender = study.build_sender(hidden, 12).eval()
+    x = study.dataset("bits12")[0][[3, 700, 4000]]
+    rows = []
+    for xi in x:
+        z = 2 * xi - 1
+        z = sender.linear(nn.functional.gelu(sender.hidden(z)) if hidden else z)
+        rows.append(
+            torch.stack(
+                [
+                    torch.cat(
+                        [
+                            g.flatten()
+                            for g in torch.autograd.grad(
+                                out, list(sender.parameters()), retain_graph=True
+                            )
+                        ]
+                    )
+                    for out in z
+                ]
+            )
+        )
+    j = torch.stack(rows)  # messages, floats, weights
+    expected = torch.einsum("aop,bop->ab", j, j) / study.WIDTH
+    assert torch.allclose(price.tangent_kernel(sender, x, x).float(), expected)

@@ -1,0 +1,12 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+24 of 24 pairs to train
+teacher h64 random s3: own 100.000%, step 3000
+teacher h256 random s8: own 100.000%, step 4000
+teacher h64 random s8: own 100.000%, step 5000
+teachers   random h256 n=64   n/P  0.01 draw 123 pair [1, 2]  own 100.000%  swap  95.998%  94.519%  pre>T  11.06%  11.39%  rmseT 0.0695 0.0621  steps [3000, 2000] 82s
+teachers   random h64  n=128  n/P  0.08 draw 123 pair [1, 2]  own 100.000%  swap  99.979%  99.753%  pre>T  79.24%  78.91%  rmseT 0.0251 0.0243  steps [4000, 3000] 106s
+teachers   random h64  n=96   n/P  0.06 draw 123 pair [1, 2]  own 100.000%  swap  99.974%  99.785%  pre>T  44.78%  29.66%  rmseT 0.0290 0.0287  steps [4000, 4000] 118s
+teachers   random h256 n=96   n/P  0.01 draw 123 pair [1, 2]  own 100.000%  swap  99.957%  99.863%  pre>T  34.81%  38.31%  rmseT 0.0425 0.0477  steps [2000, 2000] 61s
+teachers   random h256 n=128  n/P  0.02 draw 123 pair [1, 2]  own 100.000%  swap 100.000% 100.000%  pre>T  71.08%  79.50%  rmseT 0.0309 0.0360  steps [2000, 2000] 63s
+teachers   random h64  n=64   n/P  0.04 draw 123 pair [1, 2]  own 100.000%  swap  75.650%  69.595%  pre>T  11.48%  12.55%  rmseT 0.0632 0.0572  steps [9000, 5000] 191s
+teachers   random h64  n=96   n/P  0.06 draw 123 pair [4, 5]  own 100.000%  swap  99.835%  99.701%  pre>T  46.24%  38.45%  rmseT 0.0290 0.0410  steps [4000, 3000] 88s

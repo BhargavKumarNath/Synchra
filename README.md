@@ -6,6 +6,15 @@
 
 This file is the running log of every experiment, including the ones that failed. The next experiments, with the rule that decides whether each one is worth running, are in [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md).
 
+## Research log
+
+Three lines per stage of [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md): what we learned, what it does to the main claim, what comes next.
+
+**Stage 1, novelty.**
+- Fixing a shared code before training and swapping strangers is published (2611.31670). So is predicting a number of pairs, from a pilot (2611.20000).
+- The claim is **narrower**, not dead: a price predicted from the sender alone, with no pilot and no student trained.
+- Next: Stage 2 must beat trivial guesses, and Stage 3 must be compared with the published pair formula.
+
 ## Findings so far
 
 1. One linear layer into 4 floats can carry all 16 bits exactly (Experiment 1).
@@ -484,6 +493,25 @@ The student never sees the teacher's codes. It gets N messages and the teacher's
 **Setup.** As in Experiment 7a, at 64 and 256 hidden units with 64, 96 and 128 anchors and the same 3 seed pairs. The only change is the teacher: seed 8 instead of seed 3. The prediction is in `results/predictions.md`.
 
 **Why it was not run on the Mac:** the memory check failed. Swap was already at 2.6 GB with nothing from this project running, above the 2 GB limit set for this machine, so the run moves to a cloud machine with 16 GB.
+
+## Prior work: is the idea new?
+
+Checked on 2026-12-26 in about an hour: arXiv and web searches, then the abstract of each paper below, plus the method sections of the two closest (2611.31670 and 2611.20000). **Both halves of our claim are already published separately. The combination was not found, which is a narrow gap and not proof that none exists.**
+
+| Paper | What it already shows | What is left |
+|---|---|---|
+| *Neural Interoperability Protocols* (Bagheri, 2026, arXiv 2611.31670) | Fix a public interface **before** training, train models separately against it, then swap partners that never met, with no adapter. Without the shared supervision the swap gain disappears | It does not ask how many shared examples are needed |
+| *Towards Reusable Network Components* (Gygli et al., 2020, 2004.03898) | Training components to be compatible, then recombining them with no fine-tuning. The oldest of this kind that was found | Same |
+| *What Matters for Cross-Modal Alignment* (Sun et al., 2026, 2611.20000) | **Predicts how many pairs** are needed to align two frozen encoders: `n = d (1 + 1/r)`, for `d` kept components and squared correlation `r` | The prediction needs a pilot of 200 pairs and both trained models. It concerns a map fitted afterwards, not a shared code |
+| *Relative representations* (Moschella et al., 2022, 2209.15430), *Bootstrapping anchors* (Cannistraci et al., 2023, 2303.00721), *Learned anchors* (Svendsen et al., 2026, 2605.30596), *Semantic channel equalization* (Hüttebräucker et al., 2024, 2411.19719) | Shared anchors let models trained apart talk with no training, and chosen anchors beat random ones | The number of anchors is swept or set, not predicted |
+| *Latent Space Communication via K-V Cache Alignment* (Dery et al., 2026, in `research_papers/`), *TransLatent* (Greenhalgh, 2026, 2612.09098), *Universal Neuralese* (Bandyopadhyay, 2026, 2612.08683), *StateBridge* (2608.13317) | Language models that join one shared space with one map each | The number of examples for joining is not predicted |
+| *Communicating Activations* (Ramesh et al., 2025, 2501.14082), *Cache-to-Cache* (Fu et al., 2025, 2510.03215) | Passing internal states between language models | No shared code before training |
+| *Spectrum dependent learning curves* (Bordelon et al., 2020, 2002.02561; Canatar et al., 2020, 2006.13198) | How many examples a wide network needs, from its kernel | The tool we borrow. Not applied to a code shared by two models |
+| *Deep batch active learning* (Holzmüller et al., 2022, 2203.09410) | Choosing training examples with a network's tangent kernel | The tool behind our chosen anchors. Greedy selection is not ours |
+
+One warning from the same search: *LatentCommBench* (Tao et al., 2026, 2612.03355) compared seven latent methods and none beat plain text on average, partly because receivers ignored the message. Our controls (shuffled `m`, receiver without B) test for exactly that.
+
+**What we may still claim, if the data supports it:** a price for a shared code that is predicted from the **sender alone**, before any student is trained and with no pilot pairs, and tested by swapping partners that never met. What we may not claim: shared codes before training, swaps between strangers, predicted pair counts in general, or kernel-chosen examples.
 
 ## How this relates to the papers
 

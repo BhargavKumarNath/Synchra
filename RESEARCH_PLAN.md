@@ -19,6 +19,16 @@ If this holds from toy senders to language models, it gives a price list for con
 
 None of these titles is evidence of a gap. The possible gap is the combination: a *predicted* price for a shared code, tested by swapping partners that never met.
 
+## Changes to the plan
+
+Each one is recorded here before the runs it concerns.
+
+1. **2026-12-26, after Stage 1.** Two papers already hold the halves of the claim (see "Prior work" in the README). So:
+   - The claim is narrowed to a price predicted from the **sender alone**: no student trained, no pilot pairs.
+   - Gate 2b gets baselines, because many 16-bit conditions have nearly the same price and a constant guess could pass. The kernel must also beat a constant, `P/8` and `1 + n + n(n-1)/2`, each scored the same way. The 1.5 and 80% thresholds stay as they are. The score on MLP senders alone is reported too, because the linear senders are easy.
+   - The "before the task stage" price is measured again on the CPU on a finer grid (steps of about 1.2), because the old grid had steps of up to 1.5, which is as wide as the gate.
+   - Stage 3 also reports the pair count from the published formula `n = d (1 + 1/r)` next to ours.
+
 ## Stage 0: make the baseline solid
 
 1. Confirm the machine: tests pass, free memory, and the time for one pair on 4 workers. For reference, a linear teacher plus one linear pair took 216 seconds on a 2-core GitHub machine. MLP senders need more steps.
