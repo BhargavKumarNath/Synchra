@@ -95,3 +95,9 @@ At 8 and 12 bits the smallest counts on the grid (24 and 48) already work, so my
 64 and 128 hidden units, full recipe, first teacher, CPU, same 3 seed pairs. Random anchors at 64, 80 and 96 are rerun next to them.
 - Price with chosen anchors: 64 at both sizes, against 96 and 128 with random ones. At 40 the median is below 90%.
 - Refuted if chosen anchors need as many as random ones at both sizes.
+
+## Added 2026-12-26 18:16 UTC, before any language model run at 384 anchors (Experiment 13)
+
+At 256, seed 1 to seed 2 scores 98.25%, below 99%. So the bet of 256 is wrong, whatever seeds 6 and 7 do. The limit fixed earlier between "partly" and "does not carry over" is 384, so 384 decides.
+- Seeds 1 and 2 run first. If either direction misses 99%, the price is above 384 and the verdict is "does not carry over". If both pass, the other two pairs run as well.
+- My bet: seed 1 to seed 2 passes narrowly, between 99.0% and 99.5%. I give it 60%.
