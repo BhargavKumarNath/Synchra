@@ -5,3 +5,10 @@ base s7 step 500 loss 0.6692 exact 0.2080 slots [0.659, 0.461, 0.841, 0.948] 729
 base s7 step 750 loss 0.3800 exact 0.6074 slots [0.937, 0.765, 0.935, 0.937] 1131s
 base s7 step 1000 loss 0.1487 exact 0.8477 slots [0.99, 0.931, 0.965, 0.954] 1449s
 base s7 step 1250 loss 0.0658 exact 0.9092 slots [0.987, 0.947, 0.986, 0.987] 1715s
+base s7 step 1500 loss 0.0619 exact 0.9434 slots [1.0, 0.969, 0.984, 0.99] 1970s
+base s7 step 1750 loss 0.0305 exact 0.9727 slots [1.0, 0.985, 0.988, 0.999] 2229s
+base s7 step 2000 loss 0.0186 exact 0.9873 slots [1.0, 0.995, 0.999, 0.993] 2493s
+base s7 step 2250 loss 0.0148 exact 0.9971 slots [0.999, 0.998, 1.0, 1.0] 2762s
+base s7 step 2500 loss 0.0014 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 3048s
+base s7 step 2750 loss 0.0011 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 3338s
+base s7 step 3000 loss 0.0009 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 3655s
