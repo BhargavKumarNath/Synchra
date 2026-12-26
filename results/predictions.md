@@ -46,3 +46,10 @@ Price here is the full recipe (anchors, then task), 128 hidden units, 99% in all
 - Kernel: its error at 128 anchors and 16 bits (the price in Experiment 7) is about 0.085. The same error is reached at 28, 80 and 224 anchors at 8, 12 and 20 bits.
 - My bet on the grid: 32 at 8 bits, 80 at 12, 128 at 16, 224 at 20. Growth is faster than linear: the price at 20 bits is at least 5 times the price at 8 bits. Refuted if it is 3 times or less (linear growth predicts 2.3).
 - Every pair solves its own task at 99.9% or better, 20 bits included. If not, that length is reported as not trained, not as a price.
+
+## Added 2026-12-26, before any language model was run (Stage 3 substrate)
+
+Fixed now: state after layer 3 of 6 at the final full stop, 8,192 held-out messages. If the linear probe misses 99% on held-out sentences, I move the layer (then the token) using seed 1 only, and log it.
+- Linear probe on held-out sentences: all 4 slots right in 99% or more, for seeds 1, 2 and 3.
+- The state is close to a sum of one vector per slot value: additive R2 of 0.9 or more. 99% of the variance lies in 40 to 70 directions (61 minus the mean is 60).
+- Pythia-70m reads the plain sentence badly: at least one slot below 80% in a forced choice of 16.
