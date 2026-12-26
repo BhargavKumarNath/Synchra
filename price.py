@@ -11,6 +11,7 @@ teacher's receiver at 99%.
 
 uv run price.py measure    # trains anchors only, appends to results/price.jsonl
 uv run price.py predict    # kernel prediction, appends to results/price.jsonl
+uv run price.py report     # both, and the baselines, against each other
 """
 
 import argparse
@@ -156,11 +157,90 @@ def save(row: dict) -> None:
     print(row["kind"], row["condition"], row["count"], values, flush=True)
 
 
+def first_from(counts: list[int], good: list[bool]) -> float:
+    """Smallest count that is good and stays good. Infinity if there is none."""
+    price = float("inf")
+    for count, ok in reversed(list(zip(counts, good))):
+        if not ok:
+            break
+        price = count
+    return price
+
+
+def curves(kind: str) -> dict[tuple, dict[int, dict]]:
+    out: dict[tuple, dict[int, dict]] = {}
+    for r in load(kind):
+        out.setdefault(tuple(r["condition"]), {})[r["count"]] = r
+    return {c: dict(sorted(rows.items())) for c, rows in out.items()}
+
+
+def report() -> None:
+    """Score the rules written in results/predictions.md before the measurement."""
+    kernel, real = curves("predict"), curves("measure")
+    measured = {
+        c: first_from(list(r), [min(v["readable"]) >= 0.99 for v in r.values()])
+        for c, r in real.items()
+    }
+
+    def mean(values: list[float]) -> float:
+        return sum(values) / len(values)
+
+    base = CONDITIONS[0]
+    limit = mean(kernel[base][measured[base]]["rmse"])
+
+    def bits(c: tuple) -> int:  # directions that exist in the message
+        return study.message_bits(c[1])
+
+    def weights(c: tuple) -> float:
+        return study.param_count(c[0], bits(c)) / study.WIDTH
+
+    def pairs(c: tuple) -> float:
+        return 1 + bits(c) + bits(c) * (bits(c) - 1) / 2
+
+    rules = {
+        "kernel error": lambda c: first_from(
+            list(kernel[c]), [mean(v["rmse"]) <= limit for v in kernel[c].values()]
+        ),
+        "kernel read": lambda c: first_from(
+            list(kernel[c]), [mean(v["readable"]) >= 0.99 for v in kernel[c].values()]
+        ),
+        "constant": lambda c: measured[base],
+        "P/8": weights,
+        "P/8 scaled": lambda c: weights(c) * measured[base] / weights(base),
+        "pairs": pairs,
+        "pairs scaled": lambda c: pairs(c) * measured[base] / pairs(base),
+    }
+    print(f"threshold on the kernel's error: {limit:.4f}")
+    print("condition".ljust(30), "measured", *(name.rjust(13) for name in rules))
+    hits = {name: [] for name in rules}
+    for c in CONDITIONS:
+        if c not in measured:
+            continue
+        cells = []
+        for name, rule in rules.items():
+            guess = rule(c)
+            ratio = max(guess / measured[c], measured[c] / guess)
+            ok = ratio <= 1.5
+            cells.append(f"{guess:6.0f} {'ok' if ok else f'x{ratio:.1f}'}".rjust(13))
+            if c != base:
+                hits[name].append((c[0] > 0, ok))
+        print(str(c).ljust(30), f"{measured[c]:8.0f}", *cells)
+    for name, scored in hits.items():
+        mlp = [ok for is_mlp, ok in scored if is_mlp]
+        print(
+            f"{name:13s} {sum(ok for _, ok in scored)} of {len(scored)} held out, "
+            f"{sum(mlp)} of {len(mlp)} MLP"
+        )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("what", choices=["measure", "predict"])
+    parser.add_argument("what", choices=["measure", "predict", "report"])
     parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
+    if args.what == "report":
+        report()
+        return
     done = {(tuple(r["condition"]), r["count"]) for r in load(args.what)}
     with mp.get_context("spawn").Pool(args.workers, study.init_worker) as pool:
         if args.what == "predict":

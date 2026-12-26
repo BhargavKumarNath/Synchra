@@ -1,0 +1,18 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+69 of 69 pairs to train
+teacher h128 bits20 s3: own 100.000%, step 7000
+teacher h128 bits8 s3: own 100.000%, step 1000
+teacher h128 bits12 s3: own 100.000%, step 3000
+teacher h128 random s3: own 100.000%, step 4000
+length     bits8  h128 n=40   n/P  0.02 draw 123 pair [1, 2]  own 100.000%  swap 100.000% 100.000%  pre>T 100.00% 100.00%  rmseT 0.0333 0.0373  steps [1000, 1000] 57s
+length     bits8  h128 n=32   n/P  0.01 draw 123 pair [1, 2]  own 100.000%  swap 100.000% 100.000%  pre>T 100.00% 100.00%  rmseT 0.0532 0.0506  steps [1000, 1000] 58s
+length     bits8  h128 n=24   n/P  0.01 draw 123 pair [1, 2]  own 100.000%  swap 100.000% 100.000%  pre>T 100.00%  99.22%  rmseT 0.0950 0.0933  steps [1000, 1000] 59s
+length     bits8  h128 n=48   n/P  0.02 draw 123 pair [1, 2]  own 100.000%  swap 100.000% 100.000%  pre>T 100.00% 100.00%  rmseT 0.0294 0.0302  steps [1000, 1000] 63s
+length     bits8  h128 n=64   n/P  0.03 draw 123 pair [1, 2]  own 100.000%  swap 100.000% 100.000%  pre>T 100.00% 100.00%  rmseT 0.0217 0.0242  steps [1000, 1000] 58s
+length     bits8  h128 n=96   n/P  0.04 draw 123 pair [1, 2]  own 100.000%  swap 100.000% 100.000%  pre>T 100.00% 100.00%  rmseT 0.0152 0.0163  steps [1000, 1000] 60s
+length     bits12 h128 n=48   n/P  0.02 draw 123 pair [1, 2]  own 100.000%  swap  99.438%  99.951%  pre>T  64.84%  64.45%  rmseT 0.0752 0.0539  steps [2000, 2000] 96s
+length     bits12 h128 n=64   n/P  0.02 draw 123 pair [1, 2]  own 100.000%  swap  99.829%  99.976%  pre>T  87.82%  85.28%  rmseT 0.0549 0.0403  steps [2000, 2000] 102s
+length     bits12 h128 n=80   n/P  0.03 draw 123 pair [1, 2]  own 100.000%  swap  99.902% 100.000%  pre>T  97.39%  97.61%  rmseT 0.0355 0.0306  steps [2000, 2000] 84s
+length     bits12 h128 n=96   n/P  0.04 draw 123 pair [1, 2]  own 100.000%  swap  99.976% 100.000%  pre>T  98.29%  98.88%  rmseT 0.0315 0.0277  steps [2000, 2000] 85s
+length     bits12 h128 n=128  n/P  0.05 draw 123 pair [1, 2]  own 100.000%  swap 100.000% 100.000%  pre>T  99.29%  99.56%  rmseT 0.0251 0.0238  steps [2000, 2000] 88s
+length     bits12 h128 n=192  n/P  0.07 draw 123 pair [1, 2]  own 100.000%  swap 100.000% 100.000%  pre>T  99.83%  99.90%  rmseT 0.0198 0.0192  steps [2000, 2000] 79s
