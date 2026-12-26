@@ -3,3 +3,4 @@ warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be remo
 n128 s4 step 250 loss 0.5890 exact 0.4385 slots [0.911, 0.679, 0.839, 0.899] 374s
 n128 s4 step 500 loss 0.1836 exact 0.8213 slots [0.974, 0.938, 0.916, 0.984] 739s
 n128 s4 step 750 loss 0.1261 exact 0.8740 slots [0.984, 0.911, 0.984, 0.987] 1106s
+n128 s4 step 1000 loss 0.1285 exact 0.9092 slots [0.988, 0.974, 0.974, 0.97] 1478s
