@@ -114,3 +114,18 @@ def test_tangent_kernel_matches_autograd(hidden):
     j = torch.stack(rows)  # messages, floats, weights
     expected = torch.einsum("aop,bop->ab", j, j) / study.WIDTH
     assert torch.allclose(price.tangent_kernel(sender, x, x).float(), expected)
+
+
+def test_kernel_anchors_leave_less_open_than_random_ones():
+    x = study.dataset("random")[0]
+    sender = price.kernel_senders(64, "random")[0]
+
+    def left(ids):
+        k = price.tangent_kernel(sender, x[ids], x[ids])
+        cross = price.tangent_kernel(sender, x[:2000], x[ids])
+        whole = price.tangent_kernel(sender, x[:2000], x[:2000]).diagonal()
+        return (whole - (cross * torch.linalg.solve(k, cross.T).T).sum(1)).mean()
+
+    chosen = study.pick_anchors("random", 64, study.KERNEL, 64)
+    assert len(chosen.unique()) == 64
+    assert left(chosen) < left(study.pick_anchors("random", 64))

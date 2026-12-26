@@ -89,3 +89,9 @@ What decides the key question, fixed now, for the full recipe (anchors, then tas
 
 At 8 and 12 bits the smallest counts on the grid (24 and 48) already work, so my bets of 32 and 80 are wrong: too high. Extra counts: 8, 12, 16 and 20 at 8 bits, and 24, 32 and 40 at 12 bits.
 - My bet for the price: 16 at 8 bits, 40 at 12 bits.
+
+## Added 2026-12-26, before any run with kernel-chosen anchors (Experiment 12c, gate 2c)
+
+64 and 128 hidden units, full recipe, first teacher, CPU, same 3 seed pairs. Random anchors at 64, 80 and 96 are rerun next to them.
+- Price with chosen anchors: 64 at both sizes, against 96 and 128 with random ones. At 40 the median is below 90%.
+- Refuted if chosen anchors need as many as random ones at both sizes.

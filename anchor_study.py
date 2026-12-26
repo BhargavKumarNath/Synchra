@@ -16,6 +16,7 @@ uv run anchor_study.py receiver     # Exp 9b: anchor to a frozen receiver instea
 uv run anchor_study.py teachers     # Exp 10: does a second teacher agree?
 uv run anchor_study.py engine       # Exp 10: Exp 7a points again on the CPU
 uv run anchor_study.py length       # Exp 11: 8, 12, 16 and 20 bit messages
+uv run anchor_study.py chosen       # Exp 12c: anchors chosen with the kernel
 uv run anchor_study.py --show capacity
 """
 
@@ -40,6 +41,7 @@ SECOND_TEACHER = 8  # Exp 10, a seed no student uses
 SEED_PAIRS = ((1, 2), (4, 5), (6, 7))
 ANCHOR_WEIGHT = 10.0
 SPANNING = -1  # anchor "draw" that means chosen on purpose, not at random
+KERNEL = -2  # the same, but chosen with the kernel of an untrained sender (Exp 12c)
 # Settings that every pair in one GPU batch has in common.
 SHARED = ("hidden", "data", "mode", "teacher_hidden", "teacher_seed", "pre_steps")
 RESULTS = Path(__file__).parent / "results"
@@ -125,9 +127,36 @@ def spanning_anchors(data: str, count: int) -> torch.Tensor:
     return torch.stack(picks)
 
 
-def pick_anchors(data: str, count: int, draw: int = 123) -> torch.Tensor:
+@functools.lru_cache
+def kernel_anchors(data: str, count: int, hidden: int) -> torch.Tensor:
+    """Greedy pivoted Cholesky on the kernel, out of 4,096 typical messages.
+
+    Each pick is the message whose output the earlier picks say least about.
+    """
+    from price import kernel_senders, tangent_kernel
+
+    x, _ = dataset(data)
+    pool = pick_anchors(data, 4096, 123)
+    kernels = [
+        tangent_kernel(s, x[pool], x[pool]) for s in kernel_senders(hidden, data)
+    ]
+    rest = sum(k / k.diagonal().mean() for k in kernels)
+    picks = []
+    for _ in range(count):
+        best = rest.diagonal().argmax().item()
+        column = rest[:, best] / rest[best, best].sqrt()
+        rest = rest - column[:, None] * column
+        picks.append(pool[best])
+    return torch.stack(picks)
+
+
+def pick_anchors(
+    data: str, count: int, draw: int = 123, hidden: int = 0
+) -> torch.Tensor:
     """Distinct anchor ids, nested in count. Draw 123 matches Experiment 6."""
     x, p = dataset(data)
+    if draw == KERNEL:
+        return kernel_anchors(data, count, hidden)
     if draw == SPANNING:
         return spanning_anchors(data, count)
     generator = torch.Generator().manual_seed(draw)
@@ -301,7 +330,7 @@ def run_job(spec: dict) -> dict:
     teach_send, teach_recv, _ = teacher(
         spec["teacher_hidden"], data, spec["teacher_seed"]
     )
-    ids = pick_anchors(data, count, spec["draw"])
+    ids = pick_anchors(data, count, spec["draw"], spec["hidden"])
     anchors = (x_all[ids], teach_send(x_all[ids])) if count else None
     ref = teach_recv if spec["mode"] == "receiver" else None
     students = [
@@ -320,7 +349,7 @@ def score(spec: dict, students: list[tuple]) -> dict:
         spec["teacher_hidden"], data, spec["teacher_seed"]
     )
     m_t = teach_send(x_all)
-    ids = pick_anchors(data, spec["count"], spec["draw"])
+    ids = pick_anchors(data, spec["count"], spec["draw"], spec["hidden"])
 
     def rmse(a: torch.Tensor, b: torch.Tensor) -> float:
         return F.mse_loss(a, b).sqrt().item()
@@ -438,6 +467,14 @@ def build_jobs(name: str) -> list[dict]:
     if name == "engine":  # Exp 7a points again on the CPU, first teacher
         return [
             job(name, hidden=64, count=n, pair=p) for p in SEED_PAIRS for n in (96, 128)
+        ]
+    if name == "chosen":  # Exp 12c: kernel anchors against random ones
+        return [
+            job(name, hidden=h, count=n, pair=p, draw=d)
+            for p in SEED_PAIRS
+            for h in (64, 128)
+            for d, counts in ((KERNEL, (40, 48, 64, 80, 96)), (123, (64, 80, 96)))
+            for n in counts
         ]
     if name == "length":  # Exp 11: the price against message length
         # 8 to 16 and 24 to 40 were added later: the first grids began too high.
