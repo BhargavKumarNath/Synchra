@@ -38,6 +38,7 @@ ALIGN_STEPS = 3000
 STEPS = 3000
 TEACHER = 3
 SEED_PAIRS = ((1, 2), (4, 5), (6, 7))
+COARSE = (16, 32, 64, 96, 128, 192, 256, 512, 1024)  # bridges and late refit
 FINE = (16, 24, 32, 48, 64, 80, 96, 128, 160, 192, 256, 384, 512, 1024)
 CHECKPOINTS = sub.CACHE / "adapters"
 ROWS = sub.ROOT / "results" / "lm_handoff.jsonl"
@@ -420,7 +421,7 @@ def main() -> None:
         case "full":
             full(args.seed, args.count)
         case "after":
-            after(pair, FINE)
+            after(pair, COARSE)
         case "only":
             anchors_only(args.seed, FINE)
         case "predict":

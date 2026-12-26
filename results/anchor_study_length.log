@@ -72,3 +72,15 @@ length     bits20 h128 n=384  n/P  0.10 draw 123 pair [4, 5]  own  99.988%  swap
 warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
 6 of 69 pairs to train
 teacher h128 bits20 s3: own 100.000%, step 7000
+length     bits20 h128 n=128  n/P  0.03 draw 123 pair [6, 7]  own 100.000%  swap  99.997%  99.973%  pre>T   3.99%   4.43%  rmseT 0.0474 0.0479  steps [20000, 20000] 1900s
+length     bits20 h128 n=192  n/P  0.05 draw 123 pair [6, 7]  own  99.998%  swap  99.955%  99.940%  pre>T  37.10%  33.40%  rmseT 0.0450 0.0462  steps [20000, 20000] 1905s
+length     bits20 h128 n=160  n/P  0.04 draw 123 pair [6, 7]  own  99.998%  swap  99.974%  99.978%  pre>T  15.81%  12.80%  rmseT 0.0461 0.0474  steps [20000, 20000] 1927s
+length     bits20 h128 n=224  n/P  0.06 draw 123 pair [6, 7]  own  99.996%  swap  99.905%  99.937%  pre>T  51.25%  56.11%  rmseT 0.0441 0.0443  steps [20000, 20000] 1931s
+length     bits20 h128 n=384  n/P  0.10 draw 123 pair [6, 7]  own  99.979%  swap  99.548%  99.586%  pre>T  99.92%  99.68%  rmseT 0.0373 0.0381  steps [20000, 20000] 1005s
+length     bits20 h128 n=256  n/P  0.07 draw 123 pair [6, 7]  own  99.994%  swap  99.844%  99.886%  pre>T  66.01%  86.50%  rmseT 0.0423 0.0424  steps [20000, 20000] 1010s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+69 of 138 pairs to train
+teacher h128 random s3: own 100.000%, step 4000
+teacher h128 bits8 s3: own 100.000%, step 1000
+teacher h128 bits12 s3: own 100.000%, step 3000
+teacher h64 random s3: own 100.000%, step 3000

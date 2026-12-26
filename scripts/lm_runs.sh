@@ -1,0 +1,17 @@
+#!/bin/bash
+# Experiment 13, in order. One core per process, 4 at a time. Finished adapters are
+# skipped, so it can be started again after a stop. About 25 minutes per training.
+cd "$(dirname "$0")/.." || exit 1
+export OMP_NUM_THREADS=1
+run() { # tag, seed, arguments
+  [ -f "activations/adapters/$1_s$2.pt" ] ||
+    uv run lm_handoff.py "${@:3}" --seed "$2" >"results/lm_$1_s$2.log" 2>&1
+}
+export -f run
+{
+  for s in 1 2 4 5 6 7; do echo "base $s base"; done
+  echo "nolm 3 nolm"
+  for n in 128 64 256; do
+    for s in 1 2 4 5 6 7; do echo "n$n $s full --count $n"; done
+  done
+} | xargs -P 4 -L 1 bash -c 'run "$@"' _
