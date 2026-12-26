@@ -1,0 +1,4 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 3912.02it/s]
+base s1 step 250 loss 1.5581 exact 0.0186 slots [0.269, 0.287, 0.39, 0.896] 262s
+base s1 step 500 loss 0.7985 exact 0.1943 slots [0.491, 0.48, 0.909, 0.988] 517s
