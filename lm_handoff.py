@@ -8,7 +8,13 @@
 A student with seed s uses the frozen Pythia-70m of seed s on both sides, and learns
 its own two adapters. The swap sends s's code to the receiver of another student.
 
-uv run lm_handoff.py time              # milliseconds per training step
+uv run lm_handoff.py time                        # milliseconds per training step
+uv run lm_handoff.py base --seed 3               # a pair without anchors
+uv run lm_handoff.py nolm --seed 3               # the receiver without its LM
+uv run lm_handoff.py only --seed 1               # anchors stage alone, all counts
+uv run lm_handoff.py full --seed 1 --count 64    # anchors first, then the task
+uv run lm_handoff.py after --seed 1              # controls, bridges, late refit
+uv run lm_handoff.py swap --seed 1 --count 64    # two anchored students swapped
 """
 
 import argparse
@@ -29,6 +35,10 @@ PROMPTS = (" Name:", " Color:", " Object:", " Place:")
 BATCH, LR = 128, 1e-3
 ANCHOR_WEIGHT = 10.0
 ALIGN_STEPS = 3000
+STEPS = 3000
+TEACHER = 3
+SEED_PAIRS = ((1, 2), (4, 5), (6, 7))
+FINE = (16, 24, 32, 48, 64, 80, 96, 128, 160, 192, 256, 384, 512, 1024)
 CHECKPOINTS = sub.CACHE / "adapters"
 ROWS = sub.ROOT / "results" / "lm_handoff.jsonl"
 
@@ -145,12 +155,8 @@ class Receiver(nn.Module):
         self.place, self.last = torch.tensor(place)[None], last
         self.fast = HalfForward(lm.gpt_neox, self.place, self.mask)
 
-    def forward(self, m: torch.Tensor | None, count: int = 0) -> torch.Tensor:
-        """m = None leaves the soft prompt at zero, for the no-message control."""
-        if m is None:
-            soft = torch.zeros(count, SOFT, 512)
-        else:
-            soft = self.net(m).view(-1, SOFT, 512)
+    def forward(self, m: torch.Tensor) -> torch.Tensor:
+        soft = self.net(m).view(-1, SOFT, 512)
         if self.readout is not None:
             return self.readout(soft.flatten(1)).view(-1, 4, 16)
         x = torch.cat(
@@ -207,10 +213,14 @@ def save_pair(tag: str, seed: int, sender: Sender, receiver: Receiver) -> None:
     torch.save(state, path(tag, seed))
 
 
-def load_pair(tag: str, seed: int, with_lm: bool = True) -> tuple[Sender, Receiver]:
-    state = torch.load(path(tag, seed))
-    sender, receiver = Sender(), Receiver(seed if with_lm else None)
+def load_pair(
+    tag: str, seed: int, with_lm: bool = True, receiver: bool = True
+) -> tuple[Sender, Receiver | None]:
+    state, sender = torch.load(path(tag, seed)), Sender()
     sender.load_state_dict(state["sender"])
+    if not receiver:
+        return sender.eval().requires_grad_(False), None
+    receiver = Receiver(seed if with_lm else None)
     receiver.load_state_dict(state["receiver"])
     return sender.eval().requires_grad_(False), receiver.requires_grad_(False)
 
@@ -259,6 +269,130 @@ def train(
     return sender.eval(), receiver
 
 
+def students() -> tuple[int, ...]:
+    return sum(SEED_PAIRS, ())
+
+
+def anchor_ids(count: int) -> torch.Tensor:
+    """Shared sentences, nested in count, never from the held-out set."""
+    return sub.split()[0][-count:] if count else sub.split()[0][:0]
+
+
+def full(seed: int, count: int) -> None:
+    """One student with anchors first, then the task."""
+    teacher, _ = load_pair("base", TEACHER, receiver=False)
+    ids = anchor_ids(count)
+    with torch.no_grad():
+        code = teacher(inputs(TEACHER)[ids])
+    train(f"n{count}", seed, STEPS, (ids, code))
+
+
+def fit_bridge(kind: str, a: torch.Tensor, b: torch.Tensor):
+    """A map from one code to another, fitted on N pairs of codes."""
+    if kind == "linear":
+        x = torch.cat([a, torch.ones(len(a), 1)], dim=1).double()
+        gram = x.T @ x + 1e-6 * len(a) * torch.eye(x.shape[1], dtype=torch.float64)
+        w = torch.linalg.solve(gram, x.T @ b.double()).float()
+        return lambda m: m @ w[:-1] + w[-1]
+    torch.manual_seed(0)
+    net = nn.Sequential(nn.Linear(WIDTH, 256), nn.GELU(), nn.Linear(256, WIDTH))
+    optimizer = torch.optim.Adam(net.parameters(), lr=1e-3)
+    for _ in range(ALIGN_STEPS):
+        loss = F.mse_loss(net(a), b)
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+    return net.requires_grad_(False)
+
+
+def save(row: dict) -> None:
+    with ROWS.open("a") as f:
+        f.write(json.dumps(row) + "\n")
+    print(row, flush=True)
+
+
+def after(pair: tuple[int, int], counts: tuple[int, ...]) -> None:
+    """Everything that is done after training: controls, swap, bridges, late refit."""
+    _, held = sub.split()
+    for a, b in (pair, pair[::-1]):
+        (send_a, _), (send_b, recv_b) = load_pair("base", a), load_pair("base", b)
+        h_a, h_b = inputs(a), inputs(b)
+        with torch.no_grad():
+            m_a, m_b = send_a(h_a), send_b(h_b)
+
+        def test(kind, m, count=0, a=a, b=b, recv_b=recv_b) -> None:
+            row = {"kind": kind, "from": a, "to": b, "count": count}
+            save(row | score(recv_b, m, held))
+
+        test("own", m_b[held])
+        test("shuffled", m_b[held].roll(1, dims=0))
+        test("no message", torch.zeros(len(held), WIDTH))
+        test("zero-shot swap", m_a[held])
+        for count in counts:
+            ids = anchor_ids(count)
+            for kind in ("linear", "mlp"):
+                bridge = fit_bridge(kind, m_a[ids], m_b[ids])
+                test(f"bridge {kind}", bridge(m_a[held]), count)
+            torch.manual_seed(a)
+            late = Sender()
+            fit_sender(late, h_a[ids], m_b[ids], ALIGN_STEPS)
+            with torch.no_grad():
+                test("late refit", late(h_a[held]), count)
+
+
+def anchors_only(seed: int, counts: tuple[int, ...]) -> None:
+    """The anchors stage without the task, read by the teacher's receiver."""
+    teacher, receiver = load_pair("base", TEACHER)
+    _, held = sub.split()
+    with torch.no_grad():
+        code = teacher(inputs(TEACHER))
+    for count in counts:
+        ids = anchor_ids(count)
+        torch.manual_seed(seed)
+        sender = Sender()
+        fit_sender(sender, inputs(seed)[ids], code[ids], ALIGN_STEPS)
+        with torch.no_grad():
+            m = sender(inputs(seed)[held])
+        row = {"kind": "anchors only", "from": seed, "to": TEACHER, "count": count}
+        row["rmse"] = F.mse_loss(m, code[held]).sqrt().item()
+        save(row | score(receiver, m, held))
+
+
+def predict(seed: int, counts: tuple[int, ...]) -> None:
+    """The rules of Experiment 12b for a linear adapter. Trains no student."""
+    teacher, receiver = load_pair("base", TEACHER)
+    _, held = sub.split()
+    x = torch.cat([inputs(seed), torch.ones(65536, 1)], dim=1).double()
+    with torch.no_grad():
+        code = teacher(inputs(TEACHER)).double()
+    target = torch.atanh(code.clamp(-1 + 1e-7, 1 - 1e-7))
+    whole = x[held].square().sum(dim=1).mean() - x[held].mean(dim=0).square().sum()
+    for count in counts:
+        ids = anchor_ids(count)
+        k = x[ids] @ x[ids].T
+        k += 1e-6 * k.diagonal().mean() * torch.eye(count, dtype=torch.float64)
+        solved = torch.linalg.solve(k, torch.cat([target[ids], x[ids]], dim=1))
+        cross = x[held] @ x[ids].T
+        guess = torch.tanh(cross @ solved[:, :WIDTH])
+        left = x[held].square().sum(1) - (cross @ solved[:, WIDTH:] * x[held]).sum(1)
+        row = {"kind": "predict", "from": seed, "to": TEACHER, "count": count}
+        row["rmse"] = F.mse_loss(guess, code[held]).sqrt().item()
+        row["share"] = (left.mean() / whole).item()
+        save(row | score(receiver, guess.float(), held))
+
+
+def swap(pair: tuple[int, int], count: int) -> None:
+    """Swap two students that had anchors first."""
+    _, held = sub.split()
+    for a, b in (pair, pair[::-1]):
+        (send_a, _), (send_b, recv_b) = (load_pair(f"n{count}", s) for s in (a, b))
+        with torch.no_grad():
+            own, m = send_b(inputs(b)[held]), send_a(inputs(a)[held])
+        row = {"from": a, "to": b, "count": count}
+        save({"kind": "anchors first, own"} | row | score(recv_b, own, held))
+        save({"kind": "anchors first"} | row | score(recv_b, m, held))
+
+
 def time_steps(seed: int = 1, steps: int = 20) -> None:
     receiver, target = Receiver(seed), torch.randint(0, 16, (BATCH, 4))
     for step in range(steps + 3):
@@ -271,14 +405,28 @@ def time_steps(seed: int = 1, steps: int = 20) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("what", choices=["time", "base"])
-    parser.add_argument("--seed", type=int, default=3)
-    parser.add_argument("--steps", type=int, default=3000)
+    parser.add_argument("what")
+    parser.add_argument("--seed", type=int, default=TEACHER)
+    parser.add_argument("--count", type=int, default=0)
     args = parser.parse_args()
-    if args.what == "time":
-        time_steps()
-    if args.what == "base":
-        train("base", args.seed, args.steps)
+    pair = next((p for p in SEED_PAIRS if args.seed in p), None)
+    match args.what:
+        case "time":
+            time_steps()
+        case "base":  # no anchors: the teacher, and the students of the other regimes
+            train("base", args.seed, STEPS)
+        case "nolm":  # the same receiver with the language model removed
+            train("nolm", args.seed, STEPS, with_lm=False)
+        case "full":
+            full(args.seed, args.count)
+        case "after":
+            after(pair, FINE)
+        case "only":
+            anchors_only(args.seed, FINE)
+        case "predict":
+            predict(args.seed, FINE)
+        case "swap":
+            swap(pair, args.count)
 
 
 if __name__ == "__main__":

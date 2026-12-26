@@ -7,3 +7,8 @@ base s3 step 1000 loss 0.3221 exact 0.5186 slots [0.988, 0.574, 0.95, 0.963] 545
 base s3 step 1250 loss 0.0975 exact 0.8711 slots [0.992, 0.918, 0.974, 0.986] 676s
 base s3 step 1500 loss 0.0565 exact 0.9082 slots [0.987, 0.98, 0.948, 0.986] 818s
 base s3 step 1750 loss 0.0339 exact 0.9551 slots [0.996, 0.974, 0.989, 0.995] 951s
+base s3 step 2000 loss 0.0262 exact 0.9854 slots [0.996, 0.991, 0.998, 0.999] 1080s
+base s3 step 2250 loss 0.0037 exact 0.9990 slots [1.0, 0.999, 1.0, 1.0] 1210s
+base s3 step 2500 loss 0.0014 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 1348s
+base s3 step 2750 loss 0.0010 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 1473s
+base s3 step 3000 loss 0.0008 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 1592s
