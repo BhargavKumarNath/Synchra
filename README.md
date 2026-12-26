@@ -20,6 +20,11 @@ Three lines per stage of [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md): what we learned
 - The claim is **narrower**, not dead: a price predicted from the sender alone, with no pilot and no student trained.
 - Next: Stage 2 must beat trivial guesses, and Stage 3 must be compared with the published pair formula.
 
+**Stage 2, what sets the price. Gate 2b failed, then a second attempt on unseen conditions passed.**
+- The price grows faster than the message: 16, 48, 128 and 160 anchors for 8, 12, 16 and 20 bits. A rule that needs only an untrained sender and the messages predicts 13 of 14 unseen prices within a factor of 1.5.
+- The claim is slightly stronger, but "kernel" is not the important word: counting single bits and bit pairs does nearly as well (12 of 14).
+- Next: language models, where the three rules disagree by a factor of 13 and cannot all be right.
+
 ## Findings so far
 
 1. One linear layer into 4 floats can carry all 16 bits exactly (Experiment 1).
@@ -31,6 +36,10 @@ Three lines per stage of [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md): what we learned
 7. **The price does not follow the sender's size.** Growing the sender from 408 to 6,408 weights leaves the anchors needed at 96 to 128, against 801 if every weight had to be pinned down (Experiment 7). A second teacher gives the same answer (Experiment 10).
 8. For a linear sender, the price is the number of dimensions the messages span, plus one. Anchors chosen to cover those dimensions reach that minimum exactly: 17, or 13 when four bits are copies (Experiment 9).
 9. Sharing the code works better than sharing a receiver, which often leaves the sender stuck in a nearly right code (Experiment 9).
+
+10. The price grows faster than the message: 16 anchors at 8 bits, 160 at 20 bits (Experiment 11).
+11. The price before the task stage can be predicted within a factor of 1.5 from an untrained sender and the messages: 13 of 14 unseen conditions. Counting bits and bit pairs gets 12 (Experiment 12). An earlier rule failed its gate.
+12. Anchors chosen with an untrained sender make the worst swap much better at 64 anchors, but lower the strict price at only one of two sizes (Experiment 12).
 
 ## Setup
 
@@ -72,6 +81,10 @@ uv run anchor_study.py capacity refine fixed_code --gpu            # Experiment 
 uv run anchor_study.py seeds draws draws_mlp --gpu                 # Experiment 8
 uv run anchor_study.py structured spanning receiver --gpu          # Experiment 9
 uv run anchor_study.py teachers --workers 4                        # Experiment 10, on CPU
+uv run anchor_study.py length chosen --workers 4                   # Experiments 11 and 12c
+uv run price.py predict                         # Experiment 12, also: unexplained, measure, report, fresh
+uv run lm_substrate.py cache 1 2 3              # Experiment 13, needs the models in hf_cache/
+scripts/lm_runs.sh                              # Experiment 13, about 3 hours
 uv run anchor_plots.py                          # tables and plots for 7 to 9
 uv run anchor_rank.py                           # the counting bound
 uv run code_complexity.py                       # how simple the codes are
@@ -86,6 +99,8 @@ uv run code_complexity.py                       # how simple the codes are
 | `experiment.py` | All cross-pair experiments and plots |
 | `anchor_check.py` | Anchor reliability by seed, and the anchors-first recipe |
 | `anchor_study.py` | Experiments 7 to 9: senders, message types, anchors and scoring |
+| `price.py` | Experiment 12: predicting the price without training |
+| `lm_substrate.py`, `lm_handoff.py`, `scripts/lm_runs.sh` | Experiment 13: two frozen language models |
 | `batched.py` | GPU engine that trains several pairs at once |
 | `anchor_plots.py` | Tables and plots for Experiments 7 to 9 |
 | `anchor_rank.py`, `code_complexity.py` | The two analyses behind Experiment 7 |
@@ -377,7 +392,7 @@ Small MLPs at these sizes behave almost like functions of single bits and bit pa
 
 **What went wrong on the way:** training one pair at a time on the CPU would have taken about four hours, so `batched.py` trains several models at once on the GPU. It was checked against the CPU version first: the scores after the anchor stage were identical, and the final ones differed by at most 5 points at 16 anchors and 0.04 at 20. Its first version used 3.5 GB of memory and pushed swap past 2 GB. Smaller batches brought that down to about 0.5 GB.
 
-**Caveats:** one teacher per size, and 16-bit inputs only. More input bits mean more bit pairs, so the plateau should rise with message length. That is untested.
+**Caveats:** one teacher per size, and 16-bit inputs only. More input bits mean more bit pairs, so the plateau should rise with message length (tested in Experiment 11).
 
 ## Experiment 8: is 20 anchors a real threshold or a lucky draw?
 
@@ -607,6 +622,22 @@ Three rules were chosen by looking at those 16 conditions, then committed before
 
 **Caveats:** the conditions are easier than I thought, since one constant gets 11 of 14. The rules predict the price before the task stage, and the full recipe costs 1.2 to 2.8 times less, by an amount that nothing here predicts. Messages are bits, where the kernel and the counting rule nearly agree by construction.
 
+### 12c. Can chosen anchors lower the price?
+
+**Result: they help a typical pair a lot, and the worst pair only a little.** Anchors were picked with the kernel of an untrained sender: each pick is the message that the earlier picks say least about. Full recipe, exact match between two students, median of 6, lowest in brackets:
+
+| Anchors | 64 hidden, random | 64 hidden, chosen | 128 hidden, random | 128 hidden, chosen |
+|---|---|---|---|---|
+| 40 | not run | 54.8% (42.5%) | not run | 86.5% (83.0%) |
+| 48 | not run | 83.3% (57.6%) | not run | 94.7% (59.8%) |
+| 64 | 72.7% (62.3%) | 99.2% (96.3%) | 95.3% (77.8%) | 99.5% (97.6%) |
+| 80 | 98.1% (94.6%) | 99.8% (98.8%) | 94.0% (77.6%) | 99.2% (98.3%) |
+| 96 | 99.7% (99.4%) | 99.8% (99.1%) | 99.0% (91.1%) | 99.97% (99.95%) |
+
+- **By the strict rule** (all 6 scores at 99%), chosen anchors need 96 at both sizes, against 96 and 128 for random ones. I predicted 64, which is wrong: at 64 the median passes and the worst score misses by 1.4 to 2.7 points.
+- **They do remove most of the bad luck.** At 64 anchors the worst score rises from 62% and 78% to 96% and 98%.
+- The prediction "not below 40" held. Choosing examples with a tangent kernel is known (see "Prior work").
+
 ## Prior work: is the idea new?
 
 Checked on 2026-12-26 in about an hour: arXiv and web searches, then the abstract of each paper below, plus the method sections of the two closest (2611.31670 and 2611.20000). **Both halves of our claim are already published separately. The combination was not found, which is a narrow gap and not proof that none exists.**
@@ -642,7 +673,7 @@ These are the papers in `research_papers/`. The comparisons are mine, not claims
 
 - **One seed pair per channel in Experiments 3 to 6.** Repeated draws vary which examples are paired, not how the pairs were trained.
 - **No meaning is involved.** Messages are random bits or simple rules, so these results show how codes align, not how meaning does.
-- **Messages are only 16 bits,** and the largest sender has one hidden layer. How the price grows with message length is the main open question.
+- **Messages are at most 20 bits,** and the largest toy sender has one hidden layer.
 - **Anchors are shared before training.** Nothing here helps two models that are already trained, beyond the bridges of Experiments 3 to 5.
 
 ## What to test next
