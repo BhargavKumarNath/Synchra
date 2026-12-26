@@ -69,3 +69,6 @@ length     random h128 n=192  n/P  0.06 draw 123 pair [6, 7]  own 100.000%  swap
 length     bits20 h128 n=384  n/P  0.10 draw 123 pair [4, 5]  own  99.988%  swap  99.556%  99.588%  pre>T  99.87%  99.95%  rmseT 0.0384 0.0382  steps [20000, 20000] 1151s
 /usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown
   warnings.warn('resource_tracker: There appear to be %d '
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+6 of 69 pairs to train
+teacher h128 bits20 s3: own 100.000%, step 7000

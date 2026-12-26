@@ -440,9 +440,10 @@ def build_jobs(name: str) -> list[dict]:
             job(name, hidden=64, count=n, pair=p) for p in SEED_PAIRS for n in (96, 128)
         ]
     if name == "length":  # Exp 11: the price against message length
+        # 8 to 16 and 24 to 40 were added later: the first grids began too high.
         grids = {
-            "bits8": (24, 32, 40, 48, 64, 96),
-            "bits12": (48, 64, 80, 96, 128, 192),
+            "bits8": (8, 12, 16, 20, 24, 32, 40, 48, 64, 96),
+            "bits12": (24, 32, 40, 48, 64, 80, 96, 128, 192),
             "random": (64, 96, 128, 160, 192),
             "bits20": (128, 160, 192, 224, 256, 384),
         }

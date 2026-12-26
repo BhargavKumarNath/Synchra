@@ -84,3 +84,8 @@ What decides the key question, fixed now, for the full recipe (anchors, then tas
 - Late refit (A's sender refitted from its hidden states onto B's code, after training): 70 to 92% at 256, so below anchors first. If it matches anchors first within 2 points at the same N, then sharing before training has no advantage here, and I will say so.
 - Anchors stage alone at 256: 70 to 92%, so the task stage closes the gap.
 - Every student solves its own task at 99% or better.
+
+## Added 2026-12-26, after most of Experiment 11, before its extra low counts
+
+At 8 and 12 bits the smallest counts on the grid (24 and 48) already work, so my bets of 32 and 80 are wrong: too high. Extra counts: 8, 12, 16 and 20 at 8 bits, and 24, 32 and 40 at 12 bits.
+- My bet for the price: 16 at 8 bits, 40 at 12 bits.
