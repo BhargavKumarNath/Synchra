@@ -512,6 +512,101 @@ Exact match between two students with no bridge, median of 6 scores, lowest in b
 
 **Failures and caveats:** all 48 students solved their own task. At 64 hidden units and 64 anchors, one seed pair already reached 98% while the other two stayed at 67 to 77%, so below the price the result depends on the seed. Two teachers are few, and all runs used the same anchor draw.
 
+## Experiment 11: how does the price grow with message length?
+
+**Result: faster than the message.** From 8 to 20 bits the message grows 2.5 times and the price grows 10 times, from 16 to 160 anchors. Longer messages get relatively more expensive to agree on.
+
+**Question:** if the plateau of Experiment 7 comes from bit pairs, the price should grow with the square of the message length. If it comes from the messages' dimensions alone, it should grow in a straight line. If it comes from weights, it should hardly move.
+
+**Setup.** 128 hidden units, 8 floats, 3 seed pairs, a new teacher per length. The only variable is the number of bits.
+
+| Bits | Anchors needed | Anchors per bit | Needed before the task stage | Pairs, 1 + n + n(n-1)/2 | Linear, from 16 bits | Counting, P/8 |
+|---|---|---|---|---|---|---|
+| 8 | 16 | 2 | 24 | 37 | 68 | 273 |
+| 12 | 48 | 4 | 136 | 79 | 98 | 337 |
+| 16 | 128 | 8 | 192 | 137 | 128 | 401 |
+| 20 | 160 | 8 | 384 | 211 | 158 | 465 |
+
+Exact match between two students with no bridge, median of 6 scores, lowest in brackets:
+
+| Anchors | 8 bits | 12 bits | 16 bits | 20 bits |
+|---|---|---|---|---|
+| 8 | 69.5% (44.1%) | | | |
+| 12 | 98.0% (93.0%) | | | |
+| 16 | 100% (99.2%) | | | |
+| 24 | 100% (100%) | 87.5% (72.8%) | | |
+| 32 | 100% (100%) | 97.5% (96.6%) | | |
+| 40 | 100% (100%) | 99.6% (98.6%) | | |
+| 48 | 100% (100%) | 99.8% (99.4%) | | |
+| 64 | 100% (100%) | 99.9% (99.8%) | 95.3% (77.8%) | |
+| 96 | 100% (100%) | 99.99% (99.9%) | 99.0% (91.1%) | |
+| 128 | | 100% (100%) | 99.96% (99.8%) | 99.97% (76.7%) |
+| 160 | | | 99.99% (99.97%) | 99.95% (99.93%) |
+| 192 | | 100% (100%) | >99.99% (99.99%) | 99.95% (99.94%) |
+| 256 | | | | 99.86% (99.84%) |
+| 384 | | | | 99.59% (99.55%) |
+
+- **Counting weights fails again:** it predicts 1.7 times growth, and the price grew 10 times.
+- **No simple formula fits the full recipe.** Bit pairs have about the right growth at the top but ask for too many anchors at 8 and 12 bits, where the task stage does more of the work. Before the task stage the growth is 16 times.
+- **More anchors slightly hurt at 20 bits,** from 99.95% at 192 to 99.6% at 384. All 20-bit students ran out of steps, so this looks like short training. It was not tested.
+
+**Wrong predictions:** I bet on 32, 80, 128 and 224 anchors. Only 16 bits was right, and the others were too high. The bet that the price at 20 bits is at least 5 times the price at 8 bits held.
+
+**Failures and caveats:** the first grids began too high, at 24 and 48 anchors, so lower counts were added after seeing that. At 20 bits, students solve their own task at 99.98% or better, not 100%, and one seed pair at 128 anchors stayed at 77 to 78% while the other two were above 99.9%. The run was stopped once by a time limit and continued. One teacher per length.
+
+## Experiment 12: can the price be predicted before training?
+
+**Result: the first attempt failed its gate, 11 of 15. A second one, fixed in advance and tested on 14 new conditions, passed with 13 of 14.** The winning rule trains no student and does not look at the shared code. But simply counting bits and bit pairs gets 12 of 14, so the kernel adds little on these messages.
+
+**What is predicted:** the price before the task stage. It is the smallest number of anchors at which the teacher's receiver reads all 6 students at 99%, after the anchors and before the task. A prediction counts as right within a factor of 1.5.
+
+### 12a. The registered rule fails
+
+The rule regresses the teacher's code from the anchors, with the tangent kernel of an untrained sender. The price is where the error falls below a threshold and stays there. One condition set the threshold.
+
+| Rule | Held-out conditions, of 15 | MLP senders only, of 11 |
+|---|---|---|
+| **Kernel error (registered rule)** | **11, needed 12** | 7 |
+| Kernel guess read by the teacher's receiver | 7 | 3 |
+| Constant | 7 | 7 |
+| P/8 | 9 | 5 |
+| Bit pairs, scaled on the same condition | 8 | 8 |
+
+**The gate failed.** The misses were 16, 32 and 256 hidden units and 8 bits. The kernel's error has a bump near its own rank, and a floor for wide senders. Trained students show neither, so "stays there" asked too much.
+
+### 12b. A second attempt on unseen conditions
+
+Three rules were chosen by looking at those 16 conditions, then committed before anything ran on 14 new ones: other sizes, lengths, structured messages with MLP senders, and new teachers.
+
+| Condition | Measured | A: kernel error | B: kernel open | C: bit pairs | Constant | P/8 |
+|---|---|---|---|---|---|---|
+| 24 hidden | 136 | 160 | 192 | 178 | 155 | 76 ✗ |
+| 48 hidden | 160 | 160 | 192 | 178 | 155 | 151 |
+| 96 hidden | 192 | 160 | 192 | 178 | 155 | 301 ✗ |
+| 512 hidden | 192 | 160 | 192 | 178 | 155 | 1,601 ✗ |
+| 64 hidden, 10 bits | 80 | 68 | 68 | 73 | 155 ✗ | 153 ✗ |
+| 64 hidden, 14 bits | 160 | 136 | 136 | 138 | 155 | 185 |
+| 64 hidden, 18 bits | 272 | 384 | 224 | 224 | 155 ✗ | 217 |
+| 64 hidden, copied | 112 | 96 | 112 | 103 | 155 | 201 ✗ |
+| 64 hidden, parity | 192 | 136 | 160 | 162 | 155 | 201 |
+| 64 hidden, correlated | 112 | 40 ✗ | 96 | 178 ✗ | 155 | 201 ✗ |
+| 16 hidden, 12 bits | 80 | 80 | 112 | 103 | 155 ✗ | 43 ✗ |
+| 256 hidden, copied | 224 | 96 ✗ | 96 ✗ | 103 ✗ | 155 | 801 ✗ |
+| 128 hidden, linear code | 160 | 80 ✗ | 160 | 178 | 155 | 401 ✗ |
+| 128 hidden, linear code, parity | 136 | 96 | 160 | 162 | 155 | 401 ✗ |
+| **Right, of 14 (12 needed)** | | **11** | **13** | **12** | **11** | **4** |
+| **Average factor off** | | 1.39 | 1.22 | 1.24 | 1.32 | not computed |
+
+- **Rule B, "kernel open":** the first count where the anchors leave 1% or less of the untrained kernel's variance unexplained. It needs the sender's architecture and the messages, nothing else.
+- **Rule C, "bit pairs":** 1.3 times the number of independent functions among a constant, single bits and bit pairs.
+- **The kernel earns its place in one case,** correlated bits, where it sees that typical messages look alike and counting does not. One case out of 14 is weak evidence.
+- **The shared code hardly matters.** Rule A looks at it and does worse than rule B, which fits Experiment 7b.
+- **The one miss of rule B** is borderline: at 256 hidden units and copied bits, every score is between 98.2% and 99.9% from 96 anchors up to 192.
+
+**Wrong predictions:** I expected 12, 10 and 11 for rules A, B and C, and 7 for the constant. The truth is 11, 13, 12 and 11.
+
+**Caveats:** the conditions are easier than I thought, since one constant gets 11 of 14. The rules predict the price before the task stage, and the full recipe costs 1.2 to 2.8 times less, by an amount that nothing here predicts. Messages are bits, where the kernel and the counting rule nearly agree by construction.
+
 ## Prior work: is the idea new?
 
 Checked on 2026-12-26 in about an hour: arXiv and web searches, then the abstract of each paper below, plus the method sections of the two closest (2611.31670 and 2611.20000). **Both halves of our claim are already published separately. The combination was not found, which is a narrow gap and not proof that none exists.**
@@ -529,7 +624,7 @@ Checked on 2026-12-26 in about an hour: arXiv and web searches, then the abstrac
 
 One warning from the same search: *LatentCommBench* (Tao et al., 2026, 2612.03355) compared seven latent methods and none beat plain text on average, partly because receivers ignored the message. Our controls (shuffled `m`, receiver without B) test for exactly that.
 
-**What we may still claim, if the data supports it:** a price for a shared code that is predicted from the **sender alone**, before any student is trained and with no pilot pairs, and tested by swapping partners that never met. What we may not claim: shared codes before training, swaps between strangers, predicted pair counts in general, or kernel-chosen examples.
+**What we may still claim, if the data supports it:** a price for a shared code that is predicted from an **untrained sender and the messages**, before any student is trained and with no pilot pairs, and tested by swapping partners that never met. What we may not claim: shared codes before training, swaps between strangers, predicted pair counts in general, or kernel-chosen examples.
 
 ## How this relates to the papers
 
