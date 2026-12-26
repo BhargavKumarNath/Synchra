@@ -36,6 +36,7 @@ Each one is recorded here before the runs it concerns.
    - The machine was restarted at 15:23 UTC and four trainings were lost at step 2,750 of 3,000. They start again from zero with the same seeds, and now keep a restart point every 250 steps.
    - Count 384 is added for the weakest pair first, because 256 missed 99% there by 0.75 points and 384 is the registered limit.
    - "Same compute": the alignment stage takes seconds, less than 1% of a training, so the zero-shot swap gets no extra task steps to make up for it.
+5. **2026-12-26, after Stage 3.** Gate 3 is passed, but the price rule of Stage 2 failed there. So one diagnostic goes before Stage 4: Experiment 13 again with A's state replaced by its exact sum over slots (see "What to test next" in the README). Without it, a larger model would only add a second unexplained number. Stage 4 has not been started.
 
 ## Stage 0: make the baseline solid
 

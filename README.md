@@ -2,7 +2,7 @@
 
 **The idea:** make two AI models understand each other. That means removing as much friction as possible between them while transferring a lot of information.
 
-**How it is tested here:** a small, fully measurable version of the problem. A sender compresses a private 16-bit message `x` into a small channel vector `m`, and a receiver rebuilds `x` from `m`. Each sender and receiver pair is trained together and learns its own private code. The experiments then ask what it takes for a receiver from one pair to understand a sender from another. Friction is measured as the number of shared examples needed, and information as how much of the message gets through a channel of a given width.
+**How it is tested here:** a small, fully measurable version of the problem. A sender compresses a private 16-bit message `x` into a small channel vector `m`, and a receiver rebuilds `x` from `m`. Each sender and receiver pair is trained together and learns its own private code. The experiments then ask what it takes for a receiver from one pair to understand a sender from another. Experiment 13 repeats the test with two small frozen language models. Friction is measured as the number of shared examples needed, and information as how much of the message gets through a channel of a given width.
 
 This file is the running log of every experiment, including the ones that failed. The next experiments, with the rule that decides whether each one is worth running, are in [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md).
 
@@ -25,6 +25,11 @@ Three lines per stage of [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md): what we learned
 - The claim is slightly stronger, but "kernel" is not the important word: counting single bits and bit pairs does nearly as well (12 of 14).
 - Next: language models, where the three rules disagree by a factor of 13 and cannot all be right.
 
+**Stage 3, two language models. Gate passed, price claim only partly confirmed.**
+- Two frozen language models that never met pass 16 bits through 8 floats at 99% with 384 shared sentences. A bridge gets 1% from the same sentences, and a late refit 98.7%.
+- The claim is **weaker**. The rule that won Stage 2 said 128 for the anchors stage, and the truth is 1,024. A price predicted without looking at the shared code does not survive the move to language models.
+- Next: find out which part of the state costs the extra sentences, before trying larger models.
+
 ## Findings so far
 
 1. One linear layer into 4 floats can carry all 16 bits exactly (Experiment 1).
@@ -36,10 +41,11 @@ Three lines per stage of [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md): what we learned
 7. **The price does not follow the sender's size.** Growing the sender from 408 to 6,408 weights leaves the anchors needed at 96 to 128, against 801 if every weight had to be pinned down (Experiment 7). A second teacher gives the same answer (Experiment 10).
 8. For a linear sender, the price is the number of dimensions the messages span, plus one. Anchors chosen to cover those dimensions reach that minimum exactly: 17, or 13 when four bits are copies (Experiment 9).
 9. Sharing the code works better than sharing a receiver, which often leaves the sender stuck in a nearly right code (Experiment 9).
-
 10. The price grows faster than the message: 16 anchors at 8 bits, 160 at 20 bits (Experiment 11).
 11. The price before the task stage can be predicted within a factor of 1.5 from an untrained sender and the messages: 13 of 14 unseen conditions. Counting bits and bit pairs gets 12 (Experiment 12). An earlier rule failed its gate.
 12. Anchors chosen with an untrained sender make the worst swap much better at 64 anchors, but lower the strict price at only one of two sizes (Experiment 12).
+13. Two frozen language models can share a narrow code from 384 sentences and talk with no bridge. Below that, sharing before training beats every repair afterwards that was tested (Experiment 13).
+14. **The code-free price rule fails on language models,** by 8 times. Only a rule that also looks at the shared code came out right, on one condition (Experiment 13).
 
 ## Setup
 
@@ -84,7 +90,10 @@ uv run anchor_study.py teachers --workers 4                        # Experiment 
 uv run anchor_study.py length chosen --workers 4                   # Experiments 11 and 12c
 uv run price.py predict                         # Experiment 12, also: unexplained, measure, report, fresh
 uv run lm_substrate.py cache 1 2 3              # Experiment 13, needs the models in hf_cache/
-scripts/lm_runs.sh                              # Experiment 13, about 3 hours
+scripts/lm_runs.sh 128                          # Experiment 13, about 1 hour for 4 students
+scripts/lm_pair.sh 384 1 2                      # the same for chosen seeds, goes on if stopped
+scripts/lm_analysis.sh 128 256                  # bridges, late refit, anchors alone
+uv run lm_handoff.py swap --seed 1 --count 384  # scores one pair, both ways
 uv run anchor_plots.py                          # tables and plots for 7 to 9
 uv run anchor_rank.py                           # the counting bound
 uv run code_complexity.py                       # how simple the codes are
@@ -98,14 +107,16 @@ uv run code_complexity.py                       # how simple the codes are
 | `effective_bits.py` | Noise and rounding checks on `m` |
 | `experiment.py` | All cross-pair experiments and plots |
 | `anchor_check.py` | Anchor reliability by seed, and the anchors-first recipe |
-| `anchor_study.py` | Experiments 7 to 9: senders, message types, anchors and scoring |
+| `anchor_study.py` | Experiments 7 to 12: senders, message types, anchors and scoring |
 | `price.py` | Experiment 12: predicting the price without training |
-| `lm_substrate.py`, `lm_handoff.py`, `scripts/lm_runs.sh` | Experiment 13: two frozen language models |
+| `lm_substrate.py`, `lm_handoff.py`, `scripts/lm_*.sh` | Experiment 13: two frozen language models |
 | `batched.py` | GPU engine that trains several pairs at once |
 | `anchor_plots.py` | Tables and plots for Experiments 7 to 9 |
 | `anchor_rank.py`, `code_complexity.py` | The two analyses behind Experiment 7 |
 | `test_anchor_study.py` | Tests of the message types, the anchors and the training schedule |
-| `results/anchor_study.jsonl` | One row per trained pair for Experiments 7 to 9 |
+| `results/anchor_study.jsonl` | One row per trained pair for Experiments 7 to 12 |
+| `results/price.jsonl`, `results/lm_substrate.jsonl`, `results/lm_handoff.jsonl` | Rows for Experiments 12 and 13 |
+| `test_lm_handoff.py` | Tests of the language model handoff |
 | `results/predictions.md` | Predictions, written before the results they concern |
 | `research_papers/` | Reference papers |
 | `RESEARCH_PLAN.md` | What comes next, with predictions and gates |
@@ -638,6 +649,94 @@ Three rules were chosen by looking at those 16 conditions, then committed before
 - **They do remove most of the bad luck.** At 64 anchors the worst score rises from 62% and 78% to 96% and 98%.
 - The prediction "not below 40" held. Choosing examples with a tangent kernel is known (see "Prior work").
 
+## Experiment 13: do two language models need as few shared examples?
+
+**Result: the recipe works and beats every rival tested, but the price does not carry over cleanly.** Two frozen language models that never met pass a 16-bit fact through 8 floats, with no bridge. That needs 384 shared sentences, not the 61 the sentences' dimensions suggest, and not the 513 weights per float either. **Gate 3 is passed. The low-price claim is only partly confirmed.**
+
+**Question.** The sender adapter has 513 weights per float, but the sentences vary in about 61 directions (1 + 4 x 15). If the price follows what varies, it is near 61. If it follows weights, it is near 513.
+
+**Setup.** Pythia-70m, trained from different seeds, all weights frozen. The pairs are seeds 1 and 2, 4 and 5, 6 and 7. The teacher is seed 3.
+
+```
+" Sarah left the red key in the kitchen."   4 slots of 16 values = 16 bits
+  -> frozen LM A, state after layer 3 of 6, last token -> Linear(512, 8), tanh, noise 0.01 = m
+  -> MLP -> 4 soft prompt vectors -> frozen LM B + one fixed question per slot
+  -> forced choice between the 16 values of each slot
+```
+
+Exact match means all 4 slots are right, on 8,192 sentences kept out of training and out of the anchors. Chance is 1 in 65,536. Every model gets 3,000 task steps. The only variable is how the pairs come to agree.
+
+**Substrate checks**
+
+| Check | Result |
+|---|---|
+| Linear probe on A's state, all 4 slots | 100% on seeds 1, 2 and 3 |
+| Share of the state that is a plain sum of one vector per slot value | 97.7%, 97.4%, 99.0% |
+| LM reads the plain sentence, best to worst slot | 85% to 6%, 85% to 12%, 79% to 8% |
+| Own receiver | 100% for all 7 models |
+| Shuffled `m`, and no `m` | 0.00%, and 6 to 7% per slot, which is chance |
+| Teacher with the language model taken out of the receiver | **100%, the same as with it** |
+
+**Main result.** Exact match from one model to the other, median of 6 directions, lowest in brackets:
+
+| Shared sentences | Anchors first | Late refit | MLP bridge | Linear bridge | Anchors, no task |
+|---|---|---|---|---|---|
+| 64 | not run | 18.9% (7.9%) | 0.09% (0.02%) | 0.04% (0.00%) | 15.4% (5.7%) |
+| 128 | 98.63% (96.5%) | 78.2% (45.6%) | 0.15% (0.06%) | 0.04% (0.00%) | 74.1% (45.6%) |
+| 256 | 99.48% (98.25%) | 96.9% (82.7%) | 0.24% (0.09%) | 0.03% (0.00%) | 93.8% (82.3%) |
+| 384 | 99.84% (99.16%) | 98.65% (91.5%) | 1.2% (0.48%) | 0.02% (0.00%) | 98.0% (92.8%) |
+| 512 | not run | 99.38% (96.1%) | 5.4% (3.2%) | 0.04% (0.00%) | 99.11% (96.9%) |
+| 1,024 | not run | 99.90% (98.95%) | 55.7% (20.4%) | 0.04% (0.00%) | 99.76% (99.13%) |
+
+- **Zero-shot swap: 0.01%.** With no shared examples, nothing gets through.
+- **Anchors first beats the bridge in all 6 directions,** by more than 95 points at 128 sentences.
+- **It also beats the late refit** in all 6 directions at 128, 256 and 384. The late refit trains a new sender for A on B's finished code, from the same N sentences. At 128 the gap is 20 points in the median. At 256 it is 2.6 points in the median and 15.5 in the worst case. At 384 the median gap is only 1.2 points. I had fixed 2 points as the limit for "no advantage", so by that rule **sharing before training pays off only when shared sentences are few.**
+
+**What the price says.** Before any student was trained I fixed the verdicts: 128 or fewer means "the idea carries over", more than 384 means "it does not", in between means "partly". The price is 384, so the verdict is **partly**, at the very edge.
+
+| | Anchors needed, 99% in all 6 |
+|---|---|
+| Anchors first, then the task | **384** |
+| Anchors alone, no task | **1,024** (512 is enough for the median) |
+| Late refit | more than 1,024 on the strict rule (worst 98.95%) |
+| Predicted for anchors alone: kernel open (rule B, the winner of Experiment 12) | 128, wrong by 8 times |
+| Predicted: counting functions (rule C) | 79, wrong by 13 times |
+| Predicted: published pair formula, d (1 + 1/r) | 122, wrong by 8 times |
+| Predicted: kernel error (rule A, needs the teacher's code) | 1,024, right |
+
+- **The code-free prediction fails here.** Rule B won on bits and is far off on language models. Only the rule that looks at the shared code gets it right. It is one condition on a coarse grid, so it is a hint, not a result.
+- **A likely reason, not tested:** the state is not exactly a sum over slots. The other 1 to 3% spreads over many small directions, and after scaling every unit to the same variance the adapter picks those up. Anchors alone must pin them down.
+- **The task stage does much of the work,** as in the toy setup. At 128 sentences it lifts the median from 74% to 99%.
+
+**Predictions**
+
+| Prediction | Outcome |
+|---|---|
+| Price 256 | Wrong: one direction of six is at 98.25% there |
+| At 128, median 95% or more and the worst below 99% | Right |
+| Zero-shot below 0.1%, linear bridge below 1%, MLP bridge below 10% at 256 | Right |
+| Late refit 70 to 92% at 256 | Wrong: 96.9% |
+| Anchors alone 70 to 92% at 256 | Wrong: 93.8% |
+| 99% of the state's variance in 40 to 70 directions | Wrong for seed 3 as measured (12). After scaling the units: 61, 58 and 55 |
+| Seed 1 to seed 2 passes at 384, narrowly | Right: 99.16% |
+| At 64, median between 40% and 90% | Not tested: that count was cut |
+
+**Checked, because it was surprising:** a bridge at 0.1% could have been a bug. The same code given 16,384 pairs reaches 37% to 91% with the MLP, and the late refit 99.9%. Bridges on narrow channels need thousands of pairs here too, as in Experiment 5.
+
+**Failures**
+
+- Training in the bf16 number format failed at first: the loss rose. The gradient was wrong (cosine 0.27 with full precision). The final version reaches 0.999. The first failed log is `results/lm_base_s3_attempt1.log`.
+- The machine was restarted and four trainings were lost at step 2,750. They were run again from zero with the same seeds, and matched the lost ones at all 11 logged points.
+- **Seed 1 is a weak sender everywhere.** It gives the worst anchors-first score at every count. Without that one direction, 256 would be enough.
+
+**Caveats**
+
+- **This does not show understanding.** A receiver without a language model does just as well, so the adapter can do all the decoding. Pythia-70m also reads the plain sentence badly.
+- One teacher, one sentence form, one model size. The pairs share architecture, tokenizer and training data, so they are as alike as two strangers can be.
+- The anchors-first students also train on many labelled sentences of their own. The bridge and the late refit only see the N shared ones at alignment time.
+- No anchors-first run exists above 384, so "stays above 99%" is not checked there. The next counts below 512 and 1,024 for anchors alone are 384 and 512, so that price is only known to lie between 512 and 1,024.
+- The channel is noise-free at scoring. The late refit and bridges do not get the task steps again.
+
 ## Prior work: is the idea new?
 
 Checked on 2026-12-26 in about an hour: arXiv and web searches, then the abstract of each paper below, plus the method sections of the two closest (2611.31670 and 2611.20000). **Both halves of our claim are already published separately. The combination was not found, which is a narrow gap and not proof that none exists.**
@@ -655,7 +754,7 @@ Checked on 2026-12-26 in about an hour: arXiv and web searches, then the abstrac
 
 One warning from the same search: *LatentCommBench* (Tao et al., 2026, 2612.03355) compared seven latent methods and none beat plain text on average, partly because receivers ignored the message. Our controls (shuffled `m`, receiver without B) test for exactly that.
 
-**What we may still claim, if the data supports it:** a price for a shared code that is predicted from an **untrained sender and the messages**, before any student is trained and with no pilot pairs, and tested by swapping partners that never met. What we may not claim: shared codes before training, swaps between strangers, predicted pair counts in general, or kernel-chosen examples.
+**What we may still claim, if the data supports it:** a price for a shared code that is predicted from an **untrained sender and the messages**, before any student is trained and with no pilot pairs, and tested by swapping partners that never met. **After Experiment 13 this holds for random bits only.** On language models the prediction was wrong by 8 times. What we may not claim: shared codes before training, swaps between strangers, predicted pair counts in general, or kernel-chosen examples.
 
 ## How this relates to the papers
 
@@ -674,13 +773,15 @@ These are the papers in `research_papers/`. The comparisons are mine, not claims
 - **One seed pair per channel in Experiments 3 to 6.** Repeated draws vary which examples are paired, not how the pairs were trained.
 - **No meaning is involved.** Messages are random bits or simple rules, so these results show how codes align, not how meaning does.
 - **Messages are at most 20 bits,** and the largest toy sender has one hidden layer.
-- **Anchors are shared before training.** Nothing here helps two models that are already trained, beyond the bridges of Experiments 3 to 5.
+- **Anchors are shared before training.** For models that are already trained, only the bridges of Experiments 3 to 5 and the late refit of Experiment 13 apply.
+- **The language model test shows decoding, not understanding.** A receiver without a language model does as well.
+- **The price rule has one language model condition,** and it failed there. The toy conditions that support it were easy: one constant gets 11 of 14.
 
 ## What to test next
 
 The details, predictions and gates are in [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md). In order:
 
-1. **A second teacher** (Experiment 10), so that the baseline is solid.
-2. **Longer messages:** 8, 12, 16 and 20 bits. If the plateau comes from bit pairs, it should grow roughly with the square of the message length. This decides whether the idea scales.
-3. **Predicting the price before training,** and lowering it by choosing the anchors.
-4. **A narrow handoff between two small language models:** Pythia-70m seeds 1 and 2, passing a 16-bit fact through 8 floats. It compares a zero-shot swap, a bridge fitted afterwards, and anchors first, at the same compute.
+1. **What costs the extra sentences?** Keep Experiment 13 and change one thing: replace A's state by its exact sum over slots, so that it spans 61 directions and nothing else. If the anchors stage then needs about 128 sentences and not 1,024, the small leftover directions set the price, and the code-free rule can be repaired. If it still needs 1,024, the rule is wrong for another reason.
+2. **Does B understand, or just decode?** Ask a question that was never used in training and needs two slots together.
+3. **A late joiner:** a third model learns the code from N sentences alone. The anchors-only column of Experiment 13 already says about 512 to 1,024.
+4. **Different sizes and families,** and longer facts.

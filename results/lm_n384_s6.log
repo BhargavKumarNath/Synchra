@@ -2,3 +2,13 @@ warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be remo
 Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1661.32it/s]
 n384 s6 step 250 loss 0.6900 exact 0.3252 slots [0.764, 0.674, 0.809, 0.837] 312s
 n384 s6 step 500 loss 0.2245 exact 0.8594 slots [0.949, 0.959, 0.957, 0.984] 641s
+n384 s6 step 750 loss 0.1767 exact 0.8818 slots [0.973, 0.945, 0.972, 0.985] 955s
+n384 s6 step 1000 loss 0.1765 exact 0.8604 slots [0.982, 0.932, 0.956, 0.983] 1228s
+n384 s6 step 1250 loss 0.0701 exact 0.9365 slots [0.986, 0.981, 0.97, 0.999] 1498s
+n384 s6 step 1500 loss 0.0454 exact 0.9795 slots [1.0, 0.983, 0.997, 0.999] 1740s
+n384 s6 step 1750 loss 0.0442 exact 0.9844 slots [0.988, 1.0, 0.996, 1.0] 1989s
+n384 s6 step 2000 loss 0.0213 exact 0.9941 slots [0.999, 0.998, 0.997, 1.0] 2260s
+n384 s6 step 2250 loss 0.0134 exact 0.9961 slots [1.0, 0.998, 0.998, 1.0] 2510s
+n384 s6 step 2500 loss 0.0066 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 2759s
+n384 s6 step 2750 loss 0.0078 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 3009s
+n384 s6 step 3000 loss 0.0063 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 3287s
