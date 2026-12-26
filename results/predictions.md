@@ -22,3 +22,7 @@
 ## Added 2026-12-26, before any run with the second teacher
 
 - Exp 10: with teacher seed 8, 64 and 256 hidden units both reach 99% in all 6 scores by 128 anchors, and neither does at 64. Finding 7 is refuted if 256 hidden units needs more than 400.
+
+## Added 2026-12-26, before the engine check of Experiment 10
+
+- Engine check, 64 hidden units, first teacher, CPU: all 12 scores reach 99% at 96 and at 128 anchors, as on the Mac GPU (lowest there 99.6% and 99.9%). Refuted if any score is more than 2 points lower than the GPU's lowest at the same count.

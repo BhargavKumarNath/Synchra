@@ -14,6 +14,7 @@ uv run anchor_study.py structured   # Exp 9a: structured messages
 uv run anchor_study.py spanning     # Exp 9a: anchors chosen to span the messages
 uv run anchor_study.py receiver     # Exp 9b: anchor to a frozen receiver instead
 uv run anchor_study.py teachers     # Exp 10: does a second teacher agree?
+uv run anchor_study.py engine       # Exp 10: Exp 7a points again on the CPU
 uv run anchor_study.py --show capacity
 """
 
@@ -409,6 +410,10 @@ def build_jobs(name: str) -> list[dict]:
             for p in SEED_PAIRS
             for h in (64, 256)
             for n in (64, 96, 128)
+        ]
+    if name == "engine":  # Exp 7a points again on the CPU, first teacher
+        return [
+            job(name, hidden=64, count=n, pair=p) for p in SEED_PAIRS for n in (96, 128)
         ]
     raise ValueError(name)
 
