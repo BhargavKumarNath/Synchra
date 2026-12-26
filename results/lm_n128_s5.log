@@ -4,3 +4,9 @@ n128 s5 step 250 loss 0.4826 exact 0.5488 slots [0.889, 0.772, 0.858, 0.938] 397
 n128 s5 step 500 loss 0.1813 exact 0.8818 slots [0.98, 0.96, 0.959, 0.977] 755s
 n128 s5 step 750 loss 0.1326 exact 0.9092 slots [0.985, 0.948, 0.981, 0.992] 1113s
 n128 s5 step 1000 loss 0.0672 exact 0.9531 slots [0.999, 0.963, 0.993, 0.998] 1495s
+n128 s5 step 1250 loss 0.0474 exact 0.9717 slots [0.991, 0.989, 0.994, 0.997] 1879s
+n128 s5 step 1500 loss 0.0265 exact 0.9824 slots [1.0, 0.993, 0.99, 0.999] 2261s
+n128 s5 step 1750 loss 0.0245 exact 0.9902 slots [0.996, 0.996, 0.999, 0.999] 2648s
+n128 s5 step 2000 loss 0.0141 exact 0.9883 slots [0.996, 0.997, 0.996, 0.999] 3039s
+n128 s5 step 2250 loss 0.0036 exact 0.9990 slots [1.0, 0.999, 1.0, 1.0] 3473s
+n128 s5 step 2500 loss 0.0019 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 3875s
