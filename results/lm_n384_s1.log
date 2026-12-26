@@ -1,0 +1,14 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1313.62it/s]
+n384 s1 step 250 loss 0.7029 exact 0.4189 slots [0.83, 0.729, 0.808, 0.908] 294s
+n384 s1 step 500 loss 0.2204 exact 0.8613 slots [0.957, 0.95, 0.956, 0.985] 611s
+n384 s1 step 750 loss 0.1417 exact 0.8740 slots [0.975, 0.932, 0.967, 0.996] 951s
+n384 s1 step 1000 loss 0.1208 exact 0.9082 slots [0.971, 0.967, 0.976, 0.994] 1229s
+n384 s1 step 1250 loss 0.0678 exact 0.9580 slots [0.98, 0.989, 0.987, 1.0] 1488s
+n384 s1 step 1500 loss 0.0581 exact 0.9590 slots [0.98, 0.982, 0.997, 0.999] 1757s
+n384 s1 step 1750 loss 0.0284 exact 0.9824 slots [0.993, 0.991, 0.998, 1.0] 2021s
+n384 s1 step 2000 loss 0.0216 exact 0.9941 slots [0.997, 0.999, 0.998, 1.0] 2284s
+n384 s1 step 2250 loss 0.0149 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 2541s
+n384 s1 step 2500 loss 0.0112 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 2785s
+n384 s1 step 2750 loss 0.0098 exact 0.9990 slots [0.999, 1.0, 1.0, 1.0] 3032s
+n384 s1 step 3000 loss 0.0096 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 3269s
