@@ -1,0 +1,13 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+nolm s3 step 250 loss 1.6983 exact 0.0068 slots [0.535, 0.148, 0.308, 0.641] 4s
+nolm s3 step 500 loss 0.6254 exact 0.3379 slots [0.993, 0.441, 0.851, 0.931] 7s
+nolm s3 step 750 loss 0.0554 exact 0.9141 slots [0.971, 0.951, 0.995, 0.991] 11s
+nolm s3 step 1000 loss 0.0778 exact 0.8828 slots [0.968, 0.968, 0.962, 0.98] 17s
+nolm s3 step 1250 loss 0.0597 exact 0.9102 slots [0.995, 0.983, 0.979, 0.952] 22s
+nolm s3 step 1500 loss 0.0674 exact 0.9199 slots [0.992, 0.991, 0.989, 0.946] 27s
+nolm s3 step 1750 loss 0.0074 exact 0.9746 slots [1.0, 0.984, 0.991, 0.999] 34s
+nolm s3 step 2000 loss 0.0785 exact 0.9658 slots [1.0, 0.988, 0.997, 0.979] 41s
+nolm s3 step 2250 loss 0.0008 exact 0.9922 slots [1.0, 0.992, 1.0, 1.0] 48s
+nolm s3 step 2500 loss 0.0000 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 55s
+nolm s3 step 2750 loss 0.0000 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 63s
+nolm s3 step 3000 loss 0.0000 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 72s

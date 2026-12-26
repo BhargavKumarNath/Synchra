@@ -2,3 +2,13 @@ warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be remo
 Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 2485.94it/s]
 base s4 step 250 loss 1.3841 exact 0.0322 slots [0.427, 0.215, 0.643, 0.802] 256s
 base s4 step 500 loss 0.5361 exact 0.3213 slots [0.952, 0.384, 0.946, 0.944] 508s
+base s4 step 750 loss 0.2473 exact 0.7148 slots [0.944, 0.889, 0.92, 0.937] 770s
+base s4 step 1000 loss 0.0830 exact 0.8516 slots [0.956, 0.958, 0.958, 0.975] 1022s
+base s4 step 1250 loss 0.0579 exact 0.9248 slots [0.954, 0.986, 0.987, 0.994] 1260s
+base s4 step 1500 loss 0.0861 exact 0.9326 slots [0.963, 0.986, 0.983, 0.998] 1501s
+base s4 step 1750 loss 0.0289 exact 0.9492 slots [0.989, 0.984, 1.0, 0.976] 1760s
+base s4 step 2000 loss 0.0095 exact 0.9873 slots [0.996, 1.0, 0.991, 1.0] 2017s
+base s4 step 2250 loss 0.0013 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 2285s
+base s4 step 2500 loss 0.0005 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 2559s
+base s4 step 2750 loss 0.0004 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 2874s
+base s4 step 3000 loss 0.0004 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 3175s

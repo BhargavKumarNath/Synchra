@@ -337,9 +337,18 @@ def save(row: dict) -> None:
     print(row, flush=True)
 
 
+def finished() -> set[tuple]:
+    """Rows that exist already, so that a stopped run can go on."""
+    if not ROWS.exists():
+        return set()
+    rows = [json.loads(line) for line in ROWS.read_text().splitlines()]
+    return {(r["kind"], r["from"], r["to"], r["count"]) for r in rows}
+
+
 def after(pair: tuple[int, int], counts: tuple[int, ...]) -> None:
     """Everything that is done after training: controls, swap, bridges, late refit."""
     _, held = sub.split()
+    done = finished()
     for a, b in (pair, pair[::-1]):
         (send_a, _), (send_b, recv_b) = load_pair("base", a), load_pair("base", b)
         h_a, h_b = inputs(a), inputs(b)
@@ -350,15 +359,20 @@ def after(pair: tuple[int, int], counts: tuple[int, ...]) -> None:
             row = {"kind": kind, "from": a, "to": b, "count": count}
             save(row | score(recv_b, m, held))
 
-        test("own", m_b[held])
-        test("shuffled", m_b[held].roll(1, dims=0))
-        test("no message", torch.zeros(len(held), WIDTH))
-        test("zero-shot swap", m_a[held])
+        if ("zero-shot swap", a, b, 0) not in done:
+            test("own", m_b[held])
+            test("shuffled", m_b[held].roll(1, dims=0))
+            test("no message", torch.zeros(len(held), WIDTH))
+            test("zero-shot swap", m_a[held])
         for count in counts:
             ids = anchor_ids(count)
             for kind in ("linear", "mlp"):
+                if (f"bridge {kind}", a, b, count) in done:
+                    continue
                 bridge = fit_bridge(kind, m_a[ids], m_b[ids])
                 test(f"bridge {kind}", bridge(m_a[held]), count)
+            if ("late refit", a, b, count) in done:
+                continue
             torch.manual_seed(a)
             late = Sender()
             fit_sender(late, h_a[ids], m_b[ids], ALIGN_STEPS)
@@ -372,7 +386,10 @@ def anchors_only(seed: int, counts: tuple[int, ...]) -> None:
     _, held = sub.split()
     with torch.no_grad():
         code = teacher(inputs(TEACHER))
+    done = finished()
     for count in counts:
+        if ("anchors only", seed, TEACHER, count) in done:
+            continue
         ids = anchor_ids(count)
         torch.manual_seed(seed)
         sender = Sender()

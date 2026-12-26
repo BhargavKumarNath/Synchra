@@ -1,0 +1,7 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights:   1%|▏         | 1/76 [00:01<01:37,  1.30s/it]Loading weights:   3%|▎         | 2/76 [00:01<00:48,  1.52it/s]Loading weights: 100%|██████████| 76/76 [00:01<00:00, 50.32it/s]
+base s7 step 250 loss 1.6027 exact 0.0293 slots [0.369, 0.287, 0.445, 0.77] 364s
+base s7 step 500 loss 0.6692 exact 0.2080 slots [0.659, 0.461, 0.841, 0.948] 729s
+base s7 step 750 loss 0.3800 exact 0.6074 slots [0.937, 0.765, 0.935, 0.937] 1131s
+base s7 step 1000 loss 0.1487 exact 0.8477 slots [0.99, 0.931, 0.965, 0.954] 1449s
+base s7 step 1250 loss 0.0658 exact 0.9092 slots [0.987, 0.947, 0.986, 0.987] 1715s
