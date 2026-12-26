@@ -58,3 +58,13 @@ Fixed now: state after layer 3 of 6 at the final full stop, 8,192 held-out messa
 
 - Teacher, Pythia-70m seed 3, batch 128, 3,000 steps: at least 99% of held-out messages with all 4 slots right. If not, the step count is raised on seed 3 only, before any student exists.
 - The receiver without a language model does as well as the one with it (within 1 point). The four slots can be read from the 8 floats directly, so this task cannot show that B "understands".
+
+## Added 2026-12-26, before any run on the 14 new conditions (Experiment 12b)
+
+Experiment 12 failed its gate with 11 of 15. These rules were chosen by looking at those 16 conditions, so only the new ones in `FRESH` count. Same measured price, same factor of 1.5.
+- Rule A, kernel error: first count where the untrained kernel's error on the code is 0.065 or less. Uses the shared code, but no student.
+- Rule B, kernel open: first count where the anchors leave 1% or less of the kernel's variance open. Uses no code at all.
+- Rule C, pair rank: 1.3 x the number of independent functions among 1, single bits and bit pairs on the messages. No kernel.
+- Baselines: 155 for everything, and P/8.
+- Success for a rule: 12 of 14. The kernel claim holds only if A or B reaches 12 and beats rule C and both baselines.
+- My numbers: A 12, B 10, C 11, constant 7, P/8 4. The misses of C should be the correlated (markov) messages and the 10-bit ones.

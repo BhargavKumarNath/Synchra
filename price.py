@@ -11,6 +11,8 @@ teacher's receiver at 99%.
 
 uv run price.py measure    # trains anchors only, appends to results/price.jsonl
 uv run price.py predict    # kernel prediction, appends to results/price.jsonl
+uv run price.py unexplained   # the same from the kernel alone, with no code
+uv run price.py fresh      # Exp 12b: fixed rules on conditions they never saw
 uv run price.py report     # both, and the baselines, against each other
 """
 
@@ -41,6 +43,14 @@ CONDITIONS += [(h, "random", 0, 3) for h in (32, 64)]  # Exp 7b
 CONDITIONS += [(h, "random", h, 8) for h in (64, 256)]  # Exp 10
 CONDITIONS += [(0, d, 0, 3) for d in ("copy", "parity", "markov")]  # Exp 9a
 CONDITIONS += [(128, f"bits{n}", 128, 3) for n in (8, 12, 20)]  # Exp 11
+
+# Exp 12b: conditions that no rule had seen when the rules were fixed.
+FRESH = [(h, "random", h, 9) for h in (24, 48, 96, 512)]
+FRESH += [(64, f"bits{n}", 64, 9) for n in (10, 14, 18)]
+FRESH += [(64, d, 64, 9) for d in ("copy", "parity", "markov")]
+FRESH += [(16, "bits12", 16, 9), (256, "copy", 256, 9)]
+FRESH += [(128, "random", 0, 3), (128, "parity", 0, 3)]
+CONDITIONS += FRESH
 
 
 def tangent_kernel(sender, x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
@@ -118,6 +128,41 @@ def predict(condition: tuple) -> list[dict]:
                 "count": count,
                 "rmse": rmse,
                 "readable": readable,
+            }
+        )
+    return rows
+
+
+def unexplained(condition: tuple) -> list[dict]:
+    """Share of the kernel's variance that the anchors leave open.
+
+    Needs an untrained sender and the messages, but no code and no teacher.
+    """
+    hidden, data, *_ = condition
+    x, p = study.dataset(data)
+    generator = torch.Generator().manual_seed(0)
+    test = x[torch.multinomial(p, 4000, True, generator=generator)]
+    rows = []
+    for count in GRID:
+        if count > len(x) // 2:
+            break
+        ids, shares = study.pick_anchors(data, count), []
+        for sender in kernel_senders(hidden, data):
+            k = tangent_kernel(sender, x[ids], x[ids])
+            k += JITTER * k.diagonal().mean() * torch.eye(count, dtype=torch.float64)
+            cross = tangent_kernel(sender, test, x[ids])
+            whole = tangent_kernel(sender, test, test)
+            left = whole.diagonal() - (cross * torch.linalg.solve(k, cross.T).T).sum(1)
+            shares.append(
+                (left.mean() / (whole.diagonal().mean() - whole.mean())).item()
+            )
+        rows.append(
+            {
+                "kind": "unexplained",
+                "condition": list(condition),
+                "count": count,
+                "readable": [],
+                "share": shares,
             }
         )
     return rows
@@ -214,7 +259,7 @@ def report() -> None:
     print("condition".ljust(30), "measured", *(name.rjust(13) for name in rules))
     hits = {name: [] for name in rules}
     for c in CONDITIONS:
-        if c not in measured:
+        if c not in measured or c in FRESH:
             continue
         cells = []
         for name, rule in rules.items():
@@ -233,19 +278,73 @@ def report() -> None:
         )
 
 
+def pair_rank(condition: tuple) -> int:
+    """Independent functions among 1, single bits and bit pairs on the messages."""
+    x, p = study.dataset(condition[1])
+    generator = torch.Generator().manual_seed(0)
+    x = 2 * x[torch.multinomial(p, 4000, True, generator=generator)] - 1
+    i, j = torch.triu_indices(x.shape[1], x.shape[1], 1)
+    terms = [torch.ones(len(x), 1), x]
+    if condition[0]:  # a linear sender cannot see bit pairs
+        terms.append(x[:, i] * x[:, j])
+    return torch.linalg.matrix_rank(torch.cat(terms, dim=1)).item()
+
+
+def report_fresh() -> None:
+    """Exp 12b. All constants were fixed on the first 16 conditions."""
+    kernel, open_, real = curves("predict"), curves("unexplained"), curves("measure")
+
+    def reaches(rows: dict[int, dict], field: str, limit: float) -> float:
+        for count, row in rows.items():
+            if sum(row[field]) / len(row[field]) <= limit:
+                return count
+        return float("inf")
+
+    rules = {
+        "kernel error": lambda c: reaches(kernel[c], "rmse", 0.065),
+        "kernel open": lambda c: reaches(open_[c], "share", 0.01),
+        "pair rank": lambda c: 1.3 * pair_rank(c),
+        "constant": lambda c: 155,
+        "P/8": lambda c: study.param_count(c[0], study.message_bits(c[1])) / 8,
+    }
+    hits = dict.fromkeys(rules, 0)
+    print("condition".ljust(30), "measured", *(name.rjust(13) for name in rules))
+    for c in FRESH:
+        rows = real.get(c, {})
+        price = first_from(
+            list(rows), [min(v["readable"]) >= 0.99 for v in rows.values()]
+        )
+        cells = []
+        for name, rule in rules.items():
+            guess = rule(c)
+            ratio = max(guess / price, price / guess)
+            hits[name] += ratio <= 1.5
+            cells.append(
+                f"{guess:6.0f} {'ok' if ratio <= 1.5 else f'x{ratio:.1f}'}".rjust(13)
+            )
+        print(str(c).ljust(30), f"{price:8.0f}", *cells)
+    print(hits, "of", len(FRESH))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("what", choices=["measure", "predict", "report"])
+    parser.add_argument(
+        "what", choices=["measure", "predict", "unexplained", "report", "fresh"]
+    )
     parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
     if args.what == "report":
         report()
         return
+    if args.what == "fresh":
+        report_fresh()
+        return
     done = {(tuple(r["condition"]), r["count"]) for r in load(args.what)}
     with mp.get_context("spawn").Pool(args.workers, study.init_worker) as pool:
-        if args.what == "predict":
+        if args.what != "measure":
+            run = predict if args.what == "predict" else unexplained
             todo = [c for c in CONDITIONS if not any(c == d for d, _ in done)]
-            for rows in pool.imap_unordered(predict, todo):
+            for rows in pool.imap_unordered(run, todo):
                 for row in rows:
                     save(row)
             return

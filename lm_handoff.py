@@ -26,7 +26,7 @@ import lm_substrate as sub
 WIDTH, SIGMA = 8, 0.01
 SOFT = 4  # soft prompt vectors
 PROMPTS = (" Name:", " Color:", " Object:", " Place:")
-BATCH, LR = 128, 3e-3
+BATCH, LR = 128, 1e-3
 ANCHOR_WEIGHT = 10.0
 ALIGN_STEPS = 3000
 CHECKPOINTS = sub.CACHE / "adapters"
@@ -52,6 +52,53 @@ class Sender(nn.Module):
         return m + SIGMA * torch.randn_like(m) if self.training else m
 
 
+class HalfForward:
+    """The frozen LM, with its matrix products in fp16. Used for training only.
+
+    bf16 is too coarse for this model: its gradient has a cosine of only 0.27 with
+    the full precision one. This version reaches 0.97 at 2.5 times the speed.
+    """
+
+    def __init__(self, lm: nn.Module, place: torch.Tensor, mask: torch.Tensor) -> None:
+        def half(layer: nn.Linear) -> tuple[torch.Tensor, torch.Tensor]:
+            return layer.weight.half(), layer.bias.half()
+
+        self.layers = [
+            (
+                x.input_layernorm,
+                x.post_attention_layernorm,
+                half(x.attention.query_key_value),
+                half(x.attention.dense),
+                half(x.mlp.dense_h_to_4h),
+                half(x.mlp.dense_4h_to_h),
+            )
+            for x in lm.layers
+        ]
+        self.final, self.mask = lm.final_layer_norm, mask[0, 0]
+        self.cos, self.sin = (t[0] for t in lm.rotary_emb(torch.zeros(1), place))
+
+    def turn(self, q: torch.Tensor) -> torch.Tensor:
+        """Rotary position embedding on the first part of every head."""
+        size = self.cos.shape[-1]
+        a, rest = q[..., :size], q[..., size:]
+        x, y = a.chunk(2, dim=-1)
+        a = a * self.cos + torch.cat([-y, x], dim=-1) * self.sin
+        return torch.cat([a, rest], dim=-1)
+
+    def __call__(self, x: torch.Tensor) -> torch.Tensor:
+        n, length, _ = x.shape
+        for norm1, norm2, qkv, dense, up, down in self.layers:
+            heads = F.linear(norm1(x).half(), *qkv).float().view(n, length, 8, 192)
+            q, k, v = heads.transpose(1, 2).chunk(3, dim=-1)
+            # In full precision: this product overflows fp16.
+            weight = self.turn(q) @ self.turn(k).transpose(-1, -2) / 8 + self.mask
+            seen = (weight.softmax(dim=-1) @ v).transpose(1, 2).reshape(n, length, 512)
+            wide = F.gelu(F.linear(norm2(x).half(), *up))
+            x = x + F.linear(seen.half(), *dense).float()
+            x = x + F.linear(wide, *down).float()
+        return self.final(x)
+
+
 class Receiver(nn.Module):
     """m -> soft prompt -> frozen LM -> 16 logits for each of the 4 slots.
 
@@ -73,7 +120,7 @@ class Receiver(nn.Module):
         )
         self.readout = nn.Linear(SOFT * 512, 64) if seed is None else None
         self.frozen = [] if seed is None else [sub.load_lm(seed)]  # not a submodule
-        self.half = True  # bf16 for training, off for scoring
+        self.half = True  # fp16 for training, off for scoring
         if seed is None:
             return
         tok, lm = sub.tokenizer(), self.frozen[0]
@@ -95,8 +142,8 @@ class Receiver(nn.Module):
             last.append(start - 1)
         allowed &= torch.ones(size, size, dtype=torch.bool).tril()
         self.mask = torch.zeros(1, 1, size, size).masked_fill(~allowed, -1e9)
-        lm.set_attn_implementation("eager")  # twice as fast to train here
         self.place, self.last = torch.tensor(place)[None], last
+        self.fast = HalfForward(lm.gpt_neox, self.place, self.mask)
 
     def forward(self, m: torch.Tensor | None, count: int = 0) -> torch.Tensor:
         """m = None leaves the soft prompt at zero, for the no-message control."""
@@ -109,14 +156,16 @@ class Receiver(nn.Module):
         x = torch.cat(
             [soft * self.scale, self.questions.expand(len(soft), -1, -1)], dim=1
         )
-        with torch.autocast("cpu", dtype=torch.bfloat16, enabled=self.half):
+        if self.half:
+            at_end = self.fast(x)[:, self.last]
+        else:
             out = self.frozen[0].gpt_neox(
                 inputs_embeds=x,
                 attention_mask=self.mask.expand(len(x), -1, -1, -1),
                 position_ids=self.place.expand(len(x), -1),
                 use_cache=False,
             )
-        at_end = out.last_hidden_state[:, self.last].float()
+            at_end = out.last_hidden_state[:, self.last]
         return torch.einsum("bsd,svd->bsv", at_end, self.answers)
 
 
@@ -192,6 +241,7 @@ def train(
             sender.train()
         optimizer.zero_grad()
         loss.backward()
+        nn.utils.clip_grad_norm_(params, 1.0)
         optimizer.step()
         schedule.step()
         if step % 250 == 0:

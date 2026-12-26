@@ -28,6 +28,10 @@ Each one is recorded here before the runs it concerns.
    - Gate 2b gets baselines, because many 16-bit conditions have nearly the same price and a constant guess could pass. The kernel must also beat a constant, `P/8` and `1 + n + n(n-1)/2`, each scored the same way. The 1.5 and 80% thresholds stay as they are. The score on MLP senders alone is reported too, because the linear senders are easy.
    - The "before the task stage" price is measured again on the CPU on a finer grid (steps of about 1.2), because the old grid had steps of up to 1.5, which is as wide as the gate.
    - Stage 3 also reports the pair count from the published formula `n = d (1 + 1/r)` next to ours.
+2. **2026-12-26, after gate 2b failed (11 of 15, 12 needed).** The verdict stands. One second attempt (Experiment 12b) is worth its 30 minutes, because the misses have one cause: the rule asked the kernel's error to *stay* low, and the kernel has a bump near its own rank that trained students do not have. New rules are fixed on the first 16 conditions and tested only on 14 new ones. A simple rival is added: 1.3 times the number of single-bit and bit-pair functions the messages support. If a kernel rule does not beat it, the kernel is not needed.
+3. **2026-12-26, before Stage 3 training.** Two additions.
+   - **A harder rival for "anchors first".** The language models are frozen, so after training one can simply refit A's linear sender from A's hidden states onto B's code, on the same N sentences. This "late refit" may cost no more than anchors first. The gate stays as written (against the bridge between codes), but the README must report the late refit next to it.
+   - **Seed pairs are (1, 2), (4, 5) and (6, 7) with teacher 3,** each seed being its own Pythia-70m, as in the toy experiments. Hidden units are scaled to variance 1, because in seed 3 one direction holds over 95% of the raw variance.
 
 ## Stage 0: make the baseline solid
 
