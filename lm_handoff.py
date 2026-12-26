@@ -267,8 +267,19 @@ def train(
     schedule = torch.optim.lr_scheduler.OneCycleLR(
         optimizer, max_lr=LR, total_steps=steps
     )
+    # Gate 3: a stopped machine once cost four trainings, so keep a restart point.
+    restart = sub.CACHE / "restart" / f"{tag}_s{seed}.pt"
+    restart.parent.mkdir(parents=True, exist_ok=True)
+    parts, first = (sender, receiver, optimizer, schedule), 1
+    if restart.exists():
+        saved = torch.load(restart, weights_only=True)
+        for part, state in zip(parts, saved["parts"], strict=True):
+            part.load_state_dict(state)
+        torch.set_rng_state(saved["random"])
+        first = saved["step"] + 1
+        print(f"{tag} s{seed} goes on from step {first}", flush=True)
     sender.train()
-    for step in range(1, steps + 1):
+    for step in range(first, steps + 1):
         ids = train_ids[torch.randint(0, len(train_ids), (BATCH,))]
         loss = loss_fn(receiver(sender(h[ids])), slots[ids])
         if anchors is not None:
@@ -282,9 +293,13 @@ def train(
         schedule.step()
         if step % 250 == 0:
             sender.eval()
-            part = held[:1024]
-            now = score(receiver, sender(h[part]), part)
+            some = held[:1024]
+            now = score(receiver, sender(h[some]), some)
             sender.train()
+            state = [part.state_dict() for part in parts]
+            state = {"step": step, "parts": state, "random": torch.get_rng_state()}
+            torch.save(state, restart.with_suffix(".new"))
+            restart.with_suffix(".new").replace(restart)
             print(
                 f"{tag} s{seed} step {step} loss {loss.item():.4f} "
                 f"exact {now['exact']:.4f} slots {[round(v, 3) for v in now['slots']]} "
@@ -292,6 +307,7 @@ def train(
                 flush=True,
             )
     save_pair(tag, seed, sender, receiver)
+    restart.unlink()
     return sender.eval(), receiver
 
 

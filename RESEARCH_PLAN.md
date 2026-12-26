@@ -33,6 +33,7 @@ Each one is recorded here before the runs it concerns.
    - **A harder rival for "anchors first".** The language models are frozen, so after training one can simply refit A's linear sender from A's hidden states onto B's code, on the same N sentences. This "late refit" may cost no more than anchors first. The gate stays as written (against the bridge between codes), but the README must report the late refit next to it.
    - **Seed pairs are (1, 2), (4, 5) and (6, 7) with teacher 3,** each seed being its own Pythia-70m, as in the toy experiments. Hidden units are scaled to variance 1, because in seed 3 one direction holds over 95% of the raw variance.
 4. **2026-12-26, Stage 3 cost, before any student finished.** The session resumed on a slower processor: one training takes about 48 minutes on one core. So grid points are cut, not seeds. The full recipe runs at 128 anchors first, which is the registered limit for "about 61". Then it runs at 64 if 128 passes, or at 256 if it fails. The anchors stage alone, the bridges and the late refit are cheap and keep the whole range from 16 to 1,024.
+   - The machine was restarted at 15:23 UTC and four trainings were lost at step 2,750 of 3,000. They start again from zero with the same seeds, and now keep a restart point every 250 steps.
    - "Same compute": the alignment stage takes seconds, less than 1% of a training, so the zero-shot swap gets no extra task steps to make up for it.
 
 ## Stage 0: make the baseline solid
