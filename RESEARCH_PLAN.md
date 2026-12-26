@@ -21,7 +21,7 @@ None of these titles is evidence of a gap. The possible gap is the combination: 
 
 ## Stage 0: make the baseline solid
 
-1. Confirm the machine: tests pass, free memory, and the time for one pair on 4 workers.
+1. Confirm the machine: tests pass, free memory, and the time for one pair on 4 workers. For reference, a linear teacher plus one linear pair took 216 seconds on a 2-core GitHub machine. MLP senders need more steps.
 2. **Second teacher (Experiment 10):** `uv run anchor_study.py teachers --workers 4`. 18 pairs, 64 and 256 hidden units, 64, 96 and 128 anchors, teacher seed 8 instead of 3. Nothing else changes.
 3. **Engine check:** the earlier rows came from the Mac GPU. Rerun 64 hidden units, 96 and 128 anchors, teacher seed 3, on the CPU, so a teacher effect cannot be confused with an engine effect. Give these rows their own `exp` name.
 

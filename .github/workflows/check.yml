@@ -1,17 +1,21 @@
 name: check
 on: [push]
 jobs:
-  check:
+  tests:  # result in under a minute
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: pipx install uv && uv sync --locked
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run pytest -q
+  linear-pair:  # one pair trained end to end against the second teacher, about 4 minutes
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - run: pipx install uv
-      - run: uv sync --locked
-      - run: uv run ruff check . && uv run ruff format --check .
-      - run: uv run pytest -q
-      - name: One linear pair, end to end, against the second teacher
-        run: |
+      - uses: actions/checkout@v5
+      - run: pipx install uv && uv sync --locked
+      - run: |
           uv run python - <<'PY'
           import anchor_study as study
           row = study.run_job(study.job("ci", count=20, teacher_seed=study.SECOND_TEACHER))

@@ -477,7 +477,7 @@ The student never sees the teacher's codes. It gets N messages and the teacher's
 
 ## Experiment 10: does the plateau survive a second teacher?
 
-**Status: ready to run, no results yet.**
+**Status: the MLP runs are ready but not done.** One linear pair has been checked: with the second teacher and 20 anchors, seeds 1 and 2 read each other at 99.98% and 100%, the same as with the first teacher. It was trained on a Linux machine by the automatic check, so it also shows the CPU engine works there.
 
 **Question:** Experiment 7 used one teacher per sender size. If that teacher happened to have an easy code, the plateau at 96 to 128 anchors could be luck.
 
