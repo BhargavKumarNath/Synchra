@@ -10,6 +10,11 @@ This file is the running log of every experiment, including the ones that failed
 
 Three lines per stage of [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md): what we learned, what it does to the main claim, what comes next.
 
+**Stage 0, baseline. Gate passed.**
+- A second teacher gives the same price, 96 anchors at 64 and at 256 hidden units, and the CPU agrees with the Mac GPU.
+- The claim is slightly stronger: "not its size" no longer rests on one teacher.
+- Next: check that the idea is new, then test what does set the price.
+
 **Stage 1, novelty.**
 - Fixing a shared code before training and swapping strangers is published (2611.31670). So is predicting a number of pairs, from a pilot (2611.20000).
 - The claim is **narrower**, not dead: a price predicted from the sender alone, with no pilot and no student trained.
@@ -23,7 +28,7 @@ Three lines per stage of [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md): what we learned
 4. Continuous channels are also cheap to align if they are wide enough: 64 pairs at 16 floats (Experiment 4).
 5. Below 16 floats the linear bridge fails completely, while a deep bridge still works at a cost of thousands of pairs (Experiment 5).
 6. About 20 shared anchors, learned before the task, give two 8-float pairs the same code. They then read each other with no bridge (Experiment 6). This holds across seeds and anchor sets, while 16 anchors is a lottery (Experiment 8).
-7. **The price does not follow the sender's size.** Growing the sender from 408 to 6,408 weights leaves the anchors needed at 96 to 128, against 801 if every weight had to be pinned down (Experiment 7).
+7. **The price does not follow the sender's size.** Growing the sender from 408 to 6,408 weights leaves the anchors needed at 96 to 128, against 801 if every weight had to be pinned down (Experiment 7). A second teacher gives the same answer (Experiment 10).
 8. For a linear sender, the price is the number of dimensions the messages span, plus one. Anchors chosen to cover those dimensions reach that minimum exactly: 17, or 13 when four bits are copies (Experiment 9).
 9. Sharing the code works better than sharing a receiver, which often leaves the sender stuck in a nearly right code (Experiment 9).
 
@@ -486,13 +491,26 @@ The student never sees the teacher's codes. It gets N messages and the teacher's
 
 ## Experiment 10: does the plateau survive a second teacher?
 
-**Status: the MLP runs are ready but not done.** One linear pair has been checked: with the second teacher and 20 anchors, seeds 1 and 2 read each other at 99.98% and 100%, the same as with the first teacher. It was trained on a Linux machine by the automatic check, so it also shows the CPU engine works there.
+**Result: yes.** With a new teacher, 64 and 256 hidden units both need 96 anchors again. Growing the sender from 1,608 to 6,408 weights does not raise the price.
 
 **Question:** Experiment 7 used one teacher per sender size. If that teacher happened to have an easy code, the plateau at 96 to 128 anchors could be luck.
 
-**Setup.** As in Experiment 7a, at 64 and 256 hidden units with 64, 96 and 128 anchors and the same 3 seed pairs. The only change is the teacher: seed 8 instead of seed 3. The prediction is in `results/predictions.md`.
+**Setup.** As in Experiment 7a, at 64 and 256 hidden units with 64, 96 and 128 anchors and the same 3 seed pairs. The only change is the teacher: seed 8 instead of seed 3. The old teacher was then repeated on the CPU, because Experiment 7 ran on the Mac GPU.
 
-**Why it was not run on the Mac:** the memory check failed. Swap was already at 2.6 GB with nothing from this project running, above the 2 GB limit set for this machine, so the run moves to a cloud machine with 16 GB.
+Exact match between two students with no bridge, median of 6 scores, lowest in brackets:
+
+| Anchors | 64 hidden, new teacher | 256 hidden, new teacher | 64 hidden, old teacher, CPU | 64 hidden, old teacher, Mac GPU |
+|---|---|---|---|---|
+| 64 | 76.5% (67.4%) | 96.3% (94.5%) | not run | 73.5% (66.8%) |
+| 96 | 99.9% (99.7%) | 99.96% (99.9%) | 99.7% (99.4%) | 99.7% (99.6%) |
+| 128 | 99.97% (99.8%) | >99.99% (99.97%) | 99.96% (99.94%) | 99.94% (99.91%) |
+
+- **The prediction was right:** 99% in all 6 scores by 128 anchors at both sizes, and at neither size with 64.
+- **The engine does not matter here.** The lowest CPU score is 0.2 points below the lowest GPU score at 96 anchors, and slightly above it at 128. The limit set in advance was 2 points.
+- **The task stage still does part of the work.** At 96 anchors, the teacher's receiver reads students at 35 to 36% (median) before the task.
+- One linear pair was also checked with the new teacher and 20 anchors, by the automatic check: 99.98% and 100%.
+
+**Failures and caveats:** all 48 students solved their own task. At 64 hidden units and 64 anchors, one seed pair already reached 98% while the other two stayed at 67 to 77%, so below the price the result depends on the seed. Two teachers are few, and all runs used the same anchor draw.
 
 ## Prior work: is the idea new?
 
