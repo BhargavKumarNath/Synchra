@@ -9,3 +9,6 @@ warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be remo
 family_smol_n384 s6 goes on from step 501
 family_smol_n384 s6 step 750 loss 0.7044 exact 0.3613 slots [0.938, 0.646, 0.783, 0.811] 1121s
 family_smol_n384 s6 step 1000 loss 0.4226 exact 0.6289 slots [0.984, 0.789, 0.85, 0.949] 2080s
+family_smol_n384 s6 step 1250 loss 0.2586 exact 0.7734 slots [0.998, 0.871, 0.912, 0.977] 3206s
+family_smol_n384 s6 step 1500 loss 0.2005 exact 0.8477 slots [0.994, 0.896, 0.961, 0.986] 4260s
+family_smol_n384 s6 step 1750 loss 0.1475 exact 0.8750 slots [0.998, 0.912, 0.971, 0.992] 5188s
