@@ -16,3 +16,4 @@ family_smol_n0 s4 goes on from step 2001
 family_smol_n0 s4 step 2250 loss 0.3034 exact 0.5820 slots [1.0, 0.596, 0.984, 1.0] 1058s
 family_smol_n0 s4 step 2500 loss 0.2546 exact 0.6250 slots [1.0, 0.635, 0.99, 1.0] 1970s
 family_smol_n0 s4 step 2750 loss 0.2307 exact 0.6562 slots [1.0, 0.666, 0.992, 0.998] 2990s
+family_smol_n0 s4 step 3000 loss 0.2266 exact 0.6523 slots [1.0, 0.658, 0.994, 1.0] 3991s
