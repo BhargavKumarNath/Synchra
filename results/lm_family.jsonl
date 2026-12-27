@@ -232,3 +232,7 @@
 {"kind": "anchors first", "from": "distil4", "to": "pythia4", "count": 384, "held": 2048, "exact": 0.99072265625, "slots": [0.99951171875, 0.9921875, 0.9990234375, 1.0]}
 {"kind": "anchors first, own", "from": "distil4", "to": "pythia4", "count": 384, "held": 2048, "exact": 1.0, "slots": [1.0, 1.0, 1.0, 1.0]}
 {"kind": "anchors first", "from": "distil4", "to": "pythia4", "count": 384, "held": 2048, "exact": 0.99072265625, "slots": [0.99951171875, 0.9921875, 0.9990234375, 1.0]}
+{"kind": "anchors first, own", "from": "pythia6", "to": "distil6", "count": 128, "held": 2048, "exact": 1.0, "slots": [1.0, 1.0, 1.0, 1.0]}
+{"kind": "anchors first", "from": "pythia6", "to": "distil6", "count": 128, "held": 2048, "exact": 0.978515625, "slots": [1.0, 0.98046875, 0.998046875, 1.0]}
+{"kind": "anchors first, own", "from": "distil6", "to": "pythia6", "count": 128, "held": 2048, "exact": 1.0, "slots": [1.0, 1.0, 1.0, 1.0]}
+{"kind": "anchors first", "from": "distil6", "to": "pythia6", "count": 128, "held": 2048, "exact": 0.9580078125, "slots": [0.9990234375, 0.9697265625, 0.98974609375, 0.9990234375]}

@@ -905,6 +905,51 @@ So by the rule fixed before the runs, the gate as a whole is **not passed**. The
 - The adapter is trained on this task with many own examples. Only the agreement between the two models is cheap.
 - Everything except the 384 row for the language model has 3 directions, not 6. Random weights were not run at 128.
 
+## Experiment 16: does it work between different families?
+
+**Result for GPT-2: yes, the registered gate is passed.** Pythia and GPT-2 have different architectures, tokenizers and training texts. After 384 shared sentences they pass 16 bits through 8 floats at 99.0%, with no bridge, in both directions. The price is higher than between two Pythia models, and **Experiment 14 predicted which side would pay it.** The best method for few sentences is not anchors first but the late refit with the clean-up. The SmolLM2 students are still training. Only its results as a sender are in.
+
+**Question.** So far both sides were Pythia-70m with different seeds: as alike as two strangers can be. The one variable here is the family of one side.
+
+| Model | Architecture | Layers x width | Leftover | After the clean-up |
+|---|---|---|---|---|
+| Pythia-70m, 7 seeds | GPT-NeoX | 6 x 512 | 1.8 to 2.9% | 0.11 to 0.19% |
+| distilgpt2 | GPT-2 | 6 x 768 | 6.7% | 0.22% |
+| SmolLM2-135M | Llama | 30 x 576 | 13.4% | 1.1% |
+
+**Setup.** As in Experiment 13: state after the middle layer, one linear layer to 8 floats, the same shared sentences and the same teacher (Pythia seed 3). The Pythia side is the finished students of Experiment 13, seeds 1, 4 and 6. A linear probe reads all 4 facts from both new families at 100%. Scores use 2,048 held-out sentences.
+
+![All methods on the same axes](results/family.png)
+
+**Pythia with GPT-2**, median of 6 directions, lowest in brackets:
+
+| Shared sentences | Zero-shot | Linear bridge | MLP bridge | Late refit | Late refit, cleaned | Anchors first |
+|---|---|---|---|---|---|---|
+| 0 | 0.00% | | | | | |
+| 64 | | 0.02% | 0.05% | 6.0% (4.4%) | 43.5% (34.0%) | not run |
+| 128 | | 0.00% | 0.07% | 38.6% (33.3%) | **97.7% (82.2%)** | 95.1% (88.1%) |
+| 256 | | 0.02% | 0.20% | 75.8% (68.5%) | **99.7% (94.5%)** | not run |
+| 384 | | 0.00% | 1.1% | 86.5% (78.8%) | 99.9% (95.5%) | 99.0% (**98.1%**) |
+| 1,024 | | 0.00% | 32.8% | 98.1% (93.8%) | 99.9% (97.2%) | not run |
+
+- **Anchors first beats the bridge and the plain late refit in all 6 directions,** at 128 and at 384, and every direction reaches 98% at 384. That was the gate.
+- **The cleaned late refit has the better median, anchors first the better worst case** at 384. The weak direction of the refit is always into GPT-2 seed 1, whose receiver is the least exact with its own sender (99.85%).
+- **Bridges fail** here as they do within a family.
+
+**A real test of Experiment 14.** The leftover of the new families was measured before any score between families existed. If the leftover sets the price, a model with more of it should be a worse sender. Late refit at 128 sentences, read by a Pythia model:
+
+| Sender | Leftover | Late refit | With the clean-up |
+|---|---|---|---|
+| Pythia (Experiment 14, 6 directions) | 1.9 to 2.9% | 79.3% | 99.6% |
+| GPT-2 | 6.7% | 36.9% | 97.6% |
+| SmolLM2 | 13.4% | 12.5% | 70.7% |
+
+- **The order is as predicted,** and the clean-up closes most of the gap. This is the last panel of the plot.
+- SmolLM2 keeps 1.1% leftover after its clean-up, five times more than the others, and stays the worst sender.
+- The registered test asked for more: GPT-2 must be the worse sender than Pythia in all 3 seeds, at 128 and at 256. That holds in 5 of 6 comparisons. In the sixth (seed 1 at 256) the two are equal, 68.7% against 68.5%. **So as written, that prediction failed by one tie.**
+- It is three models. They also differ in size, width and training text, so the leftover is the likely cause and not a proven one. Experiment 14 is the controlled test.
+
+The table of predictions and the caveats follow when SmolLM2 is done.
 ## Prior work: is the idea new?
 
 Checked on 2026-12-26 in about an hour: arXiv and web searches, then the abstract of each paper below, plus the method sections of the two closest (2611.31670 and 2611.20000). **Both halves of our claim are already published separately. The combination was not found, which is a narrow gap and not proof that none exists.**
