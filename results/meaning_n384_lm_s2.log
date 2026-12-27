@@ -2,3 +2,5 @@ warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be remo
 Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1309.66it/s]
 meaning_n384_lm s2 step 250 loss 1.5280 exact 0.0234 slots [0.465, 0.375, 0.359, 0.371] 297s
 meaning_n384_lm s2 step 500 loss 1.4927 exact 0.0371 slots [0.586, 0.418, 0.449, 0.348] 586s
+meaning_n384_lm s2 step 750 loss 1.1752 exact 0.0605 slots [0.717, 0.471, 0.516, 0.4] 949s
+meaning_n384_lm s2 step 1000 loss 1.0737 exact 0.1426 slots [0.84, 0.594, 0.586, 0.543] 1293s
