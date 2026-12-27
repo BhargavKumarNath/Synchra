@@ -232,11 +232,19 @@ def score(receiver: Receiver, m: torch.Tensor, messages: torch.Tensor) -> dict:
     }
 
 
-def fit_sender(sender: Sender, h: torch.Tensor, code: torch.Tensor, steps: int) -> None:
-    """The alignment stage: match a given code on N sentences, with Adam."""
+def fit_sender(
+    sender: Sender, h: torch.Tensor, code: torch.Tensor, steps: int, decay: bool = False
+) -> None:
+    """The alignment stage: match a given code on N sentences, with Adam.
+
+    decay: the rate falls to 0 over the second half. Without it, a nearly perfect fit
+    is sometimes thrown off in its last steps (found in Experiment 14).
+    """
     sender.eval()  # no channel noise
     optimizer = torch.optim.Adam(sender.parameters(), lr=1e-3)
-    for _ in range(steps):
+    for step in range(steps):
+        if decay:
+            optimizer.param_groups[0]["lr"] = 1e-3 * min(1, 2 * (1 - step / steps))
         loss = F.mse_loss(sender(h), code)
         optimizer.zero_grad()
         loss.backward()

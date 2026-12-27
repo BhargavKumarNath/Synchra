@@ -126,3 +126,9 @@ Seen before writing this: Pythia-70m seed 3 does the lookup from plain text 62% 
 - Late refit at 128: 15 points or more below anchors first. Cleaned late refit (Experiment 14) at 128: within 5 points of it.
 
 Gate, "meaning": passed if (a) the own score is 90% or more in all 6, (b) random weights and the linear readout stay at 35% or less, (c) the stranger at 384 is within 2 points of the own sender in all 6, and (d) all four cells of the 2 x 2 hold within 3 points. If the MLP without a language model also does the job, that is reported next to it: then a language model is one way to do this and not the only one.
+
+## Added 2026-12-27, after a first run of Experiment 14, before its rerun
+
+The first run found a flaw in the alignment stage: Adam at a constant rate sometimes jumps in its last steps, although the fit was nearly perfect before (error 0.0001, then 0.05). Exact sums at both ends gave 100% at 96 and 128 and 97.8% at 192. All arms run again with a rate that falls to 0 over the second half. The old rows stay in `results/leftover.jsonl`, without a `rate`. The late refit without any cleaning is added, so that both late refits use the same recipe.
+- Seen in the first run: exact sums on the reading end only: 128. Learned projection with the code untouched: 256. No intervention: 1,024. PCA: 85% at most.
+- Now: exact sums at both ends 96. No intervention 512 or 1,024, the others within one grid step of the first run. Late refit between finished students: 1,024 without cleaning, 192 with.

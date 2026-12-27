@@ -267,7 +267,9 @@ def late(seed: int, count: int) -> None:
             arm = "probe" if kind.endswith("cleaned") else "full"
             torch.manual_seed(a)
             sender, h = hand.Sender(), leftover.state(a, arm)
-            hand.fit_sender(sender, h[ids], codes("base", b, arm)[ids], 3000)
+            hand.fit_sender(
+                sender, h[ids], codes("base", b, arm)[ids], 3000, decay=True
+            )
             with torch.no_grad():
                 m = sender(h)
         row = {"kind": kind, "brain": "lm", "from": a, "to": b, "count": count}

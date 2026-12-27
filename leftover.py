@@ -34,7 +34,7 @@ TO_TEACHER = (
     *(("probe", "full"), ("probe", "probe"), ("half", "full"), ("quarter", "full")),
 )
 BLUNT = (("pca", "full"), ("random", "full"))  # controls, at three counts
-BETWEEN = (("probe", "probe"),)  # late refit between two students
+BETWEEN = (("full", "full"), ("probe", "probe"))  # late refit between two students
 
 
 def design() -> torch.Tensor:
@@ -93,7 +93,9 @@ def needed(seed: int, arm: str) -> tuple[torch.Tensor, torch.Tensor]:
 def rows() -> list[dict]:
     if not ROWS.exists():
         return []
-    return [json.loads(line) for line in ROWS.read_text().splitlines()]
+    found = [json.loads(line) for line in ROWS.read_text().splitlines()]
+    # Rows without a rate are from a first run whose last step was sometimes a jump.
+    return [r for r in found if r.get("rate") == "decay" or not r["count"]]
 
 
 def save(row: dict) -> None:
@@ -115,10 +117,11 @@ def one(a: int, b: int, arm: str, code: str, count: int, size: int) -> None:
         goal = sender_b(needed(b, code)[0][-count:])
     torch.manual_seed(a)
     student, (shared, unseen) = hand.Sender(), needed(a, arm)
-    hand.fit_sender(student, shared[-count:], goal, hand.ALIGN_STEPS)
+    hand.fit_sender(student, shared[-count:], goal, hand.ALIGN_STEPS, decay=True)
     with torch.no_grad():
         m = student(unseen[:size])
     row = {"from": a, "to": b, "state": arm, "code": code, "count": count, "held": size}
+    row["rate"] = "decay"
     row["leftover"] = leftover(a, arm)
     save(row | hand.score(receiver, m, held))
 
