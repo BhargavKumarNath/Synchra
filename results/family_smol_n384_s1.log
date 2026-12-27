@@ -6,3 +6,7 @@ family_smol_n384 s1 step 250 loss 2.5231 exact 0.0000 slots [0.285, 0.084, 0.131
 family_smol_n384 s1 step 500 loss 2.5485 exact 0.0000 slots [0.322, 0.084, 0.182, 0.162] 1828s
 family_smol_n384 s1 step 750 loss 1.7848 exact 0.0391 slots [0.668, 0.312, 0.484, 0.451] 2615s
 family_smol_n384 s1 step 1000 loss 0.9702 exact 0.2148 slots [0.871, 0.535, 0.648, 0.812] 3401s
+family_smol_n384 s1 step 1250 loss 0.6087 exact 0.4219 slots [0.934, 0.658, 0.832, 0.896] 4123s
+family_smol_n384 s1 step 1500 loss 0.3523 exact 0.6621 slots [0.982, 0.787, 0.891, 0.963] 4830s
+family_smol_n384 s1 step 1750 loss 0.2900 exact 0.7637 slots [0.988, 0.828, 0.943, 0.99] 5601s
+family_smol_n384 s1 step 2000 loss 0.1807 exact 0.8496 slots [0.994, 0.904, 0.953, 0.992] 6356s
