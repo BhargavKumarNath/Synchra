@@ -2,3 +2,13 @@ warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be remo
 Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 2102.27it/s]
 meaning_n128_lm s7 step 250 loss 1.6025 exact 0.0137 slots [0.469, 0.342, 0.283, 0.361] 123s
 meaning_n128_lm s7 step 500 loss 1.4814 exact 0.0195 slots [0.598, 0.438, 0.352, 0.348] 249s
+meaning_n128_lm s7 step 750 loss 1.3395 exact 0.0488 slots [0.744, 0.533, 0.391, 0.404] 380s
+meaning_n128_lm s7 step 1000 loss 0.9647 exact 0.1465 slots [0.82, 0.654, 0.562, 0.486] 497s
+meaning_n128_lm s7 step 1250 loss 0.5471 exact 0.2285 slots [0.891, 0.742, 0.619, 0.537] 623s
+meaning_n128_lm s7 step 1500 loss 0.7668 exact 0.3203 slots [0.914, 0.828, 0.713, 0.607] 812s
+meaning_n128_lm s7 step 1750 loss 0.5774 exact 0.4199 slots [0.922, 0.855, 0.74, 0.709] 980s
+meaning_n128_lm s7 step 2000 loss 0.4476 exact 0.4980 slots [0.945, 0.898, 0.805, 0.73] 1145s
+meaning_n128_lm s7 step 2250 loss 0.3427 exact 0.5645 slots [0.959, 0.9, 0.814, 0.773] 1337s
+meaning_n128_lm s7 step 2500 loss 0.2964 exact 0.6133 slots [0.969, 0.928, 0.854, 0.783] 1483s
+meaning_n128_lm s7 step 2750 loss 0.3004 exact 0.6270 slots [0.967, 0.939, 0.859, 0.793] 1640s
+meaning_n128_lm s7 step 3000 loss 0.3398 exact 0.6328 slots [0.967, 0.941, 0.867, 0.803] 1762s

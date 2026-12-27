@@ -1,0 +1,14 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 2572.51it/s]
+meaning_n384_random s7 step 250 loss 2.7066 exact 0.0000 slots [0.115, 0.105, 0.102, 0.092] 127s
+meaning_n384_random s7 step 500 loss 2.5786 exact 0.0000 slots [0.141, 0.17, 0.16, 0.109] 245s
+meaning_n384_random s7 step 750 loss 2.5242 exact 0.0000 slots [0.178, 0.146, 0.182, 0.156] 365s
+meaning_n384_random s7 step 1000 loss 2.5895 exact 0.0020 slots [0.176, 0.145, 0.156, 0.135] 559s
+meaning_n384_random s7 step 1250 loss 2.5511 exact 0.0000 slots [0.176, 0.154, 0.178, 0.162] 701s
+meaning_n384_random s7 step 1500 loss 2.4835 exact 0.0000 slots [0.182, 0.158, 0.199, 0.16] 833s
+meaning_n384_random s7 step 1750 loss 2.5473 exact 0.0000 slots [0.168, 0.143, 0.203, 0.182] 999s
+meaning_n384_random s7 step 2000 loss 2.5242 exact 0.0039 slots [0.182, 0.166, 0.211, 0.18] 1153s
+meaning_n384_random s7 step 2250 loss 2.4952 exact 0.0020 slots [0.199, 0.17, 0.232, 0.164] 1305s
+meaning_n384_random s7 step 2500 loss 2.5237 exact 0.0020 slots [0.188, 0.178, 0.225, 0.205] 1445s
+meaning_n384_random s7 step 2750 loss 2.4844 exact 0.0000 slots [0.184, 0.176, 0.217, 0.18] 1602s
+meaning_n384_random s7 step 3000 loss 2.4671 exact 0.0020 slots [0.189, 0.158, 0.217, 0.184] 1762s

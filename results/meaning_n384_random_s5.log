@@ -1,3 +1,14 @@
 warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
 Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 2177.55it/s]
 meaning_n384_random s5 step 250 loss 2.6994 exact 0.0000 slots [0.121, 0.113, 0.139, 0.096] 129s
+meaning_n384_random s5 step 500 loss 2.5890 exact 0.0000 slots [0.164, 0.139, 0.158, 0.146] 260s
+meaning_n384_random s5 step 750 loss 2.5429 exact 0.0020 slots [0.17, 0.172, 0.191, 0.166] 377s
+meaning_n384_random s5 step 1000 loss 2.5869 exact 0.0020 slots [0.172, 0.143, 0.205, 0.162] 490s
+meaning_n384_random s5 step 1250 loss 2.5340 exact 0.0020 slots [0.195, 0.17, 0.199, 0.172] 674s
+meaning_n384_random s5 step 1500 loss 2.5931 exact 0.0020 slots [0.205, 0.166, 0.199, 0.189] 839s
+meaning_n384_random s5 step 1750 loss 2.5469 exact 0.0000 slots [0.219, 0.17, 0.18, 0.223] 977s
+meaning_n384_random s5 step 2000 loss 2.5052 exact 0.0000 slots [0.24, 0.193, 0.188, 0.221] 1126s
+meaning_n384_random s5 step 2250 loss 2.4587 exact 0.0000 slots [0.229, 0.182, 0.18, 0.201] 1248s
+meaning_n384_random s5 step 2500 loss 2.4998 exact 0.0000 slots [0.215, 0.203, 0.182, 0.199] 1395s
+meaning_n384_random s5 step 2750 loss 2.4974 exact 0.0000 slots [0.227, 0.184, 0.195, 0.199] 1525s
+meaning_n384_random s5 step 3000 loss 2.5111 exact 0.0000 slots [0.23, 0.188, 0.197, 0.201] 1647s
