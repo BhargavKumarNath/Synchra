@@ -90,8 +90,11 @@ class Reasoner(nn.Module):
         mask = torch.zeros(1, 1, length, length).masked_fill(~causal, -1e9)
         self.fast = hand.FastForward(lm.gpt_neox, torch.arange(length)[None], mask)
 
-    def forward(self, m, asked, keys, words) -> torch.Tensor:
-        """Logits over the 16 words, for one asked slot per example."""
+    def forward(self, m, asked, keys, words, share: int = 1) -> torch.Tensor:
+        """Logits over the 16 words, for one asked slot per example.
+
+        share: this many rows in a run have the same table, so it is read only once.
+        """
         lines = [self.keys[asked].gather(1, keys), self.words[words]]
         lines.append(torch.full_like(keys, self.line_end))
         text = self.table[torch.stack(lines, dim=2).flatten(1)]
@@ -100,7 +103,10 @@ class Reasoner(nn.Module):
         if self.stand_in is not None:
             return self.stand_in(x.flatten(1) / self.scale)
         if self.quick:
-            return self.fast(x)[:, -1] @ self.answers.T
+            with torch.no_grad():
+                seen = self.fast(text[::share], keep=True)
+                seen = [[t.repeat_interleave(share, 0) for t in kv] for kv in seen]
+            return self.fast(soft, seen)[:, -1] @ self.answers.T
         out = self.frozen[0].gpt_neox(inputs_embeds=x, use_cache=False)
         return out.last_hidden_state[:, -1] @ self.answers.T
 
@@ -168,13 +174,23 @@ def train(code: str, seed: int, brain: str) -> None:
     with torch.no_grad():
         m = sender(hand.inputs(seed))
 
+    # Training sentences by slot and value: rows[slot][value].
+    rows = [[train_ids[slots[train_ids, s] == v] for v in range(16)] for s in range(4)]
+    tables = hand.BATCH // LINES
+
     def loss_of() -> torch.Tensor:
-        ids = train_ids[torch.randint(0, len(train_ids), (hand.BATCH,))]
-        asked = torch.randint(0, 4, (hand.BATCH,))
-        keys, words, line = draw(slots[ids, asked])
-        noisy = m[ids] + hand.SIGMA * torch.randn(hand.BATCH, hand.WIDTH)
-        goal = words[torch.arange(hand.BATCH), line]
-        return F.cross_entropy(reasoner(noisy, asked, keys, words), goal)
+        """32 tables, each asked about by 4 sentences, one for every line."""
+        asked = torch.randint(0, 4, (tables,))
+        keys, words, _ = draw(torch.randint(0, 16, (tables,)))
+        ids = [
+            rows[s][k][torch.randint(0, len(rows[s][k]), (1,))]
+            for s, line in zip(asked.tolist(), keys.tolist(), strict=True)
+            for k in line
+        ]
+        noisy = m[torch.cat(ids)]
+        noisy = noisy + hand.SIGMA * torch.randn_like(noisy)
+        table = (t.repeat_interleave(LINES, 0) for t in (asked, keys, words))
+        return F.cross_entropy(reasoner(noisy, *table, share=LINES), words.flatten())
 
     def report() -> dict:
         return score(reasoner, m, held[:512])

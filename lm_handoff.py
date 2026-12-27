@@ -114,25 +114,39 @@ class FastForward:
         self.final, self.mask = lm.final_layer_norm, mask[0, 0]
         self.cos, self.sin = (t[0] for t in lm.rotary_emb(torch.zeros(1), place))
 
-    def turn(self, q: torch.Tensor) -> torch.Tensor:
+    def turn(self, q: torch.Tensor, start: int = 0) -> torch.Tensor:
         """Rotary position embedding on the first part of every head."""
-        size = self.cos.shape[-1]
+        size, end = self.cos.shape[-1], start + q.shape[-2]
         a, rest = q[..., :size], q[..., size:]
         x, y = a.chunk(2, dim=-1)
-        a = a * self.cos + torch.cat([-y, x], dim=-1) * self.sin
+        a = a * self.cos[start:end]
+        a = a + torch.cat([-y, x], dim=-1) * self.sin[start:end]
         return torch.cat([a, rest], dim=-1)
 
-    def __call__(self, x: torch.Tensor) -> torch.Tensor:
+    def __call__(self, x: torch.Tensor, seen=None, keep: bool = False):
+        """seen: keys and values of earlier text, from a call with keep=True.
+
+        Text that comes before the soft prompt gets no gradient, so it is run apart.
+        """
         n, length, _ = x.shape
-        for norm1, norm2, qkv, dense, up, down in self.layers:
+        start = seen[0][0].shape[2] if seen else 0
+        mask, kept = self.mask[start : start + length, : start + length], []
+        for i, (norm1, norm2, qkv, dense, up, down) in enumerate(self.layers):
             heads = FrozenLinear.apply(norm1(x), *qkv).view(n, length, 8, 192)
             q, k, v = heads.transpose(1, 2).chunk(3, dim=-1)
-            weight = self.turn(q) @ self.turn(k).transpose(-1, -2) / 8 + self.mask
-            seen = (weight.softmax(dim=-1) @ v).transpose(1, 2).reshape(n, length, 512)
+            q, k = self.turn(q, start), self.turn(k, start)
+            if keep:
+                kept.append((k, v))
+            if seen:
+                k, v = (
+                    torch.cat(pair, dim=2) for pair in zip(seen[i], (k, v), strict=True)
+                )
+            weight = q @ k.transpose(-1, -2) / 8 + mask
+            read = (weight.softmax(dim=-1) @ v).transpose(1, 2).reshape(n, length, 512)
             wide = F.gelu(FrozenLinear.apply(norm2(x), *up))
-            x = x + FrozenLinear.apply(seen, *dense)
+            x = x + FrozenLinear.apply(read, *dense)
             x = x + FrozenLinear.apply(wide, *down)
-        return self.final(x)
+        return kept if keep else self.final(x)
 
 
 class Receiver(nn.Module):
