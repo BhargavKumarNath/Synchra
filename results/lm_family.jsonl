@@ -105,3 +105,48 @@
 {"kind": "late refit cleaned", "from": "distil4", "to": "pythia4", "count": 64, "held": 2048, "exact": 0.5126953125, "slots": [0.8876953125, 0.6416015625, 0.81494140625, 0.8916015625]}
 {"kind": "late refit cleaned", "from": "smol1", "to": "pythia1", "count": 1024, "held": 2048, "exact": 0.91796875, "slots": [1.0, 0.93408203125, 0.9892578125, 0.99462890625]}
 {"kind": "bridge linear", "from": "distil4", "to": "pythia4", "count": 128, "held": 2048, "exact": 0.0, "slots": [0.10205078125, 0.1162109375, 0.2294921875, 0.12890625]}
+{"kind": "bridge mlp", "from": "distil4", "to": "pythia4", "count": 128, "held": 2048, "exact": 0.00146484375, "slots": [0.12109375, 0.1669921875, 0.197265625, 0.11376953125]}
+{"kind": "late refit", "from": "distil4", "to": "pythia4", "count": 128, "held": 2048, "exact": 0.36865234375, "slots": [0.79833984375, 0.640625, 0.759765625, 0.96533203125]}
+{"kind": "late refit", "from": "smol4", "to": "pythia4", "count": 64, "held": 2048, "exact": 0.02490234375, "slots": [0.4931640625, 0.24365234375, 0.31591796875, 0.5908203125]}
+{"kind": "late refit cleaned", "from": "distil4", "to": "pythia4", "count": 128, "held": 2048, "exact": 0.9599609375, "slots": [0.99755859375, 0.97314453125, 0.99609375, 0.9912109375]}
+{"kind": "late refit cleaned", "from": "smol4", "to": "pythia4", "count": 64, "held": 2048, "exact": 0.103515625, "slots": [0.85009765625, 0.26904296875, 0.5068359375, 0.65966796875]}
+{"kind": "bridge linear", "from": "distil4", "to": "pythia4", "count": 256, "held": 2048, "exact": 0.00048828125, "slots": [0.11669921875, 0.1259765625, 0.1884765625, 0.1484375]}
+{"kind": "late refit", "from": "smol4", "to": "pythia4", "count": 128, "held": 2048, "exact": 0.125, "slots": [0.78857421875, 0.3701171875, 0.49560546875, 0.76416015625]}
+{"kind": "bridge mlp", "from": "distil4", "to": "pythia4", "count": 256, "held": 2048, "exact": 0.001953125, "slots": [0.15283203125, 0.1748046875, 0.205078125, 0.21533203125]}
+{"kind": "late refit cleaned", "from": "smol4", "to": "pythia4", "count": 128, "held": 2048, "exact": 0.7392578125, "slots": [0.99853515625, 0.8642578125, 0.8759765625, 0.96728515625]}
+{"kind": "late refit", "from": "distil4", "to": "pythia4", "count": 256, "held": 2048, "exact": 0.7705078125, "slots": [0.935546875, 0.8740234375, 0.93994140625, 0.9931640625]}
+{"kind": "late refit", "from": "smol4", "to": "pythia4", "count": 256, "held": 2048, "exact": 0.3623046875, "slots": [0.9130859375, 0.611328125, 0.70751953125, 0.8603515625]}
+{"kind": "late refit cleaned", "from": "distil4", "to": "pythia4", "count": 256, "held": 2048, "exact": 0.998046875, "slots": [1.0, 0.998046875, 1.0, 1.0]}
+{"kind": "late refit cleaned", "from": "smol4", "to": "pythia4", "count": 256, "held": 2048, "exact": 0.90380859375, "slots": [1.0, 0.94384765625, 0.96240234375, 0.9951171875]}
+{"kind": "bridge linear", "from": "distil4", "to": "pythia4", "count": 384, "held": 2048, "exact": 0.0, "slots": [0.1181640625, 0.1064453125, 0.1728515625, 0.15576171875]}
+{"kind": "late refit", "from": "smol4", "to": "pythia4", "count": 384, "held": 2048, "exact": 0.5029296875, "slots": [0.96142578125, 0.69384765625, 0.7802734375, 0.9111328125]}
+{"kind": "bridge mlp", "from": "distil4", "to": "pythia4", "count": 384, "held": 2048, "exact": 0.00146484375, "slots": [0.1572265625, 0.2802734375, 0.22509765625, 0.2880859375]}
+{"kind": "late refit cleaned", "from": "smol4", "to": "pythia4", "count": 384, "held": 2048, "exact": 0.92529296875, "slots": [0.99951171875, 0.94921875, 0.97607421875, 0.9990234375]}
+{"kind": "late refit", "from": "distil4", "to": "pythia4", "count": 384, "held": 2048, "exact": 0.88623046875, "slots": [0.97314453125, 0.92724609375, 0.97705078125, 0.9990234375]}
+{"kind": "late refit", "from": "smol4", "to": "pythia4", "count": 512, "held": 2048, "exact": 0.60693359375, "slots": [0.9794921875, 0.7626953125, 0.83984375, 0.9462890625]}
+{"kind": "late refit cleaned", "from": "distil4", "to": "pythia4", "count": 384, "held": 2048, "exact": 0.9990234375, "slots": [1.0, 0.9990234375, 1.0, 1.0]}
+{"kind": "late refit cleaned", "from": "smol4", "to": "pythia4", "count": 512, "held": 2048, "exact": 0.93359375, "slots": [1.0, 0.95849609375, 0.9755859375, 0.9990234375]}
+{"kind": "bridge linear", "from": "distil4", "to": "pythia4", "count": 512, "held": 2048, "exact": 0.00048828125, "slots": [0.125, 0.0927734375, 0.189453125, 0.1552734375]}
+{"kind": "late refit", "from": "smol4", "to": "pythia4", "count": 1024, "held": 2048, "exact": 0.80810546875, "slots": [0.9970703125, 0.8779296875, 0.92626953125, 0.9912109375]}
+{"kind": "late refit cleaned", "from": "smol4", "to": "pythia4", "count": 1024, "held": 2048, "exact": 0.947265625, "slots": [1.0, 0.9677734375, 0.9794921875, 0.99951171875]}
+{"kind": "bridge mlp", "from": "distil4", "to": "pythia4", "count": 512, "held": 2048, "exact": 0.0263671875, "slots": [0.28271484375, 0.4189453125, 0.30322265625, 0.67236328125]}
+{"kind": "late refit", "from": "distil4", "to": "pythia4", "count": 512, "held": 2048, "exact": 0.919921875, "slots": [0.9873046875, 0.94873046875, 0.982421875, 0.99853515625]}
+{"kind": "late refit", "from": "smol6", "to": "pythia6", "count": 64, "held": 2048, "exact": 0.01806640625, "slots": [0.5048828125, 0.20166015625, 0.3212890625, 0.498046875]}
+{"kind": "late refit cleaned", "from": "distil4", "to": "pythia4", "count": 512, "held": 2048, "exact": 0.99853515625, "slots": [1.0, 0.99853515625, 1.0, 1.0]}
+{"kind": "late refit cleaned", "from": "smol6", "to": "pythia6", "count": 64, "held": 2048, "exact": 0.1494140625, "slots": [0.90380859375, 0.32568359375, 0.51171875, 0.8125]}
+{"kind": "bridge linear", "from": "distil4", "to": "pythia4", "count": 1024, "held": 2048, "exact": 0.00146484375, "slots": [0.13916015625, 0.10595703125, 0.16552734375, 0.16845703125]}
+{"kind": "late refit", "from": "smol6", "to": "pythia6", "count": 128, "held": 2048, "exact": 0.1337890625, "slots": [0.77001953125, 0.390625, 0.578125, 0.7255859375]}
+{"kind": "bridge mlp", "from": "distil4", "to": "pythia4", "count": 1024, "held": 2048, "exact": 0.25634765625, "slots": [0.57666015625, 0.7451171875, 0.63623046875, 0.95458984375]}
+{"kind": "late refit cleaned", "from": "smol6", "to": "pythia6", "count": 128, "held": 2048, "exact": 0.703125, "slots": [0.99072265625, 0.798828125, 0.88916015625, 0.95751953125]}
+{"kind": "late refit", "from": "smol6", "to": "pythia6", "count": 256, "held": 2048, "exact": 0.37255859375, "slots": [0.91845703125, 0.59033203125, 0.7744140625, 0.86279296875]}
+{"kind": "late refit", "from": "distil4", "to": "pythia4", "count": 1024, "held": 2048, "exact": 0.984375, "slots": [0.9990234375, 0.9892578125, 0.99560546875, 1.0]}
+{"kind": "late refit cleaned", "from": "smol6", "to": "pythia6", "count": 256, "held": 2048, "exact": 0.8916015625, "slots": [1.0, 0.92138671875, 0.978515625, 0.990234375]}
+{"kind": "late refit cleaned", "from": "distil4", "to": "pythia4", "count": 1024, "held": 2048, "exact": 0.9990234375, "slots": [1.0, 0.9990234375, 1.0, 1.0]}
+{"kind": "late refit", "from": "smol6", "to": "pythia6", "count": 384, "held": 2048, "exact": 0.5087890625, "slots": [0.95361328125, 0.68505859375, 0.814453125, 0.9140625]}
+{"kind": "late refit cleaned", "from": "smol6", "to": "pythia6", "count": 384, "held": 2048, "exact": 0.92333984375, "slots": [1.0, 0.9375, 0.98828125, 0.99609375]}
+{"kind": "late refit", "from": "smol6", "to": "pythia6", "count": 512, "held": 2048, "exact": 0.64208984375, "slots": [0.9765625, 0.7646484375, 0.88623046875, 0.93603515625]}
+{"kind": "own", "from": "pythia6", "to": "distil6", "count": 0, "held": 2048, "exact": 0.99951171875, "slots": [1.0, 0.99951171875, 1.0, 1.0]}
+{"kind": "late refit cleaned", "from": "smol6", "to": "pythia6", "count": 512, "held": 2048, "exact": 0.9345703125, "slots": [1.0, 0.94775390625, 0.98876953125, 0.99658203125]}
+{"kind": "late refit", "from": "smol6", "to": "pythia6", "count": 1024, "held": 2048, "exact": 0.80908203125, "slots": [0.994140625, 0.859375, 0.94970703125, 0.984375]}
+{"kind": "shuffled", "from": "pythia6", "to": "distil6", "count": 0, "held": 2048, "exact": 0.0, "slots": [0.0, 0.0, 0.712890625, 0.98876953125]}
+{"kind": "late refit cleaned", "from": "smol6", "to": "pythia6", "count": 1024, "held": 2048, "exact": 0.94775390625, "slots": [1.0, 0.9599609375, 0.98974609375, 0.9970703125]}

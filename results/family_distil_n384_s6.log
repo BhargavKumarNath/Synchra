@@ -8,3 +8,4 @@ family_distil_n384 s6 step 1250 loss 0.0943 exact 0.9473 slots [1.0, 0.947, 1.0,
 family_distil_n384 s6 step 1500 loss 0.0573 exact 0.9395 slots [0.998, 0.943, 0.998, 1.0] 2021s
 family_distil_n384 s6 step 1750 loss 0.0289 exact 0.9707 slots [1.0, 0.986, 0.984, 1.0] 2385s
 family_distil_n384 s6 step 2000 loss 0.0227 exact 0.9707 slots [1.0, 0.971, 1.0, 1.0] 2725s
+family_distil_n384 s6 step 2250 loss 0.0126 exact 0.9980 slots [1.0, 0.998, 1.0, 1.0] 3221s
