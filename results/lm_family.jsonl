@@ -1,1 +1,2 @@
 {"kind": "probe", "model": "distil", "layer": 3, "exact": 1.0}
+{"kind": "probe", "model": "smol", "layer": 15, "exact": 1.0}
