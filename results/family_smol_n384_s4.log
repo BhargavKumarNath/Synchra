@@ -19,3 +19,4 @@ family_smol_n384 s4 step 2750 loss 0.0572 exact 0.9512 slots [1.0, 0.961, 0.992,
 warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
 Loading weights:   0%|          | 0/272 [00:00<?, ?it/s]Loading weights:  54%|█████▍    | 148/272 [00:00<00:00, 1390.30it/s]Loading weights: 100%|██████████| 272/272 [00:00<00:00, 1367.56it/s]
 family_smol_n384 s4 goes on from step 2751
+family_smol_n384 s4 step 3000 loss 0.0610 exact 0.9551 slots [1.0, 0.957, 0.996, 1.0] 1129s
