@@ -144,3 +144,9 @@ Seen before writing this: a linear probe reads all 4 facts from distilgpt2's mid
 - MLP bridge at 384: below 3%. Late refit at 128: 60 to 85%, at 384: 97 to 99.5%.
 - Gate: at 128 and at 384, anchors first beats the MLP bridge and the late refit in every direction for all 3 seeds, and at 384 every direction reaches 98%. If only the bridge is beaten, I will say that sharing before training has no advantage across families.
 - If time runs out, SmolLM2 loses count 128 first and never a seed.
+
+## Added 2026-12-27, one more control for Experiment 15, before it was trained
+
+Seen: the trained MLP without a language model ends at the guess level, 25%, in all runs. I had predicted 45%. That may only mean that this stand-in is weak. So a stronger one is added, after seeing that result: one trained attention head over the 4 lines, no language model, made for looking things up. Same 3,000 steps, 384 anchors, seeds 2, 5 and 7. It is not part of the gate.
+- It does the job: 90% or more. Then the language model does the work in this receiver, but is not necessary for the task.
+- If it stays below 60%, the task is hard without a language model.
