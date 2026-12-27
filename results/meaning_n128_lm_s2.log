@@ -5,3 +5,5 @@ meaning_n128_lm s2 step 500 loss 1.4313 exact 0.0488 slots [0.57, 0.439, 0.473, 
 meaning_n128_lm s2 step 750 loss 1.1995 exact 0.0391 slots [0.637, 0.475, 0.482, 0.408] 411s
 meaning_n128_lm s2 step 1000 loss 1.1074 exact 0.1230 slots [0.811, 0.549, 0.568, 0.461] 550s
 meaning_n128_lm s2 step 1250 loss 0.9075 exact 0.1934 slots [0.871, 0.654, 0.707, 0.525] 675s
+meaning_n128_lm s2 step 1500 loss 0.7332 exact 0.2637 slots [0.936, 0.732, 0.74, 0.557] 836s
+meaning_n128_lm s2 step 1750 loss 0.6792 exact 0.3691 slots [0.938, 0.756, 0.807, 0.646] 985s

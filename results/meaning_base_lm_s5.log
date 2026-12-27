@@ -7,3 +7,6 @@ meaning_base_lm s5 step 1000 loss 1.3609 exact 0.1699 slots [0.752, 0.703, 0.541
 meaning_base_lm s5 step 1250 loss 0.9872 exact 0.2500 slots [0.797, 0.764, 0.607, 0.674] 623s
 meaning_base_lm s5 step 1500 loss 0.8293 exact 0.3105 slots [0.871, 0.766, 0.689, 0.707] 786s
 meaning_base_lm s5 step 1750 loss 0.5840 exact 0.3809 slots [0.869, 0.832, 0.758, 0.719] 902s
+meaning_base_lm s5 step 2000 loss 0.7410 exact 0.4512 slots [0.916, 0.832, 0.76, 0.797] 1040s
+meaning_base_lm s5 step 2250 loss 0.4947 exact 0.5273 slots [0.926, 0.873, 0.793, 0.832] 1186s
+meaning_base_lm s5 step 2500 loss 0.3969 exact 0.5820 slots [0.938, 0.895, 0.83, 0.852] 1349s

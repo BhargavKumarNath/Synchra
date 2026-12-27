@@ -51,6 +51,21 @@ def draw(truth: torch.Tensor, g: torch.Generator | None = None):
     return keys, words, (keys == truth[:, None]).int().argmax(dim=1)
 
 
+class Pointer(nn.Module):
+    """One trained attention head over the lines, and no language model."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.ask, self.key = nn.Linear(hand.SOFT * 512, 64), nn.Linear(512, 64)
+        self.answer = nn.Linear(512, 16)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        lines = x[:, : 3 * LINES * 512].view(-1, LINES, 3, 512)
+        ask = self.ask(x[:, 3 * LINES * 512 :])
+        match = (self.key(lines[:, :, 0]) @ ask[:, :, None]).softmax(dim=1)
+        return self.answer((match * lines[:, :, 1]).sum(dim=1))
+
+
 class Reasoner(nn.Module):
     def __init__(self, seed: int, brain: str = "lm") -> None:
         super().__init__()
@@ -69,6 +84,7 @@ class Reasoner(nn.Module):
             "mlp": lambda: nn.Sequential(
                 nn.Linear(size, 256), nn.GELU(), nn.Linear(256, 16)
             ),
+            "pointer": Pointer,
         }.get(brain, lambda: None)()
         lm, tok = sub.load_lm(seed), sub.tokenizer()
         self.table = lm.gpt_neox.embed_in.weight.clone()

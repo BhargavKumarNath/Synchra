@@ -143,7 +143,8 @@ def plot_meaning() -> None:
         (("late refit cleaned", "lm"), "late refit, cleaned", AQUA, "^", "-"),
         (("late refit", "lm"), "late refit", ORANGE, "s", "-"),
         (("bridge mlp", "lm"), "MLP bridge", MUTED, "v", "-"),
-        (("swap", "mlp"), "no LM, trained MLP instead", VIOLET, "D", "--"),
+        (("swap", "pointer"), "no LM, trained attention head", VIOLET, "D", "--"),
+        (("swap", "mlp"), "no LM, trained MLP", YELLOW, "D", "--"),
         (("swap", "sum"), "no LM, linear readout", MAGENTA, "P", "--"),
         (("swap", "random"), "LM with random weights", INK, "X", "--"),
     ):
