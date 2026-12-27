@@ -816,7 +816,20 @@ Checked on 2026-12-26 in about an hour: arXiv and web searches, then the abstrac
 | *Spectrum dependent learning curves* (Bordelon et al., 2020, 2002.02561; Canatar et al., 2020, 2006.13198) | How many examples a wide network needs, from its kernel | The tool we borrow. Not applied to a code shared by two models |
 | *Deep batch active learning* (Holzmüller et al., 2022, 2203.09410) | Choosing training examples with a network's tangent kernel | The tool behind our chosen anchors. Greedy selection is not ours |
 
-One warning from the same search: *LatentCommBench* (Tao et al., 2026, 2612.03355) compared seven latent methods and none beat plain text on average, partly because receivers ignored the message. Our controls (shuffled `m`, receiver without B) test for exactly that.
+### Second search, for Experiments 14 to 16
+
+Checked on 2026-12-27, from search results and abstracts. **The tests of Experiments 15 and 16 are not new ideas.** They are needed here as controls. The one part not found elsewhere is the price of agreement as a function of the leftover (Experiment 14). Two short searches do not prove that nobody has it.
+
+| Paper | What it already shows | What is left |
+|---|---|---|
+| *PreLat* (2612.02983) | Pairs of **different families** never trained together pass latent messages, with 0.72 to 0.88 of the gain that text gives, and the gain depends on the message's content | No count of shared examples as the measure |
+| *Draft-KV* (2609.34754) | A receiver can improve **without using the message**. Tests this by swapping messages and by splitting the evidence between sender and receiver | Same idea as our 2 x 2. Ours is a small, exact version |
+| *XKV* (2608.20617), *LatComm* (2610.26840) | Split evidence across different models, and a packet of fixed size read by another frozen language model | Same |
+| *Share the Symbol, Not the Vector* (2610.19696) | Facts passed between models with no training | Text-like symbols, not a narrow code |
+| *Contrastive PCA with paired observations* (2511.12278) | Paired data separate shared directions from nuisance directions | The tool behind any clean-up. Not linked to how many pairs two models need |
+| *Towards a Learning Theory of Representation Alignment* (Insulla et al., 2025, 2502.14047) | Bounds on the error of stitching two models, from their kernels | A bound, with no measured price and no role for a leftover part |
+
+One warning from the first search: *LatentCommBench* (Tao et al., 2026, 2612.03355) compared seven latent methods and none beat plain text on average, partly because receivers ignored the message. Our controls (shuffled `m`, receiver without B) test for exactly that.
 
 **What we may still claim, if the data supports it:** a price for a shared code that is predicted from an **untrained sender and the messages**, before any student is trained and with no pilot pairs, and tested by swapping partners that never met. **After Experiment 13 this holds for random bits only.** On language models the prediction was wrong by 8 times. What we may not claim: shared codes before training, swaps between strangers, predicted pair counts in general, or kernel-chosen examples.
 
