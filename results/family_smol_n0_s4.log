@@ -10,3 +10,9 @@ family_smol_n0 s4 step 1250 loss 0.5533 exact 0.3008 slots [0.988, 0.35, 0.912, 
 family_smol_n0 s4 step 1500 loss 0.4705 exact 0.3652 slots [1.0, 0.41, 0.928, 0.994] 4870s
 family_smol_n0 s4 step 1750 loss 0.4070 exact 0.4277 slots [0.994, 0.463, 0.957, 0.998] 5611s
 family_smol_n0 s4 step 2000 loss 0.3567 exact 0.5254 slots [1.0, 0.535, 0.99, 0.996] 6367s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/272 [00:00<?, ?it/s]Loading weights:  71%|███████   | 192/272 [00:00<00:00, 1915.83it/s]Loading weights: 100%|██████████| 272/272 [00:00<00:00, 1942.39it/s]
+family_smol_n0 s4 goes on from step 2001
+family_smol_n0 s4 step 2250 loss 0.3034 exact 0.5820 slots [1.0, 0.596, 0.984, 1.0] 1058s
+family_smol_n0 s4 step 2500 loss 0.2546 exact 0.6250 slots [1.0, 0.635, 0.99, 1.0] 1970s
+family_smol_n0 s4 step 2750 loss 0.2307 exact 0.6562 slots [1.0, 0.666, 0.992, 0.998] 2990s
