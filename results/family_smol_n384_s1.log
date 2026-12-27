@@ -1,2 +1,5 @@
 warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
 Loading weights:   0%|          | 0/272 [00:00<?, ?it/s]Loading weights:  58%|█████▊    | 157/272 [00:00<00:00, 1512.41it/s]Loading weights: 100%|██████████| 272/272 [00:00<00:00, 1823.58it/s]
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/272 [00:00<?, ?it/s]Loading weights:  61%|██████▏   | 167/272 [00:00<00:00, 1656.91it/s]Loading weights: 100%|██████████| 272/272 [00:00<00:00, 1756.10it/s]
+family_smol_n384 s1 step 250 loss 2.5231 exact 0.0000 slots [0.285, 0.084, 0.131, 0.193] 853s

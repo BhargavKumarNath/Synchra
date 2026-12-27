@@ -3,7 +3,7 @@
 # Finished work is skipped and stopped work goes on, so it can be started again.
 cd "$(dirname "$0")/.." || exit 1
 export OMP_NUM_THREADS=1
-export MALLOC_MMAP_THRESHOLD_=1073741824 MALLOC_TRIM_THRESHOLD_=4294967296
+
 A=activations/adapters
 meaning() { # code brain seed
   [ -f "$A/meaning_$1_$2_s$3.pt" ] || uv run lm_meaning.py train --code "$1" \
