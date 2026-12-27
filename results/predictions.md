@@ -156,3 +156,9 @@ Seen: the trained MLP without a language model ends at the guess level, 25%, in 
 Experiments 14 and 15 show that the late refit with the clean-up is the best way for finished models to agree. So it is added next to the others. Seen before writing this: only the training logs of GPT-2 students up to step 1,250. Their own score climbs slower than Pythia's, with one weak slot (the colour).
 - Cleaned late refit at 128: within 3 points of the receiver's own score in the median, and at least as good as anchors first at 128.
 - The clean-up is one linear map, so it works as well on GPT-2 and SmolLM2 as on Pythia.
+
+Also added before any score between two families: a real test of Experiment 14. Measured first, from the states alone: the leftover is 6.7% of the energy in GPT-2 and 13.4% in SmolLM2, against 1.8 to 2.9% in Pythia. After the clean-up it is 0.21% and 1.1%, against 0.11 to 0.19%.
+- If the leftover sets the price, then in the late refit without the clean-up the direction where the new family sends is worse than the one where Pythia sends, at 128 and at 256, for all 3 seeds. SmolLM2 as sender is worse than GPT-2 as sender in the median.
+- With the clean-up that gap shrinks to less than half in the median at 128.
+- Refuted if the new family's direction is as good as or better than Pythia's in 2 of 3 seeds. The two directions also have different receivers, so scores are read as the loss against the receiver's own score.
+- This bears on my registered bet "worst 98% or more at 384" for GPT-2: by this argument it is at risk. The bet stays as written.
