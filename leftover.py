@@ -81,8 +81,12 @@ def state(seed: int, arm: str) -> torch.Tensor:
 
 @functools.lru_cache(maxsize=32)
 def leftover(seed: int, arm: str) -> float:
+    return share(state(seed, arm))
+
+
+def share(h: torch.Tensor) -> float:
     """Share of this state's energy that is not a sum of one vector per slot value."""
-    y, h = design(), state(seed, arm).double()
+    y, h = design(), h.double()
     own, held = sub.split()
     vectors = torch.linalg.pinv(y[own].T @ y[own]) @ (y[own].T @ h[own])
     left = (h - y @ vectors)[held].square().sum()

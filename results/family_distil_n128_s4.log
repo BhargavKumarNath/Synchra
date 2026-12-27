@@ -9,3 +9,6 @@ family_distil_n128 s4 step 1500 loss 0.0612 exact 0.9629 slots [0.992, 0.977, 0.
 family_distil_n128 s4 step 1750 loss 0.0260 exact 0.9629 slots [1.0, 0.967, 0.998, 0.998] 2459s
 family_distil_n128 s4 step 2000 loss 0.0181 exact 0.9883 slots [0.998, 0.99, 1.0, 1.0] 2856s
 warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 46856.84it/s]
+family_distil_n128 s4 goes on from step 2001
+family_distil_n128 s4 step 2250 loss 0.0077 exact 0.9961 slots [1.0, 0.998, 0.998, 1.0] 346s

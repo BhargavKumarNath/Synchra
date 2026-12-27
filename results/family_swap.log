@@ -122,3 +122,31 @@ warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be remo
 Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 7968.98it/s]
 {'kind': 'own', 'from': 'pythia6', 'to': 'distil6', 'count': 0, 'held': 2048, 'exact': 0.99951171875, 'slots': [1.0, 0.99951171875, 1.0, 1.0]}
 {'kind': 'shuffled', 'from': 'pythia6', 'to': 'distil6', 'count': 0, 'held': 2048, 'exact': 0.0, 'slots': [0.0, 0.0, 0.712890625, 0.98876953125]}
+{'kind': 'zero-shot swap', 'from': 'pythia6', 'to': 'distil6', 'count': 0, 'held': 2048, 'exact': 0.0, 'slots': [0.06640625, 0.09619140625, 0.06396484375, 0.05078125]}
+{'kind': 'bridge linear', 'from': 'pythia6', 'to': 'distil6', 'count': 64, 'held': 2048, 'exact': 0.0, 'slots': [0.14697265625, 0.0791015625, 0.15673828125, 0.18115234375]}
+{'kind': 'bridge mlp', 'from': 'pythia6', 'to': 'distil6', 'count': 64, 'held': 2048, 'exact': 0.0, 'slots': [0.12548828125, 0.11376953125, 0.1123046875, 0.13623046875]}
+{'kind': 'late refit', 'from': 'pythia6', 'to': 'distil6', 'count': 64, 'held': 2048, 'exact': 0.17529296875, 'slots': [0.47900390625, 0.5244140625, 0.65185546875, 0.8388671875]}
+{'kind': 'late refit cleaned', 'from': 'pythia6', 'to': 'distil6', 'count': 64, 'held': 2048, 'exact': 0.43359375, 'slots': [0.78466796875, 0.712890625, 0.72509765625, 0.92724609375]}
+{'kind': 'bridge linear', 'from': 'pythia6', 'to': 'distil6', 'count': 128, 'held': 2048, 'exact': 0.0, 'slots': [0.142578125, 0.06591796875, 0.1357421875, 0.18603515625]}
+{'kind': 'bridge mlp', 'from': 'pythia6', 'to': 'distil6', 'count': 128, 'held': 2048, 'exact': 0.00146484375, 'slots': [0.15576171875, 0.1416015625, 0.1689453125, 0.16064453125]}
+{'kind': 'late refit', 'from': 'pythia6', 'to': 'distil6', 'count': 128, 'held': 2048, 'exact': 0.744140625, 'slots': [0.9345703125, 0.8505859375, 0.95068359375, 0.97802734375]}
+{'kind': 'late refit cleaned', 'from': 'pythia6', 'to': 'distil6', 'count': 128, 'held': 2048, 'exact': 0.990234375, 'slots': [1.0, 0.9912109375, 0.99951171875, 0.99951171875]}
+{'kind': 'bridge linear', 'from': 'pythia6', 'to': 'distil6', 'count': 256, 'held': 2048, 'exact': 0.0, 'slots': [0.14208984375, 0.07373046875, 0.13720703125, 0.19873046875]}
+{'kind': 'bridge mlp', 'from': 'pythia6', 'to': 'distil6', 'count': 256, 'held': 2048, 'exact': 0.001953125, 'slots': [0.19970703125, 0.1865234375, 0.20361328125, 0.177734375]}
+{'kind': 'late refit', 'from': 'pythia6', 'to': 'distil6', 'count': 256, 'held': 2048, 'exact': 0.93994140625, 'slots': [0.98828125, 0.95849609375, 0.99072265625, 1.0]}
+{'kind': 'late refit cleaned', 'from': 'pythia6', 'to': 'distil6', 'count': 256, 'held': 2048, 'exact': 0.99853515625, 'slots': [1.0, 0.99853515625, 1.0, 1.0]}
+{'kind': 'bridge linear', 'from': 'pythia6', 'to': 'distil6', 'count': 384, 'held': 2048, 'exact': 0.0, 'slots': [0.13232421875, 0.07177734375, 0.15283203125, 0.19775390625]}
+{'kind': 'bridge mlp', 'from': 'pythia6', 'to': 'distil6', 'count': 384, 'held': 2048, 'exact': 0.009765625, 'slots': [0.26611328125, 0.25439453125, 0.275390625, 0.3896484375]}
+{'kind': 'late refit', 'from': 'pythia6', 'to': 'distil6', 'count': 384, 'held': 2048, 'exact': 0.97265625, 'slots': [0.99560546875, 0.97998046875, 0.99658203125, 1.0]}
+{'kind': 'late refit cleaned', 'from': 'pythia6', 'to': 'distil6', 'count': 384, 'held': 2048, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+{'kind': 'bridge linear', 'from': 'pythia6', 'to': 'distil6', 'count': 512, 'held': 2048, 'exact': 0.0, 'slots': [0.126953125, 0.07177734375, 0.16552734375, 0.20703125]}
+{'kind': 'bridge mlp', 'from': 'pythia6', 'to': 'distil6', 'count': 512, 'held': 2048, 'exact': 0.03759765625, 'slots': [0.34130859375, 0.32177734375, 0.373046875, 0.689453125]}
+{'kind': 'late refit', 'from': 'pythia6', 'to': 'distil6', 'count': 512, 'held': 2048, 'exact': 0.98779296875, 'slots': [0.99951171875, 0.9892578125, 0.9990234375, 1.0]}
+{'kind': 'late refit cleaned', 'from': 'pythia6', 'to': 'distil6', 'count': 512, 'held': 2048, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+{'kind': 'bridge linear', 'from': 'pythia6', 'to': 'distil6', 'count': 1024, 'held': 2048, 'exact': 0.0, 'slots': [0.1240234375, 0.0712890625, 0.17236328125, 0.19921875]}
+{'kind': 'bridge mlp', 'from': 'pythia6', 'to': 'distil6', 'count': 1024, 'held': 2048, 'exact': 0.564453125, 'slots': [0.794921875, 0.87060546875, 0.84765625, 0.95068359375]}
+{'kind': 'late refit', 'from': 'pythia6', 'to': 'distil6', 'count': 1024, 'held': 2048, 'exact': 0.99951171875, 'slots': [1.0, 0.99951171875, 1.0, 1.0]}
+{'kind': 'late refit cleaned', 'from': 'pythia6', 'to': 'distil6', 'count': 1024, 'held': 2048, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+{'kind': 'own', 'from': 'distil6', 'to': 'pythia6', 'count': 0, 'held': 2048, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+{'kind': 'shuffled', 'from': 'distil6', 'to': 'pythia6', 'count': 0, 'held': 2048, 'exact': 0.0, 'slots': [0.0, 0.0, 0.712890625, 0.98876953125]}
+{'kind': 'zero-shot swap', 'from': 'distil6', 'to': 'pythia6', 'count': 0, 'held': 2048, 'exact': 0.0, 'slots': [0.07080078125, 0.08935546875, 0.078125, 0.0615234375]}

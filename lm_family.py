@@ -94,6 +94,10 @@ def cache(model: str) -> None:
     right = guess.view(-1, 4, 16).argmax(dim=2) == slots[held]
     row = {"kind": "probe", "model": model, "layer": middle}
     save(row | {"exact": right.all(dim=1).double().mean().item()})
+    row = {"kind": "leftover", "model": model, "layer": middle}
+    save(
+        row | {"as is": leftover.share(h), "cleaned": leftover.share(leftover.clean(h))}
+    )
 
 
 @functools.lru_cache

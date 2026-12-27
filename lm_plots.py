@@ -196,39 +196,82 @@ def plot_meaning() -> None:
     finish(fig, "meaning.png")
 
 
+FAMILY = {"pythia": "Pythia", "distil": "GPT-2", "smol": "SmolLM2"}
+
+
+def family(name: str) -> str:
+    return FAMILY[name.rstrip("0123456789")]
+
+
 def plot_family() -> None:
     old, new = load("lm_handoff.jsonl"), load("lm_family.jsonl")
-    panels: dict = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
+    panels: dict = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))
+    first = panels["Pythia with Pythia"]
     for r in old:
-        panels["Pythia with Pythia (Exp. 13)"][r["kind"]][r["count"]].append(r["exact"])
-    names = {"pythia": "Pythia", "distil": "GPT-2", "smol": "Llama type"}
-    for r in new:
-        if "from" in r:
-            pair = sorted(
-                {r["from"].rstrip("0123456789"), r["to"].rstrip("0123456789")}
+        first[r["kind"]][r["count"]][r["from"], r["to"]] = r["exact"]
+    between = [r for r in leftover.rows() if r["count"] and r["to"] != 3]
+    for r in between:
+        if r["state"] == "probe" and r["held"] == 2048:
+            key = first["late refit cleaned"][r["count"]]
+            key[r["from"], r["to"]] = r["exact"]
+    pairs = [r for r in new if "from" in r]
+    for r in pairs:
+        both = {family(r["from"]), family(r["to"])}
+        title = " with ".join(f for f in FAMILY.values() if f in both)
+        panels[title][r["kind"]][r["count"]][r["from"], r["to"]] = r["exact"]
+    fig, axs = axes(len(panels) + 1, (4.4 * (len(panels) + 1), 4.4))
+    for ax, (title, kinds) in zip(axs, panels.items(), strict=False):
+        zero = list(kinds["zero-shot swap"][0].values())
+        if zero:
+            ax.axhline(
+                100 * st.median(zero), color=INK, lw=1.2, ls="--", label="zero-shot"
             )
-            title = " with ".join(names[p] for p in reversed(pair))
-            panels[title][r["kind"]][r["count"]].append(r["exact"])
-    fig, axs = axes(len(panels), (4.6 * len(panels), 4.2))
-    for ax, (title, kinds) in zip(axs, panels.items(), strict=True):
-        zero = st.median(kinds["zero-shot swap"][0]) if kinds["zero-shot swap"] else 0
-        ax.axhline(100 * zero, color=INK, lw=1.2, ls="--", label="zero-shot swap")
         for kind, label, color, mark in (
             ("anchors first", "anchors first", BLUE, "o"),
+            ("late refit cleaned", "late refit, cleaned", YELLOW, "D"),
             ("late refit", "late refit", ORANGE, "s"),
             ("bridge mlp", "MLP bridge", AQUA, "^"),
             ("bridge linear", "linear bridge", MUTED, "v"),
         ):
             points = {n: v for n, v in kinds[kind].items() if 64 <= n <= 1024}
+            full = max((len(v) for v in points.values()), default=0)
+            points = {n: list(v.values()) for n, v in points.items() if len(v) == full}
             if points:
-                full = max(len(v) for v in points.values())
-                points = {n: v for n, v in points.items() if len(v) == full}
                 curve(ax, points, label, color, mark)
         anchors_axis(ax, (64, 128, 256, 512, 1024))
         ax.set_ylim(-3, 102)
-        ax.set_title(title, fontsize=10, color=INK)
+        ax.set_title(f"{title}, both ways", fontsize=10, color=INK)
         ax.set_ylabel("All 4 facts right (%)", color=INK)
-    axs[0].legend(fontsize=8, frameon=False, loc="center right")
+    axs[0].legend(fontsize=8, frameon=False, loc=(0.4, 0.2))
+
+    # The price of the sender's leftover: 128 sentences, a Pythia model reads.
+    ax, size = axs[-1], {r["model"]: r["as is"] for r in new if r["kind"] == "leftover"}
+    for kind, arm, color, mark in (
+        ("late refit cleaned", "probe", YELLOW, "D"),
+        ("late refit", "full", ORANGE, "s"),
+    ):
+        raw = {r["from"]: r["leftover"] for r in between if r["state"] == "full"}
+        points = [
+            (raw[r["from"]], r["exact"])
+            for r in between
+            if r["count"] == 128 and r["held"] == 2048 and r["state"] == arm
+        ]
+        points += [
+            (size[r["from"].rstrip("0123456789")], r["exact"])
+            for r in pairs
+            if r["kind"] == kind and r["count"] == 128 and family(r["to"]) == "Pythia"
+        ]
+        label = "with clean-up" if arm == "probe" else "without"
+        ax.plot(*zip(*[(100 * x, 100 * y) for x, y in points], strict=True), mark)
+        ax.lines[-1].set(color=color, label=label, ms=6, alpha=0.85)
+    for x, name in ((2.3, "Pythia"), *((100 * v, FAMILY[k]) for k, v in size.items())):
+        ax.text(x, 103, name, fontsize=8, color=MUTED, ha="center")
+    ax.set_ylim(-3, 110)
+    ax.set_xlim(0, 15)
+    ax.set_xlabel("Leftover in the sender's state (% of its energy)", color=INK)
+    ax.set_ylabel("All 4 facts right (%)", color=INK)
+    ax.set_title("Late refit, 128 sentences, Pythia reads", fontsize=10, color=INK)
+    ax.legend(fontsize=8, frameon=False, loc=(0.45, 0.42))
     finish(fig, "family.png")
 
 
