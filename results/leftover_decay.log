@@ -514,3 +514,129 @@ warningwarning: : The `UV_NATIVE_TLS` environment variable is deprecated and wil
 {'from': 1, 'to': 3, 'state': 'half', 'code': 'full', 'count': 512, 'held': 8192, 'rate': 'decay', 'leftover': 0.0069928961629300655, 'exact': 0.9967041015625, 'slots': [0.998046875, 0.998779296875, 0.9998779296875, 1.0]}
 {'from': 2, 'to': 3, 'state': 'half', 'code': 'full', 'count': 640, 'held': 8192, 'rate': 'decay', 'leftover': 0.005505421514943525, 'exact': 0.9996337890625, 'slots': [1.0, 0.999755859375, 0.9998779296875, 1.0]}
 {'from': 1, 'to': 3, 'state': 'half', 'code': 'full', 'count': 640, 'held': 8192, 'rate': 'decay', 'leftover': 0.0069928961629300655, 'exact': 0.998046875, 'slots': [0.999267578125, 0.998779296875, 1.0, 1.0]}
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights:   1%|▏         | 1/76 [00:00<00:20,  3.61it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 272.18it/s]
+{'from': 1, 'to': 3, 'state': 'quarter', 'code': 'full', 'count': 192, 'held': 8192, 'rate': 'decay', 'leftover': 0.0017574954125840544, 'exact': 0.9971923828125, 'slots': [0.99951171875, 0.998046875, 0.9996337890625, 0.9998779296875]}
+{'from': 1, 'to': 3, 'state': 'quarter', 'code': 'full', 'count': 160, 'held': 8192, 'rate': 'decay', 'leftover': 0.0017574954125840544, 'exact': 0.989990234375, 'slots': [0.999267578125, 0.99169921875, 0.9991455078125, 0.9998779296875]}
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights:   1%|▏         | 1/76 [00:00<00:11,  6.54it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 490.99it/s]
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 2109.25it/s]
+{'from': 1, 'to': 2, 'state': 'full', 'code': 'full', 'count': 1024, 'held': 8192, 'rate': 'decay', 'leftover': 0.0273951896552497, 'exact': 0.986328125, 'slots': [0.9906005859375, 0.99609375, 0.9993896484375, 1.0]}
+{'from': 1, 'to': 2, 'state': 'full', 'code': 'full', 'count': 768, 'held': 8192, 'rate': 'decay', 'leftover': 0.0273951896552497, 'exact': 0.9794921875, 'slots': [0.98779296875, 0.9913330078125, 0.9993896484375, 1.0]}
+{'from': 1, 'to': 2, 'state': 'probe', 'code': 'probe', 'count': 192, 'held': 8192, 'rate': 'decay', 'leftover': 0.0018823305461145331, 'exact': 0.9942626953125, 'slots': [0.9993896484375, 0.995361328125, 0.99951171875, 1.0]}
+{'from': 1, 'to': 2, 'state': 'probe', 'code': 'probe', 'count': 160, 'held': 8192, 'rate': 'decay', 'leftover': 0.0018823305461145331, 'exact': 0.990234375, 'slots': [0.9981689453125, 0.9925537109375, 0.99951171875, 1.0]}
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1619.55it/s]
+{'from': 1, 'to': 1, 'state': 'full', 'code': 'full', 'count': 0, 'held': 8192, 'leftover': 0.0273951896552497, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+{'from': 1, 'to': 1, 'state': 'slots', 'code': 'slots', 'count': 0, 'held': 8192, 'leftover': 6.435208132940913e-16, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+{'from': 1, 'to': 1, 'state': 'probe', 'code': 'probe', 'count': 0, 'held': 8192, 'leftover': 0.0018823305461145331, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights:   1%|▏         | 1/76 [00:00<00:09,  7.56it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 566.35it/s]
+{'from': 2, 'to': 3, 'state': 'quarter', 'code': 'full', 'count': 192, 'held': 8192, 'rate': 'decay', 'leftover': 0.0013822569245610524, 'exact': 0.999267578125, 'slots': [1.0, 0.99951171875, 0.9998779296875, 0.999755859375]}
+{'from': 2, 'to': 3, 'state': 'quarter', 'code': 'full', 'count': 160, 'held': 8192, 'rate': 'decay', 'leftover': 0.0013822569245610524, 'exact': 0.99853515625, 'slots': [1.0, 0.998779296875, 1.0, 0.999755859375]}
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1384.29it/s]
+{'from': 2, 'to': 1, 'state': 'full', 'code': 'full', 'count': 1024, 'held': 8192, 'rate': 'decay', 'leftover': 0.021657895580022127, 'exact': 0.9984130859375, 'slots': [0.9998779296875, 0.99853515625, 1.0, 1.0]}
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 2244.90it/s]
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 2012.86it/s]
+{'from': 2, 'to': 1, 'state': 'full', 'code': 'full', 'count': 768, 'held': 8192, 'rate': 'decay', 'leftover': 0.021657895580022127, 'exact': 0.9964599609375, 'slots': [0.99951171875, 0.9969482421875, 1.0, 1.0]}
+{'from': 4, 'to': 3, 'state': 'full', 'code': 'full', 'count': 1024, 'held': 8192, 'rate': 'decay', 'leftover': 0.028676594522798995, 'exact': 0.9969482421875, 'slots': [1.0, 0.9989013671875, 0.9979248046875, 1.0]}
+{'from': 5, 'to': 3, 'state': 'full', 'code': 'full', 'count': 1024, 'held': 8192, 'rate': 'decay', 'leftover': 0.02165926946822763, 'exact': 0.9990234375, 'slots': [0.9998779296875, 0.9993896484375, 0.999755859375, 1.0]}
+{'from': 2, 'to': 1, 'state': 'probe', 'code': 'probe', 'count': 192, 'held': 8192, 'rate': 'decay', 'leftover': 0.0012140731918244257, 'exact': 0.9993896484375, 'slots': [1.0, 0.99951171875, 0.9998779296875, 1.0]}
+{'from': 4, 'to': 3, 'state': 'full', 'code': 'full', 'count': 768, 'held': 8192, 'rate': 'decay', 'leftover': 0.028676594522798995, 'exact': 0.99609375, 'slots': [0.999755859375, 0.997802734375, 0.9984130859375, 1.0]}
+{'from': 5, 'to': 3, 'state': 'full', 'code': 'full', 'count': 768, 'held': 8192, 'rate': 'decay', 'leftover': 0.02165926946822763, 'exact': 0.9979248046875, 'slots': [0.999755859375, 0.9984130859375, 0.9998779296875, 0.9998779296875]}
+{'from': 2, 'to': 1, 'state': 'probe', 'code': 'probe', 'count': 160, 'held': 8192, 'rate': 'decay', 'leftover': 0.0012140731918244257, 'exact': 0.9981689453125, 'slots': [1.0, 0.9986572265625, 0.99951171875, 1.0]}
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1156.62it/s]
+{'from': 4, 'to': 3, 'state': 'slots', 'code': 'full', 'count': 128, 'held': 8192, 'rate': 'decay', 'leftover': 6.420912424109457e-16, 'exact': 0.99560546875, 'slots': [0.9998779296875, 0.9969482421875, 1.0, 0.998779296875]}
+{'from': 5, 'to': 3, 'state': 'slots', 'code': 'full', 'count': 128, 'held': 8192, 'rate': 'decay', 'leftover': 6.425676682212528e-16, 'exact': 0.99560546875, 'slots': [0.9998779296875, 0.9969482421875, 1.0, 0.998779296875]}
+{'from': 2, 'to': 2, 'state': 'full', 'code': 'full', 'count': 0, 'held': 8192, 'leftover': 0.021657895580022127, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+{'from': 5, 'to': 3, 'state': 'slots', 'code': 'full', 'count': 112, 'held': 8192, 'rate': 'decay', 'leftover': 6.425676682212528e-16, 'exact': 0.993408203125, 'slots': [0.99853515625, 0.9967041015625, 0.99951171875, 0.99853515625]}
+{'from': 4, 'to': 3, 'state': 'slots', 'code': 'full', 'count': 112, 'held': 8192, 'rate': 'decay', 'leftover': 6.420912424109457e-16, 'exact': 0.993408203125, 'slots': [0.99853515625, 0.9967041015625, 0.99951171875, 0.99853515625]}
+{'from': 5, 'to': 3, 'state': 'full', 'code': 'slots', 'count': 1024, 'held': 8192, 'rate': 'decay', 'leftover': 0.02165926946822763, 'exact': 0.9998779296875, 'slots': [1.0, 0.9998779296875, 1.0, 1.0]}
+{'from': 2, 'to': 2, 'state': 'slots', 'code': 'slots', 'count': 0, 'held': 8192, 'leftover': 6.423624841477937e-16, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+{'from': 5, 'to': 3, 'state': 'full', 'code': 'slots', 'count': 768, 'held': 8192, 'rate': 'decay', 'leftover': 0.02165926946822763, 'exact': 0.9993896484375, 'slots': [1.0, 0.99951171875, 1.0, 0.9998779296875]}
+{'from': 4, 'to': 3, 'state': 'full', 'code': 'slots', 'count': 1024, 'held': 8192, 'rate': 'decay', 'leftover': 0.028676594522798995, 'exact': 0.998291015625, 'slots': [1.0, 0.999267578125, 0.9990234375, 1.0]}
+{'from': 2, 'to': 2, 'state': 'probe', 'code': 'probe', 'count': 0, 'held': 8192, 'leftover': 0.0012140731918244257, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1739.81it/s]
+{'from': 5, 'to': 3, 'state': 'slots', 'code': 'slots', 'count': 96, 'held': 8192, 'rate': 'decay', 'leftover': 6.425676682212528e-16, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+{'from': 4, 'to': 3, 'state': 'full', 'code': 'slots', 'count': 768, 'held': 8192, 'rate': 'decay', 'leftover': 0.028676594522798995, 'exact': 0.998046875, 'slots': [0.9998779296875, 0.9986572265625, 0.99951171875, 1.0]}
+{'from': 4, 'to': 3, 'state': 'slots', 'code': 'slots', 'count': 96, 'held': 8192, 'rate': 'decay', 'leftover': 6.420912424109457e-16, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+{'from': 6, 'to': 3, 'state': 'full', 'code': 'full', 'count': 1024, 'held': 8192, 'rate': 'decay', 'leftover': 0.01884324509303835, 'exact': 0.99951171875, 'slots': [0.9998779296875, 0.999755859375, 0.9998779296875, 1.0]}
+{'from': 5, 'to': 3, 'state': 'slots', 'code': 'slots', 'count': 80, 'held': 8192, 'rate': 'decay', 'leftover': 6.425676682212528e-16, 'exact': 0.8892822265625, 'slots': [0.89111328125, 0.9993896484375, 0.964111328125, 0.9586181640625]}
+{'from': 6, 'to': 3, 'state': 'full', 'code': 'full', 'count': 768, 'held': 8192, 'rate': 'decay', 'leftover': 0.01884324509303835, 'exact': 0.998779296875, 'slots': [0.999755859375, 0.99951171875, 0.99951171875, 1.0]}
+{'from': 4, 'to': 3, 'state': 'slots', 'code': 'slots', 'count': 80, 'held': 8192, 'rate': 'decay', 'leftover': 6.420912424109457e-16, 'exact': 0.9078369140625, 'slots': [0.9248046875, 0.9635009765625, 1.0, 0.966796875]}
+{'from': 5, 'to': 3, 'state': 'probe', 'code': 'full', 'count': 256, 'held': 8192, 'rate': 'decay', 'leftover': 0.0014143310580976148, 'exact': 0.999755859375, 'slots': [1.0, 0.999755859375, 1.0, 1.0]}
+{'from': 6, 'to': 3, 'state': 'slots', 'code': 'full', 'count': 128, 'held': 8192, 'rate': 'decay', 'leftover': 6.432922895132929e-16, 'exact': 0.99560546875, 'slots': [0.9998779296875, 0.9969482421875, 1.0, 0.998779296875]}
+{'from': 4, 'to': 3, 'state': 'probe', 'code': 'full', 'count': 256, 'held': 8192, 'rate': 'decay', 'leftover': 0.0015622568276510323, 'exact': 0.998779296875, 'slots': [1.0, 0.9989013671875, 0.9998779296875, 1.0]}
+{'from': 5, 'to': 3, 'state': 'probe', 'code': 'full', 'count': 192, 'held': 8192, 'rate': 'decay', 'leftover': 0.0014143310580976148, 'exact': 0.9981689453125, 'slots': [1.0, 0.9981689453125, 1.0, 1.0]}
+{'from': 4, 'to': 3, 'state': 'probe', 'code': 'full', 'count': 192, 'held': 8192, 'rate': 'decay', 'leftover': 0.0015622568276510323, 'exact': 0.998291015625, 'slots': [1.0, 0.9986572265625, 0.9996337890625, 1.0]}
+{'from': 6, 'to': 3, 'state': 'slots', 'code': 'full', 'count': 112, 'held': 8192, 'rate': 'decay', 'leftover': 6.432922895132929e-16, 'exact': 0.993408203125, 'slots': [0.99853515625, 0.9967041015625, 0.99951171875, 0.99853515625]}
+{'from': 5, 'to': 3, 'state': 'probe', 'code': 'probe', 'count': 192, 'held': 8192, 'rate': 'decay', 'leftover': 0.0014143310580976148, 'exact': 0.99951171875, 'slots': [1.0, 0.9996337890625, 1.0, 0.9998779296875]}
+{'from': 4, 'to': 3, 'state': 'probe', 'code': 'probe', 'count': 192, 'held': 8192, 'rate': 'decay', 'leftover': 0.0015622568276510323, 'exact': 0.9991455078125, 'slots': [1.0, 0.9991455078125, 1.0, 1.0]}
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 2466.70it/s]
+{'from': 6, 'to': 3, 'state': 'full', 'code': 'slots', 'count': 1024, 'held': 8192, 'rate': 'decay', 'leftover': 0.01884324509303835, 'exact': 0.99951171875, 'slots': [0.9998779296875, 0.9996337890625, 1.0, 1.0]}
+{'from': 5, 'to': 3, 'state': 'probe', 'code': 'probe', 'count': 160, 'held': 8192, 'rate': 'decay', 'leftover': 0.0014143310580976148, 'exact': 0.9981689453125, 'slots': [0.9996337890625, 0.9991455078125, 0.9996337890625, 0.999755859375]}
+{'from': 4, 'to': 3, 'state': 'probe', 'code': 'probe', 'count': 160, 'held': 8192, 'rate': 'decay', 'leftover': 0.0015622568276510323, 'exact': 0.992431640625, 'slots': [0.9954833984375, 0.9974365234375, 0.99951171875, 1.0]}
+{'from': 6, 'to': 3, 'state': 'full', 'code': 'slots', 'count': 768, 'held': 8192, 'rate': 'decay', 'leftover': 0.01884324509303835, 'exact': 0.9993896484375, 'slots': [0.9998779296875, 0.99951171875, 1.0, 1.0]}
+{'from': 7, 'to': 3, 'state': 'full', 'code': 'full', 'count': 1024, 'held': 8192, 'rate': 'decay', 'leftover': 0.022358254613222623, 'exact': 0.9942626953125, 'slots': [1.0, 0.994384765625, 0.9998779296875, 1.0]}
+{'from': 5, 'to': 3, 'state': 'half', 'code': 'full', 'count': 512, 'held': 8192, 'rate': 'decay', 'leftover': 0.0055050520888916335, 'exact': 0.9998779296875, 'slots': [1.0, 0.9998779296875, 1.0, 1.0]}
+{'from': 4, 'to': 3, 'state': 'half', 'code': 'full', 'count': 512, 'held': 8192, 'rate': 'decay', 'leftover': 0.0073415264158699185, 'exact': 0.998046875, 'slots': [0.9998779296875, 0.999267578125, 0.9989013671875, 1.0]}
+{'from': 6, 'to': 3, 'state': 'slots', 'code': 'slots', 'count': 96, 'held': 8192, 'rate': 'decay', 'leftover': 6.432922895132929e-16, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+{'from': 7, 'to': 3, 'state': 'full', 'code': 'full', 'count': 768, 'held': 8192, 'rate': 'decay', 'leftover': 0.022358254613222623, 'exact': 0.99169921875, 'slots': [1.0, 0.9918212890625, 0.9998779296875, 1.0]}
+{'from': 5, 'to': 3, 'state': 'half', 'code': 'full', 'count': 384, 'held': 8192, 'rate': 'decay', 'leftover': 0.0055050520888916335, 'exact': 0.9993896484375, 'slots': [1.0, 0.9993896484375, 1.0, 1.0]}
+{'from': 4, 'to': 3, 'state': 'half', 'code': 'full', 'count': 384, 'held': 8192, 'rate': 'decay', 'leftover': 0.0073415264158699185, 'exact': 0.9970703125, 'slots': [0.9998779296875, 0.9974365234375, 0.99951171875, 1.0]}
+{'from': 6, 'to': 3, 'state': 'slots', 'code': 'slots', 'count': 80, 'held': 8192, 'rate': 'decay', 'leftover': 6.432922895132929e-16, 'exact': 0.90966796875, 'slots': [0.927490234375, 0.9703369140625, 0.9984130859375, 0.9871826171875]}
+{'from': 7, 'to': 3, 'state': 'slots', 'code': 'full', 'count': 128, 'held': 8192, 'rate': 'decay', 'leftover': 6.425795849297389e-16, 'exact': 0.9957275390625, 'slots': [0.9998779296875, 0.9970703125, 1.0, 0.998779296875]}
+{'from': 5, 'to': 3, 'state': 'quarter', 'code': 'full', 'count': 192, 'held': 8192, 'rate': 'decay', 'leftover': 0.0013820724472905803, 'exact': 0.99951171875, 'slots': [1.0, 0.99951171875, 1.0, 1.0]}
+{'from': 4, 'to': 3, 'state': 'quarter', 'code': 'full', 'count': 192, 'held': 8192, 'rate': 'decay', 'leftover': 0.0018474194814085563, 'exact': 0.9991455078125, 'slots': [0.9998779296875, 0.999267578125, 1.0, 1.0]}
+{'from': 6, 'to': 3, 'state': 'probe', 'code': 'full', 'count': 256, 'held': 8192, 'rate': 'decay', 'leftover': 0.0014178904176694366, 'exact': 0.998779296875, 'slots': [1.0, 0.9989013671875, 0.9998779296875, 1.0]}
+{'from': 7, 'to': 3, 'state': 'slots', 'code': 'full', 'count': 112, 'held': 8192, 'rate': 'decay', 'leftover': 6.425795849297389e-16, 'exact': 0.993408203125, 'slots': [0.99853515625, 0.9967041015625, 0.99951171875, 0.99853515625]}
+{'from': 5, 'to': 3, 'state': 'quarter', 'code': 'full', 'count': 160, 'held': 8192, 'rate': 'decay', 'leftover': 0.0013820724472905803, 'exact': 0.99853515625, 'slots': [1.0, 0.9986572265625, 1.0, 0.9998779296875]}
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1590.31it/s]
+{'from': 4, 'to': 3, 'state': 'quarter', 'code': 'full', 'count': 160, 'held': 8192, 'rate': 'decay', 'leftover': 0.0018474194814085563, 'exact': 0.997802734375, 'slots': [0.9996337890625, 0.998291015625, 0.9998779296875, 1.0]}
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1641.17it/s]
+{'from': 5, 'to': 4, 'state': 'full', 'code': 'full', 'count': 1024, 'held': 8192, 'rate': 'decay', 'leftover': 0.02165926946822763, 'exact': 0.999267578125, 'slots': [1.0, 0.9993896484375, 1.0, 0.9998779296875]}
+{'from': 7, 'to': 3, 'state': 'full', 'code': 'slots', 'count': 1024, 'held': 8192, 'rate': 'decay', 'leftover': 0.022358254613222623, 'exact': 0.9957275390625, 'slots': [1.0, 0.9957275390625, 1.0, 1.0]}
+{'from': 6, 'to': 3, 'state': 'probe', 'code': 'full', 'count': 192, 'held': 8192, 'rate': 'decay', 'leftover': 0.0014178904176694366, 'exact': 0.9952392578125, 'slots': [0.9998779296875, 0.9954833984375, 0.9998779296875, 1.0]}
+{'from': 4, 'to': 5, 'state': 'full', 'code': 'full', 'count': 1024, 'held': 8192, 'rate': 'decay', 'leftover': 0.028676594522798995, 'exact': 0.996826171875, 'slots': [1.0, 0.996826171875, 1.0, 1.0]}
+{'from': 5, 'to': 4, 'state': 'full', 'code': 'full', 'count': 768, 'held': 8192, 'rate': 'decay', 'leftover': 0.02165926946822763, 'exact': 0.9991455078125, 'slots': [0.9998779296875, 0.9996337890625, 0.999755859375, 0.9998779296875]}
+{'from': 7, 'to': 3, 'state': 'full', 'code': 'slots', 'count': 768, 'held': 8192, 'rate': 'decay', 'leftover': 0.022358254613222623, 'exact': 0.9945068359375, 'slots': [1.0, 0.9945068359375, 1.0, 1.0]}
+{'from': 6, 'to': 3, 'state': 'probe', 'code': 'probe', 'count': 192, 'held': 8192, 'rate': 'decay', 'leftover': 0.0014178904176694366, 'exact': 0.9989013671875, 'slots': [1.0, 0.9989013671875, 1.0, 1.0]}
+{'from': 4, 'to': 5, 'state': 'full', 'code': 'full', 'count': 768, 'held': 8192, 'rate': 'decay', 'leftover': 0.028676594522798995, 'exact': 0.9969482421875, 'slots': [0.9998779296875, 0.9970703125, 1.0, 0.9998779296875]}
+{'from': 5, 'to': 4, 'state': 'probe', 'code': 'probe', 'count': 192, 'held': 8192, 'rate': 'decay', 'leftover': 0.0014143310580976148, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+{'from': 7, 'to': 3, 'state': 'slots', 'code': 'slots', 'count': 96, 'held': 8192, 'rate': 'decay', 'leftover': 6.425795849297389e-16, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+{'from': 4, 'to': 5, 'state': 'probe', 'code': 'probe', 'count': 192, 'held': 8192, 'rate': 'decay', 'leftover': 0.0015622568276510323, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+{'from': 6, 'to': 3, 'state': 'probe', 'code': 'probe', 'count': 160, 'held': 8192, 'rate': 'decay', 'leftover': 0.0014178904176694366, 'exact': 0.997802734375, 'slots': [0.9990234375, 0.998779296875, 1.0, 1.0]}
+{'from': 5, 'to': 4, 'state': 'probe', 'code': 'probe', 'count': 160, 'held': 8192, 'rate': 'decay', 'leftover': 0.0014143310580976148, 'exact': 0.9996337890625, 'slots': [0.999755859375, 0.9998779296875, 1.0, 1.0]}
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1348.65it/s]
+{'from': 4, 'to': 5, 'state': 'probe', 'code': 'probe', 'count': 160, 'held': 8192, 'rate': 'decay', 'leftover': 0.0015622568276510323, 'exact': 0.99951171875, 'slots': [1.0, 0.99951171875, 1.0, 1.0]}
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1358.02it/s]
+{'from': 7, 'to': 3, 'state': 'slots', 'code': 'slots', 'count': 80, 'held': 8192, 'rate': 'decay', 'leftover': 6.425795849297389e-16, 'exact': 0.884033203125, 'slots': [0.985107421875, 0.9005126953125, 0.9954833984375, 0.9010009765625]}
+{'from': 5, 'to': 5, 'state': 'full', 'code': 'full', 'count': 0, 'held': 8192, 'leftover': 0.02165926946822763, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+{'from': 6, 'to': 3, 'state': 'half', 'code': 'full', 'count': 512, 'held': 8192, 'rate': 'decay', 'leftover': 0.0047747836940484345, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+{'from': 4, 'to': 4, 'state': 'full', 'code': 'full', 'count': 0, 'held': 8192, 'leftover': 0.028676594522798995, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+{'from': 7, 'to': 3, 'state': 'probe', 'code': 'full', 'count': 256, 'held': 8192, 'rate': 'decay', 'leftover': 0.0015998015136777582, 'exact': 0.9979248046875, 'slots': [1.0, 0.9979248046875, 1.0, 1.0]}
+{'from': 5, 'to': 5, 'state': 'slots', 'code': 'slots', 'count': 0, 'held': 8192, 'leftover': 6.425676682212528e-16, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+{'from': 6, 'to': 3, 'state': 'half', 'code': 'full', 'count': 384, 'held': 8192, 'rate': 'decay', 'leftover': 0.0047747836940484345, 'exact': 0.9996337890625, 'slots': [0.9998779296875, 0.9998779296875, 1.0, 0.9998779296875]}
+{'from': 4, 'to': 4, 'state': 'slots', 'code': 'slots', 'count': 0, 'held': 8192, 'leftover': 6.420912424109457e-16, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+{'from': 7, 'to': 3, 'state': 'probe', 'code': 'full', 'count': 192, 'held': 8192, 'rate': 'decay', 'leftover': 0.0015998015136777582, 'exact': 0.9957275390625, 'slots': [1.0, 0.9957275390625, 1.0, 1.0]}
+{'from': 5, 'to': 5, 'state': 'probe', 'code': 'probe', 'count': 0, 'held': 8192, 'leftover': 0.0014143310580976148, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 2535.49it/s]
+{'from': 6, 'to': 3, 'state': 'quarter', 'code': 'full', 'count': 192, 'held': 8192, 'rate': 'decay', 'leftover': 0.0011975386720125241, 'exact': 0.9996337890625, 'slots': [1.0, 0.9996337890625, 1.0, 1.0]}
+{'from': 4, 'to': 4, 'state': 'probe', 'code': 'probe', 'count': 0, 'held': 8192, 'leftover': 0.0015622568276510323, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+{'from': 7, 'to': 3, 'state': 'probe', 'code': 'probe', 'count': 192, 'held': 8192, 'rate': 'decay', 'leftover': 0.0015998015136777582, 'exact': 0.997802734375, 'slots': [1.0, 0.997802734375, 1.0, 1.0]}
+{'from': 3, 'to': 3, 'state': 'full', 'code': 'full', 'count': 0, 'held': 8192, 'leftover': 0.018409008754819912, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+{'from': 6, 'to': 3, 'state': 'quarter', 'code': 'full', 'count': 160, 'held': 8192, 'rate': 'decay', 'leftover': 0.0011975386720125241, 'exact': 0.9888916015625, 'slots': [0.999755859375, 0.9891357421875, 1.0, 1.0]}
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1762.07it/s]
+{'from': 7, 'to': 3, 'state': 'probe', 'code': 'probe', 'count': 160, 'held': 8192, 'rate': 'decay', 'leftover': 0.0015998015136777582, 'exact': 0.9945068359375, 'slots': [1.0, 0.9945068359375, 1.0, 1.0]}
+{'from': 3, 'to': 3, 'state': 'slots', 'code': 'slots', 'count': 0, 'held': 8192, 'leftover': 6.422428552596515e-16, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+{'from': 6, 'to': 7, 'state': 'full', 'code': 'full', 'count': 1024, 'held': 8192, 'rate': 'decay', 'leftover': 0.01884324509303835, 'exact': 0.999267578125, 'slots': [0.999755859375, 0.99951171875, 1.0, 1.0]}
+{'from': 7, 'to': 3, 'state': 'half', 'code': 'full', 'count': 512, 'held': 8192, 'rate': 'decay', 'leftover': 0.0056929471943096815, 'exact': 0.99951171875, 'slots': [1.0, 0.99951171875, 1.0, 1.0]}
+{'from': 3, 'to': 3, 'state': 'probe', 'code': 'probe', 'count': 0, 'held': 8192, 'leftover': 0.001138398892085339, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
+{'from': 6, 'to': 7, 'state': 'full', 'code': 'full', 'count': 768, 'held': 8192, 'rate': 'decay', 'leftover': 0.01884324509303835, 'exact': 0.998779296875, 'slots': [0.999755859375, 0.9990234375, 1.0, 1.0]}
+{'from': 7, 'to': 3, 'state': 'half', 'code': 'full', 'count': 384, 'held': 8192, 'rate': 'decay', 'leftover': 0.0056929471943096815, 'exact': 0.9989013671875, 'slots': [1.0, 0.9989013671875, 1.0, 1.0]}
+{'from': 6, 'to': 7, 'state': 'probe', 'code': 'probe', 'count': 192, 'held': 8192, 'rate': 'decay', 'leftover': 0.0014178904176694366, 'exact': 0.9986572265625, 'slots': [1.0, 0.9986572265625, 1.0, 1.0]}
+{'from': 7, 'to': 3, 'state': 'quarter', 'code': 'full', 'count': 192, 'held': 8192, 'rate': 'decay', 'leftover': 0.0014303574006663683, 'exact': 0.9986572265625, 'slots': [1.0, 0.998779296875, 1.0, 0.9998779296875]}

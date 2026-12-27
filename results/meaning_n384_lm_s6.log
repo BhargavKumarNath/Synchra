@@ -3,3 +3,18 @@ warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be remo
 meaning_n384_lm s6 step 250 loss 1.7592 exact 0.0215 slots [0.51, 0.348, 0.385, 0.398] 353s
 meaning_n384_lm s6 step 500 loss 1.5038 exact 0.0547 slots [0.59, 0.418, 0.482, 0.453] 857s
 meaning_n384_lm s6 step 750 loss 1.4565 exact 0.0684 slots [0.68, 0.5, 0.52, 0.508] 1355s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights:   1%|▏         | 1/76 [00:00<00:23,  3.21it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 199.51it/s]
+meaning_n384_lm s6 goes on from step 751
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights:   1%|▏         | 1/76 [00:00<00:12,  5.99it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 450.77it/s]
+meaning_n384_lm s6 goes on from step 751
+meaning_n384_lm s6 step 1000 loss 1.1565 exact 0.1699 slots [0.77, 0.602, 0.598, 0.615] 149s
+meaning_n384_lm s6 step 1250 loss 0.9728 exact 0.2852 slots [0.881, 0.641, 0.723, 0.668] 285s
+meaning_n384_lm s6 step 1500 loss 0.6722 exact 0.3809 slots [0.85, 0.738, 0.789, 0.777] 455s
+meaning_n384_lm s6 step 1750 loss 0.5402 exact 0.4453 slots [0.91, 0.775, 0.838, 0.801] 626s
+meaning_n384_lm s6 step 2000 loss 0.3935 exact 0.5703 slots [0.91, 0.828, 0.877, 0.854] 741s
+meaning_n384_lm s6 step 2250 loss 0.4133 exact 0.6113 slots [0.934, 0.832, 0.9, 0.881] 889s
+meaning_n384_lm s6 step 2500 loss 0.2234 exact 0.6680 slots [0.938, 0.867, 0.918, 0.898] 1055s
+meaning_n384_lm s6 step 2750 loss 0.2232 exact 0.6992 slots [0.938, 0.889, 0.934, 0.912] 1231s
+meaning_n384_lm s6 step 3000 loss 0.2001 exact 0.7168 slots [0.941, 0.891, 0.938, 0.922] 1358s

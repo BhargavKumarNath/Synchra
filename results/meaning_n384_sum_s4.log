@@ -1,0 +1,14 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1033.52it/s]
+meaning_n384_sum s4 step 250 loss 1.4833 exact 0.0059 slots [0.227, 0.273, 0.24, 0.258] 3s
+meaning_n384_sum s4 step 500 loss 1.4585 exact 0.0098 slots [0.277, 0.266, 0.248, 0.289] 6s
+meaning_n384_sum s4 step 750 loss 1.5779 exact 0.0078 slots [0.236, 0.258, 0.254, 0.252] 9s
+meaning_n384_sum s4 step 1000 loss 1.6553 exact 0.0059 slots [0.262, 0.27, 0.26, 0.266] 12s
+meaning_n384_sum s4 step 1250 loss 1.6946 exact 0.0000 slots [0.234, 0.281, 0.26, 0.26] 15s
+meaning_n384_sum s4 step 1500 loss 1.5956 exact 0.0078 slots [0.24, 0.25, 0.26, 0.293] 18s
+meaning_n384_sum s4 step 1750 loss 1.4832 exact 0.0039 slots [0.275, 0.227, 0.244, 0.287] 21s
+meaning_n384_sum s4 step 2000 loss 1.4559 exact 0.0078 slots [0.25, 0.234, 0.242, 0.281] 24s
+meaning_n384_sum s4 step 2250 loss 1.4112 exact 0.0020 slots [0.275, 0.242, 0.256, 0.275] 29s
+meaning_n384_sum s4 step 2500 loss 1.3913 exact 0.0039 slots [0.252, 0.254, 0.244, 0.266] 32s
+meaning_n384_sum s4 step 2750 loss 1.3888 exact 0.0039 slots [0.248, 0.244, 0.271, 0.223] 35s
+meaning_n384_sum s4 step 3000 loss 1.3887 exact 0.0059 slots [0.252, 0.246, 0.277, 0.219] 38s

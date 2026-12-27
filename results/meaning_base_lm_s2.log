@@ -1,2 +1,7 @@
 warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
 Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights:   1%|▏         | 1/76 [00:00<00:18,  4.13it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 310.30it/s]
+meaning_base_lm s2 step 250 loss 1.5706 exact 0.0293 slots [0.482, 0.348, 0.396, 0.404] 287s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 2031.13it/s]
+meaning_base_lm s2 goes on from step 251
+meaning_base_lm s2 step 500 loss 1.4437 exact 0.0703 slots [0.604, 0.406, 0.52, 0.455] 127s
