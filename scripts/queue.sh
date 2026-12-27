@@ -1,0 +1,26 @@
+#!/bin/bash
+# Experiments 14 to 16 in order of importance, at most 4 at a time, one core each.
+# Finished work is skipped and stopped work goes on, so it can be started again.
+cd "$(dirname "$0")/.." || exit 1
+export OMP_NUM_THREADS=1
+export MALLOC_MMAP_THRESHOLD_=1073741824 MALLOC_TRIM_THRESHOLD_=4294967296
+A=activations/adapters
+meaning() { # code brain seed
+  [ -f "$A/meaning_$1_$2_s$3.pt" ] || uv run lm_meaning.py train --code "$1" \
+    --brain "$2" --seed "$3" >>"results/meaning_$1_$2_s$3.log" 2>&1
+}
+read_swap() { # code brain seed: waits for the adapter it needs
+  until [ -f "$A/meaning_$1_$2_s$3.pt" ]; do sleep 20; done
+  uv run lm_meaning.py swap --code "$1" --brain "$2" --seed "$3" >>results/meaning_swap.log 2>&1
+}
+late() { uv run lm_meaning.py late --seed "$1" >>results/meaning_swap.log 2>&1; }
+confirm() { uv run leftover.py confirm --seed "$1" >>results/leftover_decay.log 2>&1; }
+family() { # model count seed
+  [ -f "$A/family_$1_n$2_s$3.pt" ] || uv run lm_family.py train --model "$1" \
+    --count "$2" --seed "$3" >>"results/family_$1_n$2_s$3.log" 2>&1
+}
+cross() { # model partner seed
+  uv run lm_family.py swap --model "$1" --partner "$2" --seed "$3" >>results/family_swap.log 2>&1
+}
+export A; export -f meaning read_swap late confirm family cross
+xargs -P 4 -L 1 bash -c '"$@"' _

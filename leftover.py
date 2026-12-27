@@ -170,14 +170,14 @@ def price(by_count: dict, target: float = 0.99) -> int | None:
 
 
 def confirm(seed: int) -> None:
-    """All held-out messages at the price seen on 2,048, and one count to each side."""
+    """All held-out messages at the price seen on 2,048, and one count below it."""
     done, found = {key(r) for r in rows()}, groups(2048)
     if seed in hand.students():
         for a, b, arm, code in jobs(seed):
             where = "teacher" if b == hand.TEACHER else "each other"
             first = price(found[where, arm, code])
             at = COUNTS.index(first) if first else len(COUNTS) - 1
-            for count in COUNTS[max(at - 1, 0) : at + 2]:
+            for count in COUNTS[max(at - 1, 0) : at + 1][::-1]:
                 if (a, b, arm, code, count, 8192) not in done:
                     one(a, b, arm, code, count, 8192)
     held = sub.split()[1]

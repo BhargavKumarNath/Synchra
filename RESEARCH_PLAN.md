@@ -42,6 +42,7 @@ Each one is recorded here before the runs it concerns.
      The first grid needed over 4 hours. Cut before the results were tallied: 7 counts and not 13 (the rest only next to a price), and 3 counts for the PCA and random arms. No student is cut.
    - **Experiment 15, meaning.** The receiver's language model gets a private rule that the sender and the adapter never see. The answer needs both. The same receiver with its language model bypassed is the control.
    - **Experiment 16, different families.** Zero-shot swap, bridges afterwards, late refit and anchors first between language models of different architectures.
+   - **Cuts, 2026-12-27, for time.** Set after one direction of Experiment 15 was scored, and before any training in Experiment 16. The main comparison (384 sentences, frozen language model) keeps all 6 directions. Everything it is compared with in Experiment 15 gets one direction for each of the 3 seed pairs: no anchors, 128 anchors, random weights. SmolLM2 runs without anchors and with 384, as registered. Experiment 14 is confirmed on all 8,192 sentences at the price and one count below it.
 
 ## Stage 0: make the baseline solid
 

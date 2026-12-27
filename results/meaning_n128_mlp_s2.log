@@ -4,3 +4,11 @@ meaning_n128_mlp s2 step 250 loss 1.4442 exact 0.0078 slots [0.256, 0.273, 0.236
 meaning_n128_mlp s2 step 500 loss 1.6148 exact 0.0000 slots [0.25, 0.221, 0.225, 0.273] 20s
 meaning_n128_mlp s2 step 750 loss 1.5800 exact 0.0059 slots [0.238, 0.252, 0.283, 0.232] 34s
 meaning_n128_mlp s2 step 1000 loss 1.4958 exact 0.0059 slots [0.234, 0.217, 0.266, 0.252] 43s
+meaning_n128_mlp s2 step 1250 loss 1.4640 exact 0.0020 slots [0.273, 0.219, 0.248, 0.275] 56s
+meaning_n128_mlp s2 step 1500 loss 1.4292 exact 0.0059 slots [0.242, 0.248, 0.244, 0.252] 66s
+meaning_n128_mlp s2 step 1750 loss 1.4044 exact 0.0020 slots [0.227, 0.244, 0.26, 0.26] 77s
+meaning_n128_mlp s2 step 2000 loss 1.3941 exact 0.0020 slots [0.252, 0.273, 0.242, 0.248] 93s
+meaning_n128_mlp s2 step 2250 loss 1.3897 exact 0.0137 slots [0.303, 0.254, 0.271, 0.242] 103s
+meaning_n128_mlp s2 step 2500 loss 1.3899 exact 0.0020 slots [0.258, 0.256, 0.281, 0.273] 114s
+meaning_n128_mlp s2 step 2750 loss 1.3897 exact 0.0039 slots [0.279, 0.27, 0.297, 0.262] 131s
+meaning_n128_mlp s2 step 3000 loss 1.3868 exact 0.0078 slots [0.268, 0.277, 0.273, 0.26] 143s

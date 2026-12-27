@@ -1,0 +1,7 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights:   1%|▏         | 1/76 [00:00<00:13,  5.62it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 414.70it/s]
+meaning_n128_mlp s7 step 250 loss 1.4638 exact 0.0020 slots [0.252, 0.273, 0.258, 0.268] 10s
+meaning_n128_mlp s7 step 500 loss 1.5746 exact 0.0098 slots [0.291, 0.252, 0.24, 0.264] 19s
+meaning_n128_mlp s7 step 750 loss 1.5507 exact 0.0020 slots [0.268, 0.238, 0.238, 0.254] 30s
+meaning_n128_mlp s7 step 1000 loss 1.4947 exact 0.0039 slots [0.219, 0.234, 0.242, 0.244] 40s
+meaning_n128_mlp s7 step 1250 loss 1.4441 exact 0.0039 slots [0.219, 0.277, 0.256, 0.287] 49s

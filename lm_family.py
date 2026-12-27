@@ -104,15 +104,31 @@ def inputs(model: str) -> torch.Tensor:
     return h / h[own].std(dim=0)
 
 
+class QuickLinear(torch.autograd.Function):
+    """One plain bf16 product. Enough for these families, unlike for Pythia-70m:
+    the gradient's cosine with the full precision one is above 0.999."""
+
+    @staticmethod
+    def forward(ctx, x, weight, transposed, bias):
+        ctx.transposed = transposed
+        return F.linear(x.to(torch.bfloat16), weight).float().add_(bias)
+
+    @staticmethod
+    def backward(ctx, grad):
+        back = F.linear(grad.to(torch.bfloat16), ctx.transposed).float()
+        return back, None, None, None
+
+
 def quicken(lm: nn.Module) -> list:
-    """Quick matrix products (see hand.FrozenLinear) for every layer of any family."""
+    """Quick matrix products for every layer of any family."""
     changed = []
     for module in lm.base_model.modules():
         if not isinstance(module, nn.Linear | Conv1D):
             continue
         w = module.weight if isinstance(module, nn.Linear) else module.weight.T
         bias = torch.zeros(w.shape[0]) if module.bias is None else module.bias
-        parts = (hand.two_parts(w), hand.two_parts(w.T.contiguous()), bias)
+        half = w.to(torch.bfloat16).contiguous()
+        parts = (half, half.T.contiguous(), bias)
         changed.append((module, module.forward, parts))
     return changed
 
@@ -160,7 +176,7 @@ class Receiver(hand.Receiver):
 
 
 def quick_product(parts: tuple, x: torch.Tensor) -> torch.Tensor:
-    return hand.FrozenLinear.apply(x, *parts)
+    return QuickLinear.apply(x, *parts)
 
 
 def save(row: dict) -> None:
