@@ -4,3 +4,13 @@ meaning_n384_sum s5 step 250 loss 1.4802 exact 0.0000 slots [0.273, 0.262, 0.229
 meaning_n384_sum s5 step 500 loss 1.4670 exact 0.0039 slots [0.242, 0.279, 0.268, 0.229] 8s
 meaning_n384_sum s5 step 750 loss 1.5809 exact 0.0020 slots [0.244, 0.227, 0.217, 0.225] 14s
 meaning_n384_sum s5 step 1000 loss 1.5719 exact 0.0039 slots [0.223, 0.225, 0.244, 0.264] 21s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1035.60it/s]
+meaning_n384_sum s5 goes on from step 1251
+meaning_n384_sum s5 step 1500 loss 1.5392 exact 0.0039 slots [0.254, 0.242, 0.238, 0.244] 3s
+meaning_n384_sum s5 step 1750 loss 1.5251 exact 0.0000 slots [0.262, 0.258, 0.244, 0.234] 7s
+meaning_n384_sum s5 step 2000 loss 1.4613 exact 0.0078 slots [0.254, 0.23, 0.25, 0.25] 10s
+meaning_n384_sum s5 step 2250 loss 1.4095 exact 0.0000 slots [0.244, 0.27, 0.238, 0.275] 13s
+meaning_n384_sum s5 step 2500 loss 1.3946 exact 0.0078 slots [0.217, 0.236, 0.262, 0.24] 17s
+meaning_n384_sum s5 step 2750 loss 1.3871 exact 0.0000 slots [0.234, 0.281, 0.283, 0.215] 21s
+meaning_n384_sum s5 step 3000 loss 1.3892 exact 0.0039 slots [0.207, 0.264, 0.254, 0.223] 24s
