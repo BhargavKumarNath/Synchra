@@ -35,6 +35,11 @@ Three lines per stage of [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md): what we learned
 - The claim is **stronger, and sharper**: the price of agreement follows what varies, but the leftover counts as something that varies. A clean-up learned alone brings it to 192 to 256.
 - Next: does the receiver's language model use the message, or does the adapter only decode it?
 
+**After the plan, 2: meaning or decoding (Experiment 15). Three of four gate parts met, so the gate is not passed.**
+- The frozen language model combines a stranger's message with a private rule, and flips its answer when either one changes. A stranger is as good as the own sender from 384 sentences. The failed part: three of six receivers score 88 to 90%, not 90% or more.
+- The claim is **stronger on one side and weaker on another**. The message is used, not only decoded. But a small attention head does the task too, and with the clean-up, agreeing late is as good as sharing before training.
+- Next: two models of different families.
+
 ## Findings so far
 
 1. One linear layer into 4 floats can carry all 16 bits exactly (Experiment 1).
@@ -52,6 +57,8 @@ Three lines per stage of [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md): what we learned
 13. Two frozen language models can share a narrow code from 384 sentences and talk with no bridge. Below that, sharing before training beats every repair afterwards that was tested (Experiment 13).
 14. **The code-free price rule fails on language models,** by 8 times. Only a rule that also looks at the shared code came out right, on one condition (Experiment 13).
 15. **The leftover sets the price.** Take out the 2% of the state that is not a sum of its facts, and 96 shared sentences do the work of more than 1,024. A clean-up learned without any shared data gets to 192 to 256. PCA makes it worse (Experiment 14).
+16. **A stranger's message is used inside the frozen language model,** not only decoded. The model combines it with a private rule at 90.6%, the same as with its own sender, and follows a change in either one. With random weights it falls to 21%. The own score missed its 90% bar in three of six models (Experiment 15).
+17. **With the clean-up, agreeing late is as good as agreeing before training,** at 128 sentences and above (Experiment 15).
 
 ## Setup
 
@@ -116,6 +123,11 @@ uv run code_complexity.py                       # how simple the codes are
 | `anchor_study.py` | Experiments 7 to 12: senders, message types, anchors and scoring |
 | `price.py` | Experiment 12: predicting the price without training |
 | `lm_substrate.py`, `lm_handoff.py`, `scripts/lm_*.sh` | Experiment 13: two frozen language models |
+| `leftover.py`, `lm_meaning.py`, `lm_family.py` | Experiments 14, 15 and 16 |
+| `scripts/queue.sh`, `scripts/queue.txt` | Runs the jobs of Experiments 14 to 16, resumable |
+| `lm_plots.py` | Plots for Experiments 14 to 16 |
+| `test_lm_next.py` | Tests of Experiments 14 to 16 |
+| `results/leftover.jsonl`, `results/lm_meaning.jsonl`, `results/lm_family.jsonl` | Rows for Experiments 14, 15 and 16 |
 | `batched.py` | GPU engine that trains several pairs at once |
 | `anchor_plots.py` | Tables and plots for Experiments 7 to 9 |
 | `anchor_rank.py`, `code_complexity.py` | The two analyses behind Experiment 7 |
@@ -801,6 +813,91 @@ The leftover column is the median of the 6 students. "Halved" means half the siz
 - Agreement stage only. The full recipe with task training was not run again on cleaned states.
 - One teacher, one sentence form. The counts below and above a price come from a grid, so each price has an error of about one step.
 
+## Experiment 15: is the message used, or only decoded?
+
+**Result: the frozen language model uses the message, also when it comes from a stranger. But the registered gate failed on one of its four parts.** The receivers are a little less accurate than I had asked for. And a small trained attention head does nearly as well with no language model at all. So the language model does this task here, but is not needed for it.
+
+**Question.** In Experiment 13 a receiver without a language model also scored 100%. So the adapter could do all the work. Here the adapter cannot: the answer depends on a private rule that only the language model sees.
+
+**Setup.** The senders are the finished ones of Experiment 13, frozen. Only the receiver's job is new.
+
+```
+Private table, plain text, new every time:   " blue apple\n red soup\n tan milk\n pink rice\n"
+Message from the other model:                " Sarah left the red key in the kitchen."
+                                             -> 8 floats -> adapter -> 4 soft vectors
+Frozen LM reads the table, then the 4 soft vectors, and must say "soup"
+```
+
+The adapter never sees the table, and the message says nothing about the table. A reader that ignores the message can guess a word of the table: 25%. The score is the share of questions answered right, on 2,048 held-out sentences with new tables and 4 questions each.
+
+**The 2 x 2 intervention.** Change only the rule: two lines trade their words. Change only the message: one fact becomes the key of the other line. Each change alone must move the answer to the other word. Both together must bring it back.
+
+![Meaning or decoding](results/meaning.png)
+
+| 384 shared sentences, 6 directions | Nothing changed | Rule flipped | Message changed | Both | All four right |
+|---|---|---|---|---|---|
+| Own sender | 90.6% (88.1%) | 90.9% | 90.5% | 90.8% | 73.9% |
+| **A stranger's sender** | **90.6% (88.1%)** | 90.7% | 90.2% | 90.4% | 73.1% |
+
+Median, lowest in brackets. "All four right" means that the same question is answered right in all four cells.
+
+**Who does the reading?** A stranger's message, median and lowest:
+
+| Reader | 128 sentences | 384 sentences |
+|---|---|---|
+| Frozen language model | 88.0% (86.5%) | 90.6% (88.1%) |
+| Same architecture, random weights | not run | 20.8% (20.6%) |
+| No language model, linear readout | 25.3% (24.1%) | 24.7% (24.4%) |
+| No language model, trained MLP | 25.6% (25.0%) | 25.0% (24.9%) |
+| No language model, one trained attention head | 87.9% (86.5%) | 85.2% (77.5%) |
+| Frozen language model, shuffled messages | | 24.0% |
+
+**How do strangers come to agree?** Median score, and in brackets the largest loss against the receiver's own sender, in points:
+
+| Shared sentences | Anchors first | Late refit | Late refit, cleaned | MLP bridge |
+|---|---|---|---|---|
+| 0 | 25.4% (66) | | | |
+| 64 | not run | 66.5% (24.4) | 78.6% (13.7) | 31.7% (58) |
+| 128 | 88.0% (1.8) | 82.2% (7.9) | **88.1% (0.9)** | 34.8% (55) |
+| 384 | 90.6% (0.5) | 87.8% (1.6) | 88.4% (0.2) | 51.0% (43) |
+| 1,024 | not run | 88.2% (0.6) | 88.4% (0.1) | 79.4% (16) |
+
+Compare the brackets, not the scores: each way has its own receivers. "Cleaned" is the learned clean-up of Experiment 14.
+
+- **A stranger is as good as the own sender.** After 384 shared sentences the two never differ by more than 0.5 points. With no shared sentences a stranger is at the guess level.
+- **The answer follows both causes.** No cell of the 2 x 2 moves by more than 0.7 points.
+- **The knowledge that does the lookup is in the trained weights.** Random weights and the same adapter: 21%.
+- **The clean-up removes the advantage of sharing early.** At 128 sentences, two finished models that agree late, with the clean-up, lose no more than those that agreed before training. This is good news for real use, where models are already trained. It weakens the case for anchors first.
+
+**The gate**
+
+| Part | Result |
+|---|---|
+| (a) Own score 90% or more in all 6 | **Failed.** Three are at 88.1%, 89.6% and 89.7% |
+| (b) Random weights and linear readout at 35% or less | Passed: 22% at most, 25% at most |
+| (c) Stranger at 384 within 2 points of the own sender, all 6 | Passed: 0.5 at most |
+| (d) All cells of the 2 x 2 within 3 points | Passed: 0.7 at most |
+
+So by the rule fixed before the runs, the gate as a whole is **not passed**. The threshold in (a) was about how good the receiver is, not about what it uses. I keep it as a failure all the same.
+
+**Other predictions**
+
+| Prediction | Outcome |
+|---|---|
+| MLP without a language model 45% (30 to 70) | Wrong: 25%, it learns nothing |
+| Attention head without a language model 90% or more | Wrong: 85% at the end. It was near 91% after 250 steps, then training became unstable |
+| Stranger at 128 within 5 points, no anchors 22 to 28% | Right |
+| Late refit at 128 at least 15 points below anchors first | Wrong: 6 points in the median |
+| Cleaned late refit at 128 within 5 points of anchors first | Right |
+
+**Caveats**
+
+- **This is one step of reasoning:** find the line, give its word. It shows that the message acts inside the language model together with private text. It does not show understanding in any wider sense.
+- **Swapping messages to test a receiver is not our idea.** See Draft-KV under Prior work.
+- The MLP was a weak rival. The attention head was added after seeing that, and it shows that the task is easy for a part made for it: at 128 sentences it equals the language model (87.9% against 88.0%), and one pair reaches 96%. "The language model does the work here" is supported. "Only a language model can" is not.
+- The adapter is trained on this task with many own examples. Only the agreement between the two models is cheap.
+- Everything except the 384 row for the language model has 3 directions, not 6. Random weights were not run at 128.
+
 ## Prior work: is the idea new?
 
 Checked on 2026-12-26 in about an hour: arXiv and web searches, then the abstract of each paper below, plus the method sections of the two closest (2611.31670 and 2611.20000). **Both halves of our claim are already published separately. The combination was not found, which is a narrow gap and not proof that none exists.**
@@ -858,7 +955,7 @@ These are the papers in `research_papers/`. The comparisons are mine, not claims
 
 The details, predictions and gates are in [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md). In order:
 
-1. **What costs the extra sentences?** Keep Experiment 13 and change one thing: replace A's state by its exact sum over slots, so that it spans 61 directions and nothing else. If the anchors stage then needs about 128 sentences and not 1,024, the small leftover directions set the price, and the code-free rule can be repaired. If it still needs 1,024, the rule is wrong for another reason.
-2. **Does B understand, or just decode?** Ask a question that was never used in training and needs two slots together.
+1. **Clean-up without labels.** Experiment 14 shows that the leftover sets the price, and removes it with a model's own labelled sentences. Can the facts' directions be found with no labels, for example from how the state changes when one word is swapped?
+2. **More than one step of reasoning.** Experiment 15 needs one lookup. Try a rule that needs two facts from the message at once, and questions never seen in training.
 3. **A late joiner:** a third model learns the code from N sentences alone. The anchors-only column of Experiment 13 already says about 512 to 1,024.
 4. **Different sizes and families,** and longer facts.

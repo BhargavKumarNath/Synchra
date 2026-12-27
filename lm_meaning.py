@@ -15,6 +15,7 @@ What stands in for the language model (`--brain`):
   random  the same architecture with random weights, also frozen
   sum     no LM: a trained linear layer on the soft prompt and the table's embeddings
   mlp     no LM: a trained MLP on the same input
+  pointer no LM: one trained attention head over the lines of the table
 
 uv run lm_meaning.py train --code base --seed 1 [--brain lm]
 uv run lm_meaning.py swap --code n384 --seed 1         # own, controls, stranger

@@ -1,0 +1,14 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1358.14it/s]
+meaning_n128_pointer s2 step 250 loss 0.4654 exact 0.6465 slots [0.932, 0.805, 0.918, 0.949] 7s
+meaning_n128_pointer s2 step 500 loss 0.5274 exact 0.6172 slots [0.896, 0.912, 0.887, 0.867] 12s
+meaning_n128_pointer s2 step 750 loss 0.6241 exact 0.4941 slots [0.891, 0.773, 0.877, 0.836] 17s
+meaning_n128_pointer s2 step 1000 loss 0.6418 exact 0.3926 slots [0.811, 0.852, 0.775, 0.738] 23s
+meaning_n128_pointer s2 step 1250 loss 1.3017 exact 0.2500 slots [0.762, 0.682, 0.715, 0.682] 32s
+meaning_n128_pointer s2 step 1500 loss 1.4870 exact 0.1914 slots [0.732, 0.641, 0.682, 0.682] 49s
+meaning_n128_pointer s2 step 1750 loss 1.2229 exact 0.2441 slots [0.645, 0.732, 0.703, 0.814] 64s
+meaning_n128_pointer s2 step 2000 loss 1.0995 exact 0.3711 slots [0.828, 0.75, 0.807, 0.812] 79s
+meaning_n128_pointer s2 step 2250 loss 0.8244 exact 0.5625 slots [0.885, 0.795, 0.895, 0.904] 95s
+meaning_n128_pointer s2 step 2500 loss 0.4458 exact 0.7480 slots [0.959, 0.885, 0.932, 0.953] 110s
+meaning_n128_pointer s2 step 2750 loss 0.1709 exact 0.8281 slots [0.973, 0.932, 0.953, 0.969] 127s
+meaning_n128_pointer s2 step 3000 loss 0.2572 exact 0.8457 slots [0.975, 0.938, 0.963, 0.969] 142s

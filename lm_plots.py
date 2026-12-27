@@ -124,50 +124,67 @@ def plot_leftover() -> None:
 
 
 def plot_meaning() -> None:
-    rows = load("lm_meaning.jsonl")
+    # A stopped run can score a pair twice, with the same result: keep one.
+    rows = {
+        (r["kind"], r["brain"], r["from"], r["to"], r["count"]): r
+        for r in load("lm_meaning.jsonl")
+    }
     by: dict = defaultdict(lambda: defaultdict(list))
     cells: dict = defaultdict(list)
-    for r in rows:
-        kind = (
-            r["kind"].split(" ")[0] if r["kind"].startswith(("swap", "own")) else None
-        )
-        if r["kind"].startswith(("shuffled", "no message")):
-            continue
-        by[(kind or r["kind"], r["brain"])][r["count"]].append(r["one"])
-        if kind and r["brain"] == "lm" and r["count"] == 384:
-            cells[kind].append(r["cells"])
-    fig, (left, right) = axes(2)
-    ticks = (64, 128, 256, 512, 1024)
-    for key, label, color, mark, style in (
-        (("swap", "lm"), "anchors first, frozen LM", BLUE, "o", "-"),
-        (("late refit cleaned", "lm"), "late refit, cleaned", AQUA, "^", "-"),
-        (("late refit", "lm"), "late refit", ORANGE, "s", "-"),
-        (("bridge mlp", "lm"), "MLP bridge", MUTED, "v", "-"),
-        (("swap", "pointer"), "no LM, trained attention head", VIOLET, "D", "--"),
-        (("swap", "mlp"), "no LM, trained MLP", YELLOW, "D", "--"),
-        (("swap", "sum"), "no LM, linear readout", MAGENTA, "P", "--"),
-        (("swap", "random"), "LM with random weights", INK, "X", "--"),
-    ):
-        points = {n: v for n, v in by.get(key, {}).items() if n}
-        if points:
-            curve(left, points, label, color, mark, style)
-    anchors_axis(left, ticks)
-    left.axhline(25, color=MUTED, lw=0.8, ls=":")
-    left.text(64, 26, "guess from the table", fontsize=8, color=MUTED)
-    left.set_ylim(0, 101)
-    left.set_ylabel("Questions answered right (%)", color=INK)
-    left.set_title("Message + private rule, between strangers", fontsize=10, color=INK)
-    left.legend(fontsize=8, frameon=False, loc="center right")
+    for r in rows.values():
+        name = r["kind"].split(" ")[0]
+        kind = name if name in ("swap", "own") else r["kind"]
+        by[kind, r["brain"]][r["count"]].append(r["one"])
+        if name in ("swap", "own") and r["brain"] == "lm" and r["count"] == 384:
+            cells[name].append(r["cells"])
+    fig, (left, middle, right) = axes(3, (14.4, 4.4))
+
+    def draw(ax, arms, ticks) -> None:
+        for key, label, color, mark in arms:
+            points = {n: v for n, v in by[key].items() if n}
+            if points:
+                curve(ax, points, label, color, mark)
+        anchors_axis(ax, ticks)
+        ax.axhline(25, color=MUTED, lw=0.8, ls=":")
+        ax.set_ylim(0, 101)
+        ax.set_ylabel("Questions answered right (%)", color=INK)
+
+    draw(
+        left,
+        (
+            (("swap", "lm"), "anchors first", BLUE, "o"),
+            (("late refit cleaned", "lm"), "late refit, cleaned", AQUA, "^"),
+            (("late refit", "lm"), "late refit", ORANGE, "s"),
+            (("bridge mlp", "lm"), "MLP bridge", MUTED, "v"),
+        ),
+        (64, 128, 256, 512, 1024),
+    )
+    left.text(1024, 26, "guess from the table", fontsize=8, color=MUTED, ha="right")
+    left.set_title("Ways to agree, frozen LM reads", fontsize=10, color=INK)
+    left.legend(fontsize=8, frameon=False, loc=(0.03, 0.42))
+    draw(
+        middle,
+        (
+            (("swap", "lm"), "frozen LM", BLUE, "o"),
+            (("swap", "pointer"), "no LM, trained attention head", VIOLET, "D"),
+            (("swap", "mlp"), "no LM, trained MLP", YELLOW, "s"),
+            (("swap", "sum"), "no LM, linear readout", MAGENTA, "P"),
+            (("swap", "random"), "LM with random weights", INK, "X"),
+        ),
+        (128, 256, 384),
+    )
+    middle.set_xlim(110, 440)
+    middle.set_title("Who reads? Anchors first, a stranger's message", fontsize=10)
+    middle.legend(fontsize=8, frameon=False, loc=(0.03, 0.36))
     names = ("nothing\nchanged", "rule\nflipped", "message\nchanged", "both")
     for i, (kind, label, color) in enumerate(
         (("own", "own sender", MUTED), ("swap", "stranger, 384 sentences", BLUE))
     ):
-        if cells[kind]:
-            ys = [[100 * c[k] for c in cells[kind]] for k in range(4)]
-            xs = [k + 0.36 * (i - 0.5) for k in range(4)]
-            right.bar(xs, [st.median(y) for y in ys], 0.34, color=color, label=label)
-            for x, y in zip(xs, ys, strict=True):
-                right.plot([x] * len(y), y, "o", color=INK, ms=2.5)
+        ys = [[100 * c[k] for c in cells[kind]] for k in range(4)]
+        xs = [k + 0.36 * (i - 0.5) for k in range(4)]
+        right.bar(xs, [st.median(y) for y in ys], 0.34, color=color, label=label)
+        for x, y in zip(xs, ys, strict=True):
+            right.plot([x] * len(y), y, "o", color=INK, ms=2.5)
     right.set_xticks(range(4), names)
     right.axhline(25, color=MUTED, lw=0.8, ls=":")
     right.set_ylabel("Follows the cause (%)", color=INK)
