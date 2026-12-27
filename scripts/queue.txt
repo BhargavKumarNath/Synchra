@@ -1,7 +1,3 @@
-family distil 384 4
-family distil 384 6
-family distil 128 1
-family distil 128 4
 family distil 128 6
 family smol 0 1
 family smol 384 1
@@ -9,8 +5,6 @@ family smol 0 4
 family smol 384 4
 family smol 0 6
 family smol 384 6
-cross distil pythia 1
-cross distil pythia 4
 cross distil pythia 6
 cross smol pythia 1
 cross smol pythia 4

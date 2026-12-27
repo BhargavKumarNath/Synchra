@@ -99,3 +99,21 @@ def test_another_family_answers_as_its_library_does():
         alone = lm(inputs_embeds=torch.cat([soft, question], dim=1)).logits[:, -1]
         colours = lm_family.value_tokens("distil")[1]
         assert torch.allclose(alone[:, colours], full[:, 1], atol=1e-2)
+
+
+def test_loss_in_parts_has_the_same_gradient():
+    torch.manual_seed(0)
+    sender, reader = torch.nn.Linear(5, 8), torch.nn.Linear(8, 64)
+    x, truth = torch.randn(32, 5), torch.randint(0, 16, (32, 4))
+    both = [*sender.parameters(), *reader.parameters()]
+
+    def grads(loss_of):
+        for p in both:
+            p.grad = None
+        loss = loss_of(lambda m: reader(m).view(-1, 4, 16), sender(x), truth)
+        loss.backward()
+        return loss.item(), torch.cat([p.grad.flatten() for p in both])
+
+    whole, g = grads(lambda r, m, y: lm_family.hand.loss_fn(r(m), y))
+    parts, h = grads(lm_family.loss_in_parts)
+    assert abs(whole - parts) < 1e-5 and torch.allclose(g, h, atol=1e-6)

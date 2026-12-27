@@ -1,0 +1,2 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/272 [00:00<?, ?it/s]Loading weights:  58%|█████▊    | 157/272 [00:00<00:00, 1512.41it/s]Loading weights: 100%|██████████| 272/272 [00:00<00:00, 1823.58it/s]

@@ -298,8 +298,8 @@ def fit(tag: str, seed: int, steps: int, parts: list, loss_of, report) -> None:
         first = saved["step"] + 1
         print(f"{tag} s{seed} goes on from step {first}", flush=True)
     for step in range(first, steps + 1):
+        optimizer.zero_grad()  # first: loss_of may already add to the gradients
         loss = loss_of()
-        optimizer.zero_grad()
         loss.backward()
         nn.utils.clip_grad_norm_(params, 1.0)
         optimizer.step()

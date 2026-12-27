@@ -201,6 +201,19 @@ def path(model: str, seed: int, count: int):
     return hand.CHECKPOINTS / f"family_{model}_n{count}_s{seed}.pt"
 
 
+def loss_in_parts(receiver, m: torch.Tensor, truth: torch.Tensor, parts: int = 4):
+    """hand.loss_fn(receiver(m), truth) with the same gradient, in a quarter of the
+    memory: the large frozen model keeps the activations of one part at a time."""
+    here, total = m.detach().requires_grad_(), 0.0
+    for x, y in zip(here.chunk(parts), truth.chunk(parts), strict=True):
+        loss = hand.loss_fn(receiver(x), y) * len(x) / len(m)
+        loss.backward()  # adds to the receiver's gradient and to here.grad
+        total += loss.item()
+    # Has the value of the loss, and passes here.grad on to the sender.
+    onward = (m * here.grad).sum()
+    return onward + (total - onward).detach()
+
+
 def train(model: str, seed: int, count: int) -> None:
     """The recipe of Experiment 13. count 0 is a pair that shares nothing."""
     torch.manual_seed(seed)
@@ -216,7 +229,10 @@ def train(model: str, seed: int, count: int) -> None:
 
     def loss_of() -> torch.Tensor:
         batch = train_ids[torch.randint(0, len(train_ids), (hand.BATCH,))]
-        loss = hand.loss_fn(receiver(sender(h[batch])), slots[batch])
+        if model == "smol":
+            loss = loss_in_parts(receiver, sender(h[batch]), slots[batch])
+        else:
+            loss = hand.loss_fn(receiver(sender(h[batch])), slots[batch])
         if count:
             sender.eval()
             loss = loss + hand.ANCHOR_WEIGHT * F.mse_loss(sender(h[ids]), goal)
