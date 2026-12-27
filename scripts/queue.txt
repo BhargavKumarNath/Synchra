@@ -1,2 +1,96 @@
+confirm 1
+meaning n384 lm 4
+meaning n384 lm 5
+meaning n384 lm 6
+meaning n384 lm 7
+confirm 2
+confirm 4
+read_swap n384 lm 1
+confirm 5
+confirm 6
+confirm 7
+confirm 3
+meaning base lm 2
+meaning base lm 5
+meaning base lm 7
+meaning n128 lm 2
+meaning n128 lm 5
+meaning n128 lm 7
+meaning n384 random 5
+meaning n384 random 7
+read_swap n384 lm 4
+read_swap n384 lm 5
+read_swap n384 lm 6
+read_swap n384 lm 7
+read_swap base lm 2
+read_swap n128 lm 2
+late 2
+read_swap base lm 5
+read_swap n128 lm 5
+late 5
+read_swap base lm 7
+read_swap n128 lm 7
+late 7
+read_swap n384 random 1
+read_swap n384 random 5
+read_swap n384 random 7
+meaning n128 mlp 2
+meaning n128 sum 2
+meaning n128 mlp 5
+meaning n128 sum 5
+meaning n128 mlp 7
+meaning n128 sum 7
+read_swap n128 mlp 2
+read_swap n128 sum 2
+read_swap n128 mlp 5
+read_swap n128 sum 5
+read_swap n128 mlp 7
+read_swap n128 sum 7
+meaning n384 mlp 2
+meaning n384 sum 2
+meaning n384 mlp 5
+meaning n384 sum 5
+meaning n384 mlp 7
+meaning n384 sum 7
+read_swap n384 mlp 2
+read_swap n384 sum 2
+read_swap n384 mlp 5
+read_swap n384 sum 5
+read_swap n384 mlp 7
+read_swap n384 sum 7
+family distil 0 1
+family distil 0 4
+family distil 0 6
+family distil 384 1
+family distil 384 4
+family distil 384 6
+family distil 128 1
+family distil 128 4
+family distil 128 6
+family smol 0 1
+family smol 0 4
 family smol 0 6
+family smol 384 1
+family smol 384 4
 family smol 384 6
+cross distil pythia 1
+cross distil pythia 4
+cross distil pythia 6
+cross smol pythia 1
+cross smol pythia 4
+cross smol pythia 6
+cross smol distil 1
+cross smol distil 4
+cross smol distil 6
+meaning n128 pointer 2
+read_swap n128 pointer 2
+meaning n384 pointer 2
+read_swap n384 pointer 2
+meaning n128 pointer 5
+read_swap n128 pointer 5
+meaning n384 pointer 5
+read_swap n384 pointer 5
+meaning n128 pointer 7
+read_swap n128 pointer 7
+meaning n384 pointer 7
+read_swap n384 pointer 7

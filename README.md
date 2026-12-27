@@ -2,7 +2,7 @@
 
 **The idea:** make two AI models understand each other. That means removing as much friction as possible between them while transferring a lot of information.
 
-**How it is tested here:** a small, fully measurable version of the problem. A sender compresses a private 16-bit message `x` into a small channel vector `m`, and a receiver rebuilds `x` from `m`. Each sender and receiver pair is trained together and learns its own private code. The experiments then ask what it takes for a receiver from one pair to understand a sender from another. Experiment 13 repeats the test with two small frozen language models. Friction is measured as the number of shared examples needed, and information as how much of the message gets through a channel of a given width.
+**How it is tested here:** a small, fully measurable version of the problem. A sender compresses a private 16-bit message `x` into a small channel vector `m`, and a receiver rebuilds `x` from `m`. Each sender and receiver pair is trained together and learns its own private code. The experiments then ask what it takes for a receiver from one pair to understand a sender from another. Experiments 13 to 16 repeat the test with small frozen language models, also of different families. Friction is measured as the number of shared examples needed, and information as how much of the message gets through a channel of a given width.
 
 This file is the running log of every experiment, including the ones that failed. The next experiments, with the rule that decides whether each one is worth running, are in [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md).
 
@@ -40,6 +40,11 @@ Three lines per stage of [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md): what we learned
 - The claim is **stronger on one side and weaker on another**. The message is used, not only decoded. But a small attention head does the task too, and with the clean-up, agreeing late is as good as sharing before training.
 - Next: two models of different families.
 
+**After the plan, 3: different families (Experiment 16). Gate passed with GPT-2, failed with SmolLM2.**
+- Pythia and GPT-2 talk at 99% after 384 shared sentences. With SmolLM2 the median is 91%, and a plain swap gives 0% everywhere. The order of difficulty follows the leftover, which was measured first.
+- The claim **holds beyond one family, at a higher price**. Anchors first is best into a model that is hard to train. The late refit with the clean-up is best out of a model with much leftover.
+- Next: both together, and a clean-up that needs no labels.
+
 ## Findings so far
 
 1. One linear layer into 4 floats can carry all 16 bits exactly (Experiment 1).
@@ -58,7 +63,10 @@ Three lines per stage of [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md): what we learned
 14. **The code-free price rule fails on language models,** by 8 times. Only a rule that also looks at the shared code came out right, on one condition (Experiment 13).
 15. **The leftover sets the price.** Take out the 2% of the state that is not a sum of its facts, and 96 shared sentences do the work of more than 1,024. A clean-up learned without any shared data gets to 192 to 256. PCA makes it worse (Experiment 14).
 16. **A stranger's message is used inside the frozen language model,** not only decoded. The model combines it with a private rule at 90.6%, the same as with its own sender, and follows a change in either one. With random weights it falls to 21%. The own score missed its 90% bar in three of six models (Experiment 15).
-17. **With the clean-up, agreeing late is as good as agreeing before training,** at 128 sentences and above (Experiment 15).
+17. **With the clean-up, agreeing late is as good as agreeing before training,** at 128 sentences and above (Experiment 15). The exception is a model that does not learn well alone (Experiment 16).
+18. **Different families can share a code, at a higher price.** Pythia and GPT-2 reach 99.0% after 384 sentences, Pythia and SmolLM2 only 91.0% (Experiment 16).
+19. **A sender with more leftover needs more sentences,** across three families: 2%, 7% and 13% leftover give 79%, 37% and 12% at 128 sentences. The clean-up lifts these to 99.6%, 98% and 71% (Experiment 16).
+20. **Copying a shared code first can make training easier.** SmolLM2 alone reaches 54 to 64% on its own code, and 95 to 97% after copying (Experiment 16).
 
 ## Setup
 
@@ -907,7 +915,7 @@ So by the rule fixed before the runs, the gate as a whole is **not passed**. The
 
 ## Experiment 16: does it work between different families?
 
-**Result for GPT-2: yes, the registered gate is passed.** Pythia and GPT-2 have different architectures, tokenizers and training texts. After 384 shared sentences they pass 16 bits through 8 floats at 99.0%, with no bridge, in both directions. The price is higher than between two Pythia models, and **Experiment 14 predicted which side would pay it.** The best method for few sentences is not anchors first but the late refit with the clean-up. The SmolLM2 students are still training. Only its results as a sender are in.
+**Result: yes for GPT-2, only partly for SmolLM2.** The gate is passed with GPT-2 and failed with SmolLM2. After 384 shared sentences, Pythia and GPT-2 pass 16 bits through 8 floats at 99.0% (worst 98.1%), with no bridge. With SmolLM2 it is 91.0% (worst 85.9%). A plain swap gives 0% and a bridge about 1%. **The more leftover a sender has, the more sentences it needs, as Experiment 14 says.**
 
 **Question.** So far both sides were Pythia-70m with different seeds: as alike as two strangers can be. The one variable here is the family of one side.
 
@@ -936,6 +944,22 @@ So by the rule fixed before the runs, the gate as a whole is **not passed**. The
 - **The cleaned late refit has the better median, anchors first the better worst case** at 384. The weak direction of the refit is always into GPT-2 seed 1, whose receiver is the least exact with its own sender (99.85%).
 - **Bridges fail** here as they do within a family.
 
+**With SmolLM2 the direction matters,** so the table is split. 384 shared sentences, median of 3 seeds, lowest in brackets:
+
+| From, to | Own sender | Late refit | Late refit, cleaned | Anchors first | Own sender after anchors first |
+|---|---|---|---|---|---|
+| Pythia to SmolLM2 | 62.0% (54.5%) | 45.6% (34.1%) | 60.5% (48.7%) | **98.0% (95.1%)** | 96.0% (95.3%) |
+| GPT-2 to SmolLM2 | 62.0% (54.5%) | 36.4% (29.2%) | 60.0% (49.8%) | **96.7% (95.9%)** | 96.0% (95.3%) |
+| SmolLM2 to Pythia | 100% (100%) | 50.3% (44.5%) | **92.3% (89.2%)** | 86.7% (85.9%) | 100% (100%) |
+| SmolLM2 to GPT-2 | 100% (99.9%) | 48.2% (36.4%) | **91.1% (72.6%)** | 88.3% (88.2%) | 99.9% (99.9%) |
+
+"Own sender" is what the receiver scores with the model it was trained with. A late method cannot do much better than that.
+
+- **Into SmolLM2, agreeing first wins by far.** Alone, SmolLM2 does not learn a good code in 3,000 steps: three facts reach 94% or more, the colour stays at 60 to 66%. A student that first copied the shared code reaches 95 to 97% with its own sender, for all 3 seeds. **So the shared code also made training easier.** I did not predict this.
+- **Out of SmolLM2, the clean-up wins** in the median, and nothing reaches 95%. SmolLM2 has the most leftover, before and after the clean-up.
+- **GPT-2 and SmolLM2 read each other** although neither is a Pythia model. All they share is a third model's code.
+- The two best methods have opposite strengths. They have not been run together: anchors first **on cleaned states** is the obvious next test.
+
 **A real test of Experiment 14.** The leftover of the new families was measured before any score between families existed. If the leftover sets the price, a model with more of it should be a worse sender. Late refit at 128 sentences, read by a Pythia model:
 
 | Sender | Leftover | Late refit | With the clean-up |
@@ -946,10 +970,51 @@ So by the rule fixed before the runs, the gate as a whole is **not passed**. The
 
 - **The order is as predicted,** and the clean-up closes most of the gap. This is the last panel of the plot.
 - SmolLM2 keeps 1.1% leftover after its clean-up, five times more than the others, and stays the worst sender.
-- The registered test asked for more: GPT-2 must be the worse sender than Pythia in all 3 seeds, at 128 and at 256. That holds in 5 of 6 comparisons. In the sixth (seed 1 at 256) the two are equal, 68.7% against 68.5%. **So as written, that prediction failed by one tie.**
+- The registered test asked for more: in every pair, the new family must lose more against the receiver's own score than Pythia does, at 128 and at 256. That holds in 11 of 12 comparisons. In the last one (GPT-2, seed 1, 256) both lose 31 points. **So as written, that prediction failed by one tie.**
 - It is three models. They also differ in size, width and training text, so the leftover is the likely cause and not a proven one. Experiment 14 is the controlled test.
 
-The table of predictions and the caveats follow when SmolLM2 is done.
+**The gate**
+
+| Part | GPT-2 | SmolLM2 |
+|---|---|---|
+| At 128, anchors first beats bridge and late refit in every direction | Passed | Not run, cut for time |
+| At 384, the same | Passed | Passed |
+| At 384, every direction reaches 98% | Passed: 98.1% | **Failed: 85.9%** |
+
+The gate names the late refit of Experiment 13. The cleaned one was added later, and anchors first does **not** beat it everywhere: at 384 it wins 1 of 6 directions with GPT-2 and 3 of 6 with SmolLM2.
+
+**Predictions**
+
+| Prediction | Outcome |
+|---|---|
+| Own receiver 99% or more for both families | Right for GPT-2. Wrong for SmolLM2: 54 to 64% |
+| Zero-shot below 0.1%, MLP bridge below 3% at 384 | Right |
+| GPT-2 at 384: median 99% or more, worst 98% or more | Median just missed: 98.97%. Worst right |
+| GPT-2 at 128: median 93 to 99% | Right: 95.1% |
+| SmolLM2 at 384: median 98% or more | Wrong: 91.0% |
+| Late refit 60 to 85% at 128, 97 to 99.5% at 384 | Wrong: 38.6% and 86.5% for GPT-2, far less for SmolLM2 |
+| Cleaned late refit at 128 within 3 points of the own score, and as good as anchors first (GPT-2) | Right in the median: 97.7% |
+| The clean-up works as well on the new families | Right for GPT-2, wrong for SmolLM2 |
+| New family is the worse sender, at 128 and 256, all 3 seeds | 11 of 12 comparisons, one tie. As written, failed |
+| SmolLM2 is a worse sender than GPT-2 | Right |
+| The clean-up more than halves that gap | Right: from 32 to 1 points for GPT-2, from 48 to 10 for SmolLM2 |
+
+I was too optimistic about other families in general. I had assumed that they would behave like another seed.
+
+**Failures**
+
+- Four SmolLM2 trainings at once ran out of memory, and all six died before their first save. The loss is now computed in four parts, with the same gradient (cosine 0.99999) and 40% less memory.
+- That change would have hidden a bug: the shared training loop cleared the gradients after the loss, not before. It was found before any run used it. A test now covers the loss in parts.
+- All runs were stopped every 2 hours by a time limit and went on from their last save.
+
+**Caveats**
+
+- **One checkpoint per new family.** Their 3 seeds change the adapters and not the language model.
+- The Pythia partner of each new student is one of three finished students, and seed 1 is a weak sender everywhere.
+- SmolLM2 is undertrained when it starts alone. With more steps the late methods would have a better receiver to copy, and the gap into SmolLM2 would shrink.
+- The matrix products during training use a rougher number format for these families than for Pythia (gradient cosine 0.9999 for GPT-2 and 0.9994 for SmolLM2). All scores use full precision.
+- The clean-up uses 20,000 of a model's own labelled sentences. These are the same four-fact sentences as everywhere else.
+- As in Experiment 13, a part without a language model could read these facts. This experiment is about agreement, not about use. Use was tested in Experiment 15, on Pythia only.
 ## Prior work: is the idea new?
 
 Checked on 2026-12-26 in about an hour: arXiv and web searches, then the abstract of each paper below, plus the method sections of the two closest (2611.31670 and 2611.20000). **Both halves of our claim are already published separately. The combination was not found, which is a narrow gap and not proof that none exists.**
@@ -999,8 +1064,9 @@ These are the papers in `research_papers/`. The comparisons are mine, not claims
 - **One seed pair per channel in Experiments 3 to 6.** Repeated draws vary which examples are paired, not how the pairs were trained.
 - **No meaning is involved in Experiments 1 to 14.** They show how codes align. Experiment 15 is the only one where the message has to act together with other text, and it needs one lookup.
 - **Messages are at most 20 bits,** and the largest toy sender has one hidden layer.
-- **Anchors are shared before training.** For models that are already trained, only the bridges of Experiments 3 to 5 and the late refits of Experiments 13 to 15 apply. The late refit with the clean-up is the best of them.
+- **Anchors are shared before training.** For models that are already trained, only the bridges of Experiments 3 to 5 and the late refits of Experiments 13 to 16 apply. The late refit with the clean-up is the best of them.
 - **A language model is never necessary here.** A receiver without one does as well in Experiment 13, and a small trained attention head nearly as well in Experiment 15.
+- **Three small language models,** the largest with 135 million weights, one checkpoint for two of them, and one sentence form with 4 facts. In freer text the leftover would be much larger.
 - **The clean-up needs labels.** Someone must say what the facts are (Experiment 14).
 - **The price rule has one language model condition,** and it failed there. The toy conditions that support it were easy: one constant gets 11 of 14.
 
@@ -1008,7 +1074,7 @@ These are the papers in `research_papers/`. The comparisons are mine, not claims
 
 The details, predictions and gates are in [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md). In order:
 
-1. **Clean-up without labels.** Experiment 14 shows that the leftover sets the price, and removes it with a model's own labelled sentences. Can the facts' directions be found with no labels, for example from how the state changes when one word is swapped?
-2. **More than one step of reasoning.** Experiment 15 needs one lookup. Try a rule that needs two facts from the message at once, and questions never seen in training.
-3. **A late joiner:** a third model learns the code from N sentences alone. The anchors-only column of Experiment 13 already says about 512 to 1,024.
-4. **Different sizes and families,** and longer facts.
+1. **Anchors first on cleaned states.** The two best methods have opposite strengths (Experiment 16). Together they may bring the price near 128 for every family.
+2. **Clean-up without labels.** Experiment 14 shows that the leftover sets the price, and removes it with a model's own labelled sentences. Can the facts' directions be found with no labels, for example from how the state changes when one word is swapped?
+3. **More than one step of reasoning.** Experiment 15 needs one lookup. Try a rule that needs two facts from the message at once, and questions never seen in training.
+4. **Larger models and longer, freer text.** Here the leftover is small because every sentence has the same form.

@@ -43,6 +43,9 @@ Each one is recorded here before the runs it concerns.
    - **Experiment 15, meaning.** The receiver's language model gets a private rule that the sender and the adapter never see. The answer needs both. The same receiver with its language model bypassed is the control.
    - **Experiment 16, different families.** Zero-shot swap, bridges afterwards, late refit and anchors first between language models of different architectures.
    - **Cuts, 2026-12-27, for time.** Set after one direction of Experiment 15 was scored, and before any training in Experiment 16. The main comparison (384 sentences, frozen language model) keeps all 6 directions. Everything it is compared with in Experiment 15 gets one direction for each of the 3 seed pairs: no anchors, 128 anchors, random weights. SmolLM2 runs without anchors and with 384, as registered. Experiment 14 is confirmed on all 8,192 sentences at the price and one count below it.
+   - **Outcome, 2026-12-27.** Experiment 14: both criteria met (96 sentences without the leftover, 192 to 256 with the learned clean-up, more than 1,024 without). Experiment 15: three of four gate parts met, so not passed (three receivers at 88 to 90% instead of 90%). Experiment 16: gate passed with GPT-2 and failed with SmolLM2 (worst direction 85.9% instead of 98%).
+   - **Added during the runs, each with a prediction first:** a trained attention head as a stronger stand-in in Experiment 15, the cleaned late refit in Experiment 16, and GPT-2 with SmolLM2 as a third pair (that pair without its own prediction).
+   - **Next gate, not started:** anchors first on cleaned states, for all three families.
 
 ## Stage 0: make the baseline solid
 

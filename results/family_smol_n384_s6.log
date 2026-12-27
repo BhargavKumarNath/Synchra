@@ -18,3 +18,5 @@ warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be remo
 Loading weights:   0%|          | 0/272 [00:00<?, ?it/s]Loading weights:  66%|██████▌   | 180/272 [00:00<00:00, 1796.77it/s]Loading weights: 100%|██████████| 272/272 [00:00<00:00, 2048.71it/s]
 family_smol_n384 s6 goes on from step 2251
 family_smol_n384 s6 step 2500 loss 0.0703 exact 0.9609 slots [1.0, 0.967, 0.992, 1.0] 819s
+family_smol_n384 s6 step 2750 loss 0.0434 exact 0.9648 slots [1.0, 0.971, 0.992, 1.0] 1586s
+family_smol_n384 s6 step 3000 loss 0.0507 exact 0.9766 slots [1.0, 0.98, 0.994, 1.0] 2335s

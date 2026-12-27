@@ -28,9 +28,9 @@ def load(name: str) -> list[dict]:
     )
 
 
-def axes(count: int, size=(9.6, 4.2)):
-    fig, axs = plt.subplots(1, count, figsize=size, squeeze=False)
-    for ax in axs[0]:
+def axes(count: int, size=(9.6, 4.2), rows: int = 1):
+    fig, axs = plt.subplots(rows, count // rows, figsize=size, squeeze=False)
+    for ax in axs.flat:
         ax.grid(color=GRID, linewidth=0.8)
         ax.set_axisbelow(True)
         ax.tick_params(colors=MUTED, labelsize=9)
@@ -38,7 +38,7 @@ def axes(count: int, size=(9.6, 4.2)):
             ax.spines[side].set_visible(False)
         for side in ("left", "bottom"):
             ax.spines[side].set_color(MUTED)
-    return fig, axs[0]
+    return fig, axs.flat
 
 
 def anchors_axis(ax, ticks) -> None:
@@ -58,6 +58,8 @@ def curve(
     if band:
         low, high = [min(y) for y in ys], [max(y) for y in ys]
         ax.fill_between(xs, low, high, color=color, alpha=0.14, lw=0)
+        if len(xs) == 1:
+            ax.vlines(xs, low, high, color=color, lw=1.5)
     ax.plot([], [], style, color=color, marker=marker, ms=5, label=label)
 
 
@@ -219,7 +221,7 @@ def plot_family() -> None:
         both = {family(r["from"]), family(r["to"])}
         title = " with ".join(f for f in FAMILY.values() if f in both)
         panels[title][r["kind"]][r["count"]][r["from"], r["to"]] = r["exact"]
-    fig, axs = axes(len(panels) + 1, (4.4 * (len(panels) + 1), 4.4))
+    fig, axs = axes(6, (13.2, 8.4), rows=2)
     for ax, (title, kinds) in zip(axs, panels.items(), strict=False):
         zero = list(kinds["zero-shot swap"][0].values())
         if zero:
@@ -245,7 +247,7 @@ def plot_family() -> None:
     axs[0].legend(fontsize=8, frameon=False, loc=(0.4, 0.2))
 
     # The price of the sender's leftover: 128 sentences, a Pythia model reads.
-    ax, size = axs[-1], {r["model"]: r["as is"] for r in new if r["kind"] == "leftover"}
+    ax, size = axs[4], {r["model"]: r["as is"] for r in new if r["kind"] == "leftover"}
     for kind, arm, color, mark in (
         ("late refit cleaned", "probe", YELLOW, "D"),
         ("late refit", "full", ORANGE, "s"),
@@ -272,6 +274,30 @@ def plot_family() -> None:
     ax.set_ylabel("All 4 facts right (%)", color=INK)
     ax.set_title("Late refit, 128 sentences, Pythia reads", fontsize=10, color=INK)
     ax.legend(fontsize=8, frameon=False, loc=(0.45, 0.42))
+
+    # The medians hide the direction: who sends to whom, 384 sentences.
+    ax, order = axs[5], []
+    for a, b in ((a, b) for a in FAMILY.values() for b in FAMILY.values() if a != b):
+        title = " with ".join(f for f in FAMILY.values() if f in (a, b))
+        order.append(f"{a}\nto {b}")
+        for shift, kind, color in (
+            (-0.2, "anchors first", BLUE),
+            (0.2, "late refit cleaned", YELLOW),
+        ):
+            found = panels[title][kind][384].items()
+            ys = [100 * v for (x, y), v in found if (family(x), family(y)) == (a, b)]
+            at = len(order) - 1 + shift
+            ax.bar(at, st.median(ys), 0.37, color=color)
+            ax.plot([at] * len(ys), ys, "o", color=INK, ms=2.5)
+    for color, label in ((BLUE, "anchors first"), (YELLOW, "late refit, cleaned")):
+        ax.bar(0, 0, color=color, label=label)
+    ax.set_xticks(range(len(order)), order, fontsize=7.5)
+    ax.set_ylim(0, 122)
+    ax.set_yticks(range(0, 101, 20))
+    ax.grid(axis="x", visible=False)
+    ax.set_ylabel("All 4 facts right (%)", color=INK)
+    ax.set_title("Which way? 384 sentences", fontsize=10, color=INK)
+    ax.legend(fontsize=8, frameon=False, loc="upper right", ncols=2)
     finish(fig, "family.png")
 
 
