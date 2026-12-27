@@ -4,3 +4,11 @@ family_distil_n0 s6 step 250 loss 2.0923 exact 0.0059 slots [0.154, 0.148, 0.221
 family_distil_n0 s6 step 500 loss 0.9498 exact 0.0703 slots [0.781, 0.107, 0.91, 0.982] 623s
 family_distil_n0 s6 step 750 loss 0.6932 exact 0.1387 slots [0.969, 0.162, 0.938, 0.99] 906s
 family_distil_n0 s6 step 1000 loss 0.3513 exact 0.4980 slots [0.98, 0.518, 0.99, 0.986] 1151s
+family_distil_n0 s6 step 1250 loss 0.2438 exact 0.7168 slots [0.992, 0.771, 0.98, 0.961] 1400s
+family_distil_n0 s6 step 1500 loss 0.0502 exact 0.9316 slots [0.988, 0.949, 0.996, 0.996] 1654s
+family_distil_n0 s6 step 1750 loss 0.0487 exact 0.9355 slots [0.998, 0.977, 0.969, 0.99] 1926s
+family_distil_n0 s6 step 2000 loss 0.0229 exact 0.9746 slots [0.998, 0.992, 0.982, 1.0] 2192s
+family_distil_n0 s6 step 2250 loss 0.0033 exact 0.9941 slots [1.0, 0.994, 1.0, 1.0] 2446s
+family_distil_n0 s6 step 2500 loss 0.0014 exact 0.9980 slots [1.0, 0.998, 1.0, 1.0] 2715s
+family_distil_n0 s6 step 2750 loss 0.0008 exact 1.0000 slots [1.0, 1.0, 1.0, 1.0] 2966s
+family_distil_n0 s6 step 3000 loss 0.0008 exact 0.9980 slots [1.0, 0.998, 1.0, 1.0] 3249s

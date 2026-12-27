@@ -1,0 +1,8 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 5795.87it/s]
+family_distil_n384 s4 step 250 loss 1.8050 exact 0.0137 slots [0.461, 0.232, 0.467, 0.41] 300s
+family_distil_n384 s4 step 500 loss 0.3425 exact 0.6602 slots [0.963, 0.762, 0.934, 0.961] 600s
+family_distil_n384 s4 step 750 loss 0.1403 exact 0.8965 slots [0.996, 0.922, 0.986, 0.99] 976s
+family_distil_n384 s4 step 1000 loss 0.1029 exact 0.9316 slots [1.0, 0.941, 0.99, 1.0] 1338s
+family_distil_n384 s4 step 1250 loss 0.0676 exact 0.9512 slots [0.998, 0.963, 0.99, 1.0] 1785s
+family_distil_n384 s4 step 1500 loss 0.0400 exact 0.9668 slots [1.0, 0.973, 0.996, 0.998] 2163s
