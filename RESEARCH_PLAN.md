@@ -39,6 +39,7 @@ Each one is recorded here before the runs it concerns.
 5. **2026-12-26, after Stage 3.** Gate 3 is passed, but the price rule of Stage 2 failed there. So one diagnostic goes before Stage 4: Experiment 13 again with A's state replaced by its exact sum over slots (see "What to test next" in the README). Without it, a larger model would only add a second unexplained number. Stage 4 has not been started.
 6. **2026-12-27, asked for by the user.** Experiment 13 shows a shared coordinate frame, not meaning. Three tests follow, before any longer sweep.
    - **Experiment 14, leftover.** A crossed intervention: the leftover is removed from the state a student reads, from the state behind the code, or from both. Plain PCA was the proposed tool. A closed-form check says it will hurt, because some slot directions have less variance than the leftover has. So it stays as one arm, next to an exact sum and a projection learned from the sender's own labels.
+     The first grid needed over 4 hours. Cut before the results were tallied: 7 counts and not 13 (the rest only next to a price), and 3 counts for the PCA and random arms. No student is cut.
    - **Experiment 15, meaning.** The receiver's language model gets a private rule that the sender and the adapter never see. The answer needs both. The same receiver with its language model bypassed is the control.
    - **Experiment 16, different families.** Zero-shot swap, bridges afterwards, late refit and anchors first between language models of different architectures.
 

@@ -27,12 +27,13 @@ import lm_substrate as sub
 
 ROWS = sub.ROOT / "results" / "leftover.jsonl"
 COUNTS = (64, 80, 96, 112, 128, 160, 192, 256, 384, 512, 640, 768, 1024)
+FIRST = (64, 96, 128, 192, 256, 512, 1024)  # the others only next to the price
 OWN = 20_000  # each model's own labelled sentences, used by `probe` only
 TO_TEACHER = (
-    *((x, code) for code in ("full", "slots") for x in ("full", "half", "quarter")),
-    *(("slots", "full"), ("slots", "slots")),
-    *(("probe", "full"), ("probe", "probe"), ("pca", "full"), ("random", "full")),
+    *(("full", "full"), ("slots", "full"), ("full", "slots"), ("slots", "slots")),
+    *(("probe", "full"), ("probe", "probe"), ("half", "full"), ("quarter", "full")),
 )
+BLUNT = (("pca", "full"), ("random", "full"))  # controls, at three counts
 BETWEEN = (("probe", "probe"),)  # late refit between two students
 
 
@@ -113,9 +114,11 @@ def one(a: int, b: int, arm: str, code: str, count: int, size: int) -> None:
     save(row | hand.score(receiver, m, held))
 
 
-def jobs(seed: int) -> list[tuple]:
+def jobs(seed: int, blunt: bool = False) -> list[tuple]:
     pair = next(p for p in hand.SEED_PAIRS if seed in p)
     other = pair[1 - pair.index(seed)]
+    if blunt:
+        return [(seed, hand.TEACHER, *arm) for arm in BLUNT]
     return [(seed, hand.TEACHER, *arm) for arm in TO_TEACHER] + [
         (seed, other, *arm) for arm in BETWEEN
     ]
@@ -127,10 +130,11 @@ def key(r: dict) -> tuple:
 
 def curves(seed: int) -> None:
     done = {key(r) for r in rows()}
-    for job in jobs(seed):
-        for count in COUNTS:
-            if (*job, count, 2048) not in done:
-                one(*job, count, 2048)
+    plan = [(*job, n) for n in FIRST for job in jobs(seed)]
+    plan += [(*job, n) for n in (128, 512, 1024) for job in jobs(seed, blunt=True)]
+    for job in plan:
+        if (*job, 2048) not in done:
+            one(*job, 2048)
 
 
 def groups(size: int) -> dict:
