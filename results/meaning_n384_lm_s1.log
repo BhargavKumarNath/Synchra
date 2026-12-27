@@ -11,3 +11,4 @@ meaning_n384_lm s1 step 2000 loss 0.4039 exact 0.6074 slots [0.949, 0.846, 0.885
 meaning_n384_lm s1 step 2250 loss 0.3772 exact 0.6797 slots [0.961, 0.865, 0.912, 0.902] 2622s
 meaning_n384_lm s1 step 2500 loss 0.2409 exact 0.7109 slots [0.959, 0.883, 0.912, 0.918] 2855s
 meaning_n384_lm s1 step 2750 loss 0.2148 exact 0.7305 slots [0.969, 0.889, 0.924, 0.924] 3102s
+meaning_n384_lm s1 step 3000 loss 0.2512 exact 0.7285 slots [0.971, 0.887, 0.924, 0.924] 3426s

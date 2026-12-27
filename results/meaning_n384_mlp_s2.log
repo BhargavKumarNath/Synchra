@@ -1,0 +1,14 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights:   1%|▏         | 1/76 [00:00<00:15,  4.90it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 345.12it/s]
+meaning_n384_mlp s2 step 250 loss 1.4441 exact 0.0078 slots [0.256, 0.275, 0.236, 0.25] 14s
+meaning_n384_mlp s2 step 500 loss 1.6116 exact 0.0020 slots [0.244, 0.227, 0.225, 0.273] 27s
+meaning_n384_mlp s2 step 750 loss 1.5525 exact 0.0039 slots [0.26, 0.229, 0.238, 0.24] 40s
+meaning_n384_mlp s2 step 1000 loss 1.4863 exact 0.0039 slots [0.215, 0.238, 0.191, 0.213] 53s
+meaning_n384_mlp s2 step 1250 loss 1.4766 exact 0.0039 slots [0.268, 0.262, 0.277, 0.244] 66s
+meaning_n384_mlp s2 step 1500 loss 1.4267 exact 0.0039 slots [0.24, 0.234, 0.244, 0.246] 76s
+meaning_n384_mlp s2 step 1750 loss 1.4035 exact 0.0020 slots [0.266, 0.211, 0.271, 0.254] 88s
+meaning_n384_mlp s2 step 2000 loss 1.3941 exact 0.0059 slots [0.256, 0.246, 0.297, 0.27] 101s
+meaning_n384_mlp s2 step 2250 loss 1.3899 exact 0.0000 slots [0.24, 0.229, 0.25, 0.275] 112s
+meaning_n384_mlp s2 step 2500 loss 1.3899 exact 0.0020 slots [0.25, 0.205, 0.238, 0.264] 121s
+meaning_n384_mlp s2 step 2750 loss 1.3895 exact 0.0000 slots [0.23, 0.217, 0.242, 0.248] 131s
+meaning_n384_mlp s2 step 3000 loss 1.3881 exact 0.0000 slots [0.238, 0.23, 0.248, 0.242] 141s

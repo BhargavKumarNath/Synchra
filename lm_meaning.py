@@ -246,6 +246,8 @@ def swap(code: str, seed: int, brain: str) -> None:
         ("no message", own * 0),
         ("swap", codes(code, a)),
     ):
+        if kind in ("shuffled", "no message") and code != "n384":
+            continue
         causal = kind in ("own", "swap")
         row = {"kind": f"{kind} {code}", "brain": brain, "from": a, "to": b}
         save(row | {"count": count} | score(reasoner, m, held, causal))

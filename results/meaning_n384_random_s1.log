@@ -11,3 +11,4 @@ meaning_n384_random s1 step 2000 loss 2.4318 exact 0.0098 slots [0.201, 0.221, 0
 meaning_n384_random s1 step 2250 loss 2.4544 exact 0.0059 slots [0.219, 0.219, 0.189, 0.236] 2592s
 meaning_n384_random s1 step 2500 loss 2.4063 exact 0.0059 slots [0.227, 0.234, 0.213, 0.229] 2824s
 meaning_n384_random s1 step 2750 loss 2.4483 exact 0.0039 slots [0.225, 0.227, 0.211, 0.23] 3063s
+meaning_n384_random s1 step 3000 loss 2.4445 exact 0.0059 slots [0.234, 0.232, 0.215, 0.238] 3363s
