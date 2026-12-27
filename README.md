@@ -110,6 +110,13 @@ uv run lm_handoff.py swap --seed 1 --count 384  # scores one pair, both ways
 uv run anchor_plots.py                          # tables and plots for 7 to 9
 uv run anchor_rank.py                           # the counting bound
 uv run code_complexity.py                       # how simple the codes are
+
+# Experiments 14 to 16: resumable, 4 jobs at a time, about 10 hours in total on 4 cores
+uv run leftover.py curves --seed 1              # Experiment 14, seeds 1 to 7 without 3, then confirm
+uv run leftover.py report                       # Experiment 14, tables
+uv run lm_family.py cache --model distil        # Experiment 16, states of another family
+scripts/queue.sh < scripts/queue.txt            # Experiments 15 and 16, unfinished jobs
+uv run lm_plots.py                              # plots for Experiments 14 to 16
 ```
 
 | File | Purpose |
@@ -945,10 +952,11 @@ These are the papers in `research_papers/`. The comparisons are mine, not claims
 ## Limits of the whole project
 
 - **One seed pair per channel in Experiments 3 to 6.** Repeated draws vary which examples are paired, not how the pairs were trained.
-- **No meaning is involved.** Messages are random bits or simple rules, so these results show how codes align, not how meaning does.
+- **No meaning is involved in Experiments 1 to 14.** They show how codes align. Experiment 15 is the only one where the message has to act together with other text, and it needs one lookup.
 - **Messages are at most 20 bits,** and the largest toy sender has one hidden layer.
-- **Anchors are shared before training.** For models that are already trained, only the bridges of Experiments 3 to 5 and the late refit of Experiment 13 apply.
-- **The language model test shows decoding, not understanding.** A receiver without a language model does as well.
+- **Anchors are shared before training.** For models that are already trained, only the bridges of Experiments 3 to 5 and the late refits of Experiments 13 to 15 apply. The late refit with the clean-up is the best of them.
+- **A language model is never necessary here.** A receiver without one does as well in Experiment 13, and a small trained attention head nearly as well in Experiment 15.
+- **The clean-up needs labels.** Someone must say what the facts are (Experiment 14).
 - **The price rule has one language model condition,** and it failed there. The toy conditions that support it were easy: one constant gets 11 of 14.
 
 ## What to test next
