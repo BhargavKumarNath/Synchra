@@ -37,6 +37,10 @@ Each one is recorded here before the runs it concerns.
    - Count 384 is added for the weakest pair first, because 256 missed 99% there by 0.75 points and 384 is the registered limit.
    - "Same compute": the alignment stage takes seconds, less than 1% of a training, so the zero-shot swap gets no extra task steps to make up for it.
 5. **2026-12-26, after Stage 3.** Gate 3 is passed, but the price rule of Stage 2 failed there. So one diagnostic goes before Stage 4: Experiment 13 again with A's state replaced by its exact sum over slots (see "What to test next" in the README). Without it, a larger model would only add a second unexplained number. Stage 4 has not been started.
+6. **2026-12-27, asked for by the user.** Experiment 13 shows a shared coordinate frame, not meaning. Three tests follow, before any longer sweep.
+   - **Experiment 14, leftover.** A crossed intervention: the leftover is removed from the state a student reads, from the state behind the code, or from both. Plain PCA was the proposed tool. A closed-form check says it will hurt, because some slot directions have less variance than the leftover has. So it stays as one arm, next to an exact sum and a projection learned from the sender's own labels.
+   - **Experiment 15, meaning.** The receiver's language model gets a private rule that the sender and the adapter never see. The answer needs both. The same receiver with its language model bypassed is the control.
+   - **Experiment 16, different families.** Zero-shot swap, bridges afterwards, late refit and anchors first between language models of different architectures.
 
 ## Stage 0: make the baseline solid
 

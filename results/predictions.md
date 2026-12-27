@@ -101,3 +101,15 @@ At 8 and 12 bits the smallest counts on the grid (24 and 48) already work, so my
 At 256, seed 1 to seed 2 scores 98.25%, below 99%. So the bet of 256 is wrong, whatever seeds 6 and 7 do. The limit fixed earlier between "partly" and "does not carry over" is 384, so 384 decides.
 - Seeds 1 and 2 run first. If either direction misses 99%, the price is above 384 and the verdict is "does not carry over". If both pass, the other two pairs run as well.
 - My bet: seed 1 to seed 2 passes narrowly, between 99.0% and 99.5%. I give it 60%.
+
+## Added 2026-12-27, before any student was trained in Experiment 14 (the leftover)
+
+Question: does the part of the state that is not a sum over slots set the price of the anchors stage (1,024 in Experiment 13)? One variable per arm: the state a student reads, or the state behind the code it copies. Same 6 students, same 3,000 alignment steps. Price: 99% in all 6 students, and at every larger count.
+
+Seen before writing this: a closed-form estimate (kernel regression, no student) on seeds 1, 4 and 6. It gave about 96 when both ends are exact sums, 96 to 128 when only the reading end is, about 1,024 when only the code is, and it was worse than doing nothing for PCA. It also put the learned projection near 192. One trained student (seed 1, learned projection at both ends, 128 sentences) was tried to time the code: 96.2%.
+- Exact sums at both ends: 96. Reading end only: 128. Code end only: 512.
+- The leftover shrunk to a half and a quarter in amplitude, code untouched: 512 and 256.
+- Learned projection (own labels only, so usable in practice): 192 at both ends, 256 with the code untouched. Between two finished students (late refit), both ends cleaned: 192, against more than 1,024 without.
+- PCA to 60 directions: never reaches 99%. Equal energy removed at random: 1,024 or more, no help.
+- The leftover explains the miss if exact sums at both ends need 128 or fewer. It does not if they need more than 192.
+- The fix is practical if the learned projection needs 256 or fewer.

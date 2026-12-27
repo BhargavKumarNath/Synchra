@@ -1,0 +1,202 @@
+"""Experiment 14: does the leftover in the state set the price of a shared code?
+
+A state is a sum of one vector per slot value, plus a leftover (2 to 3% of the energy).
+Two interventions, crossed: on the state the student reads, and on the state behind
+the code it must copy. Only the anchors stage runs, as in "anchors only" and "late
+refit" of Experiment 13. Nothing else changes.
+
+  full     the state as it is            slots   the exact sum (needs the true facts)
+  half, quarter   the leftover shrunk    probe   a linear map learned from own labels
+  pca      the 60 largest directions     random  equal energy removed at random
+
+uv run leftover.py curves --seed 1    # all arms, 2,048 held-out messages, resumable
+uv run leftover.py confirm --seed 1   # all 8,192, at the counts that set the price
+uv run leftover.py report
+"""
+
+import argparse
+import functools
+import json
+import statistics as st
+
+import torch
+import torch.nn.functional as F
+
+import lm_handoff as hand
+import lm_substrate as sub
+
+ROWS = sub.ROOT / "results" / "leftover.jsonl"
+COUNTS = (64, 80, 96, 112, 128, 160, 192, 256, 384, 512, 640, 768, 1024)
+OWN = 20_000  # each model's own labelled sentences, used by `probe` only
+TO_TEACHER = (
+    *((x, code) for code in ("full", "slots") for x in ("full", "half", "quarter")),
+    *(("slots", "full"), ("slots", "slots")),
+    *(("probe", "full"), ("probe", "probe"), ("pca", "full"), ("random", "full")),
+)
+BETWEEN = (("probe", "probe"),)  # late refit between two students
+
+
+def design() -> torch.Tensor:
+    slots = F.one_hot(sub.slot_ids(torch.arange(65536)), 16).flatten(1)
+    return torch.cat([slots, torch.ones(65536, 1)], dim=1).double()
+
+
+@functools.lru_cache(maxsize=16)
+def state(seed: int, arm: str) -> torch.Tensor:
+    """What the sender adapter reads, after the intervention, for every message."""
+    h, own = hand.inputs(seed), sub.split()[0]
+    if arm == "full":
+        return h
+    if arm == "pca":
+        top = torch.linalg.eigh(torch.cov(h[own].T))[1][:, -60:]
+        return h @ top @ top.T
+    y = design()
+    if arm == "probe":  # h -> guessed slots -> their vectors, one linear map of h
+        own = own[:OWN]
+        x = torch.cat([h, torch.ones(65536, 1)], dim=1).double()
+        gram = x[own].T @ x[own] + 1e-3 * OWN * torch.eye(513, dtype=torch.float64)
+        guess = x @ torch.linalg.solve(gram, x[own].T @ y[own])
+    vectors = torch.linalg.pinv(y[own].T @ y[own]) @ (y[own].T @ h[own].double())
+    if arm == "probe":
+        return (guess @ vectors).float()
+    exact = (y @ vectors).float()
+    if arm == "random":  # as many random directions as hold the leftover's energy
+        q = torch.linalg.qr(
+            torch.randn(512, 512, generator=torch.Generator().manual_seed(seed))
+        )[0]
+        share = (h @ q)[own].square().sum(dim=0)
+        out = share.cumsum(0) <= (h - exact)[own].square().sum()
+        return h - h @ q[:, out] @ q[:, out].T
+    return exact + {"slots": 0.0, "quarter": 0.25, "half": 0.5}[arm] * (h - exact)
+
+
+@functools.lru_cache(maxsize=16)
+def leftover(seed: int, arm: str) -> float:
+    """Share of this state's energy that is not a sum of one vector per slot value."""
+    y, h = design(), state(seed, arm).double()
+    own, held = sub.split()
+    vectors = torch.linalg.pinv(y[own].T @ y[own]) @ (y[own].T @ h[own])
+    left = (h - y @ vectors)[held].square().sum()
+    return (left / h[held].square().sum()).item()
+
+
+def rows() -> list[dict]:
+    if not ROWS.exists():
+        return []
+    return [json.loads(line) for line in ROWS.read_text().splitlines()]
+
+
+def save(row: dict) -> None:
+    with ROWS.open("a") as f:
+        f.write(json.dumps(row) + "\n")
+    print(row, flush=True)
+
+
+@functools.lru_cache(maxsize=2)
+def target(seed: int):
+    return hand.load_pair("base", seed)
+
+
+def one(a: int, b: int, arm: str, code: str, count: int, size: int) -> None:
+    """Student a copies b's code from count sentences. b's receiver reads it."""
+    sender_b, receiver = target(b)
+    held, ids = sub.split()[1][:size], hand.anchor_ids(count)
+    with torch.no_grad():
+        goal = sender_b(state(b, code)[ids])
+    torch.manual_seed(a)
+    student, h = hand.Sender(), state(a, arm)
+    hand.fit_sender(student, h[ids], goal, hand.ALIGN_STEPS)
+    with torch.no_grad():
+        m = student(h[held])
+    row = {"from": a, "to": b, "state": arm, "code": code, "count": count, "held": size}
+    row["leftover"] = leftover(a, arm)
+    save(row | hand.score(receiver, m, held))
+
+
+def jobs(seed: int) -> list[tuple]:
+    pair = next(p for p in hand.SEED_PAIRS if seed in p)
+    other = pair[1 - pair.index(seed)]
+    return [(seed, hand.TEACHER, *arm) for arm in TO_TEACHER] + [
+        (seed, other, *arm) for arm in BETWEEN
+    ]
+
+
+def key(r: dict) -> tuple:
+    return r["from"], r["to"], r["state"], r["code"], r["count"], r["held"]
+
+
+def curves(seed: int) -> None:
+    done = {key(r) for r in rows()}
+    for job in jobs(seed):
+        for count in COUNTS:
+            if (*job, count, 2048) not in done:
+                one(*job, count, 2048)
+
+
+def groups(size: int) -> dict:
+    out: dict = {}
+    for r in rows():
+        if r["held"] == size and r["count"]:
+            where = "teacher" if r["to"] == hand.TEACHER else "each other"
+            by = out.setdefault((where, r["state"], r["code"]), {})
+            by.setdefault(r["count"], {})[r["from"]] = r["exact"]
+    return out
+
+
+def price(by_count: dict, target: float = 0.99) -> int | None:
+    """Smallest count where all 6 scores reach 99%, and do so at all larger ones."""
+    needed = None
+    for n in sorted(by_count, reverse=True):
+        if len(by_count[n]) < 6 or min(by_count[n].values()) < target:
+            break
+        needed = n
+    return needed
+
+
+def confirm(seed: int) -> None:
+    """All held-out messages at the price seen on 2,048, and one count to each side."""
+    done, found = {key(r) for r in rows()}, groups(2048)
+    if seed in hand.students():
+        for a, b, arm, code in jobs(seed):
+            where = "teacher" if b == hand.TEACHER else "each other"
+            first = price(found[where, arm, code])
+            at = COUNTS.index(first) if first else len(COUNTS) - 1
+            for count in COUNTS[max(at - 1, 0) : at + 2]:
+                if (a, b, arm, code, count, 8192) not in done:
+                    one(a, b, arm, code, count, 8192)
+    held = sub.split()[1]
+    for code in ("full", "slots", "probe"):  # can the owner still read its own code?
+        if (seed, seed, code, code, 0, 8192) in done:
+            continue
+        sender, receiver = target(seed)
+        with torch.no_grad():
+            m = sender(state(seed, code)[held])
+        row = {"from": seed, "to": seed, "state": code, "code": code}
+        row |= {"count": 0, "held": 8192, "leftover": leftover(seed, code)}
+        save(row | hand.score(receiver, m, held))
+
+
+def report() -> None:
+    small, large = groups(2048), groups(8192)
+    for name, by_count in small.items():
+        strict = {n: large.get(name, {}).get(n, v) for n, v in by_count.items()}
+        print(f"\n{name} price {price(by_count)}, with all 8,192: {price(strict)}")
+        for n, v in sorted(strict.items()):
+            mark = "*" if n in large.get(name, {}) else " "
+            v = v.values()
+            print(f"  {n:5d}{mark} {st.median(v):8.2%} ({min(v):.2%})  n={len(v)}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("what", choices=["curves", "confirm", "report"])
+    parser.add_argument("--seed", type=int, default=hand.TEACHER)
+    args = parser.parse_args()
+    if args.what == "report":
+        report()
+    else:
+        {"curves": curves, "confirm": confirm}[args.what](args.seed)
+
+
+if __name__ == "__main__":
+    main()
