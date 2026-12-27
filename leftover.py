@@ -42,6 +42,20 @@ def design() -> torch.Tensor:
     return torch.cat([slots, torch.ones(65536, 1)], dim=1).double()
 
 
+def clean(h: torch.Tensor) -> torch.Tensor:
+    """The learned clean-up: h -> guessed slots -> their vectors, one linear map of h.
+
+    It is fitted on a model's own labelled sentences. Nothing is shared.
+    """
+    own, y = sub.split()[0][:OWN], design()
+    x = torch.cat([h, torch.ones(65536, 1)], dim=1).double()
+    gram = x[own].T @ x[own]
+    gram += 1e-3 * OWN * torch.eye(len(gram), dtype=torch.float64)
+    guess = x @ torch.linalg.solve(gram, x[own].T @ y[own])
+    vectors = torch.linalg.pinv(y[own].T @ y[own]) @ (y[own].T @ h[own].double())
+    return (guess @ vectors).float()
+
+
 def state(seed: int, arm: str) -> torch.Tensor:
     """What the sender adapter reads, after the intervention, for every message."""
     h, own = hand.inputs(seed), sub.split()[0]
@@ -50,15 +64,10 @@ def state(seed: int, arm: str) -> torch.Tensor:
     if arm == "pca":
         top = torch.linalg.eigh(torch.cov(h[own].T))[1][:, -60:]
         return h @ top @ top.T
-    y = design()
-    if arm == "probe":  # h -> guessed slots -> their vectors, one linear map of h
-        own = own[:OWN]
-        x = torch.cat([h, torch.ones(65536, 1)], dim=1).double()
-        gram = x[own].T @ x[own] + 1e-3 * OWN * torch.eye(513, dtype=torch.float64)
-        guess = x @ torch.linalg.solve(gram, x[own].T @ y[own])
-    vectors = torch.linalg.pinv(y[own].T @ y[own]) @ (y[own].T @ h[own].double())
     if arm == "probe":
-        return (guess @ vectors).float()
+        return clean(h)
+    y = design()
+    vectors = torch.linalg.pinv(y[own].T @ y[own]) @ (y[own].T @ h[own].double())
     exact = (y @ vectors).float()
     if arm == "random":  # as many random directions as hold the leftover's energy
         q = torch.linalg.qr(

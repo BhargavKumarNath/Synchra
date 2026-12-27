@@ -150,3 +150,9 @@ Seen before writing this: a linear probe reads all 4 facts from distilgpt2's mid
 Seen: the trained MLP without a language model ends at the guess level, 25%, in all runs. I had predicted 45%. That may only mean that this stand-in is weak. So a stronger one is added, after seeing that result: one trained attention head over the 4 lines, no language model, made for looking things up. Same 3,000 steps, 384 anchors, seeds 2, 5 and 7. It is not part of the gate.
 - It does the job: 90% or more. Then the language model does the work in this receiver, but is not necessary for the task.
 - If it stays below 60%, the task is hard without a language model.
+
+## Added 2026-12-27, one more method for Experiment 16, before any score between two families
+
+Experiments 14 and 15 show that the late refit with the clean-up is the best way for finished models to agree. So it is added next to the others. Seen before writing this: only the training logs of GPT-2 students up to step 1,250. Their own score climbs slower than Pythia's, with one weak slot (the colour).
+- Cleaned late refit at 128: within 3 points of the receiver's own score in the median, and at least as good as anchors first at 128.
+- The clean-up is one linear map, so it works as well on GPT-2 and SmolLM2 as on Pythia.

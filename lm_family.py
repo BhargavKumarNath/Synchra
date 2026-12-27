@@ -23,6 +23,7 @@ from torch import nn
 from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 from transformers.pytorch_utils import Conv1D
 
+import leftover
 import lm_handoff as hand
 import lm_substrate as sub
 
@@ -248,6 +249,16 @@ class Side:
             self.receiver.net.load_state_dict(state["receiver"])
         with torch.no_grad():
             self.code = sender.eval()(self.h)
+        self.sender = sender
+
+    @functools.cached_property
+    def clean(self) -> torch.Tensor:
+        return leftover.clean(self.h)
+
+    @functools.cached_property
+    def clean_code(self) -> torch.Tensor:
+        with torch.no_grad():
+            return self.sender(self.clean)
 
 
 def swap(models: list[str], seed: int, size: int) -> None:
@@ -288,14 +299,24 @@ def swap(models: list[str], seed: int, size: int) -> None:
                         n,
                     )
                 test("late refit", lambda a=a, b=b, ids=ids: refit(a, b, ids, seed), n)
+                test(
+                    "late refit cleaned",
+                    lambda a=a, b=b, ids=ids: refit(a, b, ids, seed, cleaned=True),
+                    n,
+                )
 
 
-def refit(a: Side, b: Side, ids: torch.Tensor, seed: int) -> torch.Tensor:
+def refit(a: Side, b: Side, ids: torch.Tensor, seed: int, cleaned: bool = False):
+    """A new sender for a copies b's finished code from the shared sentences.
+
+    cleaned: both sides first apply their own clean-up (Experiment 14).
+    """
     torch.manual_seed(seed)
     sender = hand.Sender(a.h.shape[1])
-    hand.fit_sender(sender, a.h[ids], b.code[ids], hand.ALIGN_STEPS, decay=True)
+    h, goal = (a.clean, b.clean_code) if cleaned else (a.h, b.code)
+    hand.fit_sender(sender, h[ids], goal[ids], hand.ALIGN_STEPS, decay=True)
     with torch.no_grad():
-        return sender(a.h)
+        return sender(h)
 
 
 def main() -> None:
