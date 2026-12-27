@@ -6,3 +6,5 @@ family_distil_n128 s1 step 750 loss 0.1557 exact 0.8906 slots [0.99, 0.916, 0.98
 family_distil_n128 s1 step 1000 loss 0.1109 exact 0.9121 slots [0.99, 0.947, 0.979, 0.994] 1283s
 family_distil_n128 s1 step 1250 loss 0.1182 exact 0.9004 slots [0.994, 0.936, 0.969, 0.996] 1725s
 family_distil_n128 s1 step 1500 loss 0.0467 exact 0.9805 slots [0.998, 0.986, 0.996, 1.0] 2079s
+family_distil_n128 s1 step 1750 loss 0.0349 exact 0.9746 slots [0.998, 0.98, 0.998, 0.998] 2454s
+family_distil_n128 s1 step 2000 loss 0.0270 exact 0.9922 slots [1.0, 0.994, 0.998, 1.0] 2827s

@@ -242,7 +242,10 @@ class Side:
             sender, self.receiver = hand.load_pair(tag, seed)
             self.h = hand.inputs(seed)
         else:
-            self.h, state = inputs(model), torch.load(path(model, seed, count))
+            self.h = inputs(model)
+            if not path(model, seed, count).exists():
+                return  # can still learn another side's code, but has none of its own
+            state = torch.load(path(model, seed, count))
             sender = hand.Sender(self.h.shape[1])
             sender.load_state_dict(state["sender"])
             self.receiver = Receiver(model).requires_grad_(False)
@@ -306,6 +309,19 @@ def swap(models: list[str], seed: int, size: int) -> None:
                 )
 
 
+def send(model: str, partner: str, seed: int, size: int) -> None:
+    """The late refits with this family as sender. It needs no training for that."""
+    held, done = sub.split()[1][:size], finished()
+    a, b = Side(model, seed, 0), Side(partner, seed, 0)
+    for n in COUNTS:
+        for kind in ("late refit", "late refit cleaned"):
+            if (kind, a.name, b.name, n) not in done:
+                m = refit(a, b, hand.anchor_ids(n), seed, cleaned="cleaned" in kind)
+                row = {"kind": kind, "from": a.name, "to": b.name, "count": n}
+                row["held"] = size
+                save(row | hand.score(b.receiver, m[held], held))
+
+
 def refit(a: Side, b: Side, ids: torch.Tensor, seed: int, cleaned: bool = False):
     """A new sender for a copies b's finished code from the shared sentences.
 
@@ -321,7 +337,7 @@ def refit(a: Side, b: Side, ids: torch.Tensor, seed: int, cleaned: bool = False)
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("what", choices=["cache", "train", "swap"])
+    parser.add_argument("what", choices=["cache", "train", "swap", "send"])
     parser.add_argument("--model", choices=list(FOLDER))
     parser.add_argument("--partner", default="pythia")
     parser.add_argument("--seed", type=int, default=1)
@@ -333,6 +349,8 @@ def main() -> None:
             cache(args.model)
         case "train":
             train(args.model, args.seed, args.count)
+        case "send":
+            send(args.model, args.partner, args.seed, args.held)
         case "swap":
             swap([args.partner, args.model], args.seed, args.held)
 
