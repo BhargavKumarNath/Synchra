@@ -192,6 +192,12 @@ def confirm(seed: int) -> None:
         save(row | hand.score(receiver, m, held))
 
 
+def strict_price(where: str, arm: str, code: str) -> int | None:
+    """The price with all 8,192 messages, at the counts where they were scored."""
+    seen, large = groups(2048), groups(8192).get((where, arm, code), {})
+    return price({**seen.get((where, arm, code), {}), **large})
+
+
 def report() -> None:
     small, large = groups(2048), groups(8192)
     for name, by_count in small.items():

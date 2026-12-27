@@ -132,3 +132,15 @@ Gate, "meaning": passed if (a) the own score is 90% or more in all 6, (b) random
 The first run found a flaw in the alignment stage: Adam at a constant rate sometimes jumps in its last steps, although the fit was nearly perfect before (error 0.0001, then 0.05). Exact sums at both ends gave 100% at 96 and 128 and 97.8% at 192. All arms run again with a rate that falls to 0 over the second half. The old rows stay in `results/leftover.jsonl`, without a `rate`. The late refit without any cleaning is added, so that both late refits use the same recipe.
 - Seen in the first run: exact sums on the reading end only: 128. Learned projection with the code untouched: 256. No intervention: 1,024. PCA: 85% at most.
 - Now: exact sums at both ends 96. No intervention 512 or 1,024, the others within one grid step of the first run. Late refit between finished students: 1,024 without cleaning, 192 with.
+
+## Added 2026-12-27, before any student of another family was trained (Experiment 16)
+
+Question: does the recipe need two models that are alike? The one variable is the family of one side: distilgpt2 (GPT-2 architecture) and SmolLM2-135M (Llama architecture, 30 layers), each with its own tokenizer and training text. Same teacher (Pythia-70m seed 3), same sentences, same 8 floats. The Pythia side is the finished students of Experiment 13 (seeds 1, 4 and 6), not trained again. Three seeds, both directions, so 6 scores per family. A new family has one checkpoint, so its seeds change the adapters only.
+
+Seen before writing this: a linear probe reads all 4 facts from distilgpt2's middle layer at 100%.
+- Own receiver: 99% or more for both families.
+- Zero-shot swap: below 0.1%.
+- Anchors first at 384: median 99% or more and worst 98% or more with distilgpt2, median 98% or more with SmolLM2. At 128: median between 93% and 99%.
+- MLP bridge at 384: below 3%. Late refit at 128: 60 to 85%, at 384: 97 to 99.5%.
+- Gate: at 128 and at 384, anchors first beats the MLP bridge and the late refit in every direction for all 3 seeds, and at 384 every direction reaches 98%. If only the bridge is beaten, I will say that sharing before training has no advantage across families.
+- If time runs out, SmolLM2 loses count 128 first and never a seed.

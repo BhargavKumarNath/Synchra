@@ -1,0 +1,211 @@
+"""Plots for Experiments 13 to 16, from the rows in results/.
+
+uv run lm_plots.py            # every plot whose data exists
+"""
+
+import json
+import statistics as st
+from collections import defaultdict
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+import leftover
+from anchor_plots import GRID, HUES, INK, MUTED
+from lm_substrate import ROOT
+
+OUT = ROOT / "results"
+
+
+def load(name: str) -> list[dict]:
+    file = OUT / name
+    return (
+        [json.loads(x) for x in file.read_text().splitlines()] if file.exists() else []
+    )
+
+
+def axes(count: int, size=(9.6, 4.2)):
+    fig, axs = plt.subplots(1, count, figsize=size, squeeze=False)
+    for ax in axs[0]:
+        ax.grid(color=GRID, linewidth=0.8)
+        ax.set_axisbelow(True)
+        ax.tick_params(colors=MUTED, labelsize=9)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+        for side in ("left", "bottom"):
+            ax.spines[side].set_color(MUTED)
+    return fig, axs[0]
+
+
+def anchors_axis(ax, ticks) -> None:
+    ax.set_xscale("log", base=2)
+    ax.set_xticks(ticks, [f"{t:,}" for t in ticks])
+    ax.minorticks_off()
+    ax.set_xlabel("Shared sentences", color=INK)
+
+
+def curve(ax, by_count: dict, label: str, color: str, marker="o", style="-") -> None:
+    """Median of the directions, with a band from the worst to the best."""
+    xs = sorted(by_count)
+    ys = [[100 * v for v in by_count[x]] for x in xs]
+    ax.plot(xs, [st.median(y) for y in ys], style, color=color, marker=marker, ms=5)
+    ax.fill_between(
+        xs, [min(y) for y in ys], [max(y) for y in ys], color=color, alpha=0.14, lw=0
+    )
+    ax.plot([], [], style, color=color, marker=marker, ms=5, label=label)
+
+
+def finish(fig, name: str) -> None:
+    fig.tight_layout()
+    fig.savefig(OUT / name, dpi=160)
+    print(name)
+
+
+def plot_leftover() -> None:
+    small, energy = leftover.groups(2048), defaultdict(list)
+    for r in leftover.rows():
+        energy[r["state"]].append(100 * r["leftover"])
+    fig, (left, right) = axes(2)
+    arms = [
+        (("slots", "slots"), "removed from both ends", HUES[2], "^"),
+        (("slots", "full"), "removed from the reading end", HUES[0], "o"),
+        (("probe", "full"), "learned clean-up, reading end", "#8e5bd6", "D"),
+        (("full", "slots"), "removed from the code only", HUES[1], "s"),
+        (("full", "full"), "nothing removed", INK, "o"),
+        (("pca", "full"), "PCA, 60 directions", MUTED, "v"),
+    ]
+    for (state, code), label, color, mark in arms:
+        by = small.get(("teacher", state, code))
+        if by:
+            curve(
+                left, {n: list(v.values()) for n, v in by.items()}, label, color, mark
+            )
+    anchors_axis(left, (64, 128, 256, 512, 1024))
+    left.axhline(99, color=MUTED, lw=0.8, ls=":")
+    left.set_ylabel("All 4 facts right (%)", color=INK)
+    left.set_title("Agreement stage alone, read by the teacher", fontsize=10, color=INK)
+    left.legend(fontsize=8, frameon=False, loc="lower right")
+
+    for code, label, color, mark in (
+        ("full", "code as it is", HUES[0], "o"),
+        ("slots", "code without leftover", HUES[2], "^"),
+    ):
+        points = []
+        for state in ("slots", "quarter", "half", "full"):
+            needed = leftover.strict_price("teacher", state, code)
+            if needed:
+                points.append((st.median(energy[state]), needed))
+        if len(points) > 1:
+            right.plot(
+                *zip(*points, strict=True), color=color, marker=mark, label=label
+            )
+    clean = leftover.strict_price("teacher", "probe", "full")
+    if clean:
+        x = st.median(energy["probe"])
+        right.plot([x], [clean], "D", color="#8e5bd6", label="learned clean-up")
+    right.set_yscale("log", base=2)
+    right.set_yticks((64, 128, 256, 512, 1024), ("64", "128", "256", "512", "1,024"))
+    right.minorticks_off()
+    right.set_xlabel("Leftover in the state (% of its energy)", color=INK)
+    right.set_ylabel("Shared sentences for 99% in all 6", color=INK)
+    right.set_title("The price against the leftover", fontsize=10, color=INK)
+    right.legend(fontsize=8, frameon=False, loc="lower right")
+    finish(fig, "leftover.png")
+
+
+def plot_meaning() -> None:
+    rows = load("lm_meaning.jsonl")
+    by: dict = defaultdict(lambda: defaultdict(list))
+    cells: dict = defaultdict(list)
+    for r in rows:
+        kind = (
+            r["kind"].split(" ")[0] if r["kind"].startswith(("swap", "own")) else None
+        )
+        if r["kind"].startswith(("shuffled", "no message")):
+            continue
+        by[(kind or r["kind"], r["brain"])][r["count"]].append(r["one"])
+        if kind and r["brain"] == "lm" and r["count"] == 384:
+            cells[kind].append(r["cells"])
+    fig, (left, right) = axes(2)
+    ticks = (64, 128, 256, 512, 1024)
+    for key, label, color, mark, style in (
+        (("swap", "lm"), "anchors first, frozen LM", HUES[0], "o", "-"),
+        (("late refit cleaned", "lm"), "late refit, cleaned", HUES[2], "^", "-"),
+        (("late refit", "lm"), "late refit", HUES[1], "s", "-"),
+        (("bridge mlp", "lm"), "MLP bridge", MUTED, "v", "-"),
+        (("swap", "mlp"), "no LM, trained MLP instead", "#8e5bd6", "D", "--"),
+        (("swap", "sum"), "no LM, linear readout", "#c2417a", "P", "--"),
+        (("swap", "random"), "LM with random weights", INK, "X", "--"),
+    ):
+        points = {n: v for n, v in by.get(key, {}).items() if n}
+        if points:
+            curve(left, points, label, color, mark, style)
+    anchors_axis(left, ticks)
+    left.axhline(25, color=MUTED, lw=0.8, ls=":")
+    left.text(64, 26, "guess from the table", fontsize=8, color=MUTED)
+    left.set_ylim(0, 101)
+    left.set_ylabel("Questions answered right (%)", color=INK)
+    left.set_title("Message + private rule, between strangers", fontsize=10, color=INK)
+    left.legend(fontsize=8, frameon=False, loc="center right")
+    names = ("nothing\nchanged", "rule\nflipped", "message\nchanged", "both")
+    for i, (kind, label, color) in enumerate(
+        (("own", "own sender", MUTED), ("swap", "stranger, 384 sentences", HUES[0]))
+    ):
+        if cells[kind]:
+            ys = [[100 * c[k] for c in cells[kind]] for k in range(4)]
+            xs = [k + 0.36 * (i - 0.5) for k in range(4)]
+            right.bar(xs, [st.median(y) for y in ys], 0.34, color=color, label=label)
+            for x, y in zip(xs, ys, strict=True):
+                right.plot([x] * len(y), y, "o", color=INK, ms=2.5)
+    right.set_xticks(range(4), names)
+    right.set_ylim(0, 101)
+    right.axhline(25, color=MUTED, lw=0.8, ls=":")
+    right.set_ylabel("Follows the cause (%)", color=INK)
+    right.set_title("The 2 x 2 intervention", fontsize=10, color=INK)
+    right.legend(fontsize=8, frameon=False, loc="lower right")
+    finish(fig, "meaning.png")
+
+
+def plot_family() -> None:
+    old, new = load("lm_handoff.jsonl"), load("lm_family.jsonl")
+    panels: dict = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
+    for r in old:
+        panels["Pythia with Pythia (Exp. 13)"][r["kind"]][r["count"]].append(r["exact"])
+    names = {"pythia": "Pythia", "distil": "GPT-2", "smol": "Llama type"}
+    for r in new:
+        if "from" in r:
+            pair = sorted(
+                {r["from"].rstrip("0123456789"), r["to"].rstrip("0123456789")}
+            )
+            title = " with ".join(names[p] for p in reversed(pair))
+            panels[title][r["kind"]][r["count"]].append(r["exact"])
+    fig, axs = axes(len(panels), (4.6 * len(panels), 4.2))
+    for ax, (title, kinds) in zip(axs, panels.items(), strict=True):
+        zero = st.median(kinds["zero-shot swap"][0]) if kinds["zero-shot swap"] else 0
+        ax.axhline(100 * zero, color=INK, lw=1.2, ls="--", label="zero-shot swap")
+        for kind, label, color, mark in (
+            ("anchors first", "anchors first", HUES[0], "o"),
+            ("late refit", "late refit", HUES[1], "s"),
+            ("bridge mlp", "MLP bridge", HUES[2], "^"),
+            ("bridge linear", "linear bridge", MUTED, "v"),
+        ):
+            points = {n: v for n, v in kinds[kind].items() if 64 <= n <= 1024}
+            if points:
+                full = max(len(v) for v in points.values())
+                points = {n: v for n, v in points.items() if len(v) == full}
+                curve(ax, points, label, color, mark)
+        anchors_axis(ax, (64, 128, 256, 512, 1024))
+        ax.set_ylim(-3, 102)
+        ax.set_title(title, fontsize=10, color=INK)
+        ax.set_ylabel("All 4 facts right (%)", color=INK)
+    axs[0].legend(fontsize=8, frameon=False, loc="center right")
+    finish(fig, "family.png")
+
+
+if __name__ == "__main__":
+    plot_leftover()
+    if (OUT / "lm_meaning.jsonl").exists():
+        plot_meaning()
+    plot_family()

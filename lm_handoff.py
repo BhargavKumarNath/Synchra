@@ -54,9 +54,9 @@ def inputs(seed: int) -> torch.Tensor:
 class Sender(nn.Module):
     """The linear adapter: 513 weights per channel float."""
 
-    def __init__(self) -> None:
+    def __init__(self, size: int = 512) -> None:
         super().__init__()
-        self.linear = nn.Linear(512, WIDTH)
+        self.linear = nn.Linear(size, WIDTH)
 
     def forward(self, h: torch.Tensor) -> torch.Tensor:
         m = torch.tanh(self.linear(h))
@@ -149,6 +149,22 @@ class FastForward:
         return kept if keep else self.final(x)
 
 
+def layout(lengths: list[int]) -> tuple[torch.Tensor, torch.Tensor, list[int]]:
+    """(mask, positions, last token of each question) for all questions in one pass."""
+    size = SOFT + sum(lengths)
+    allowed = torch.zeros(size, size, dtype=torch.bool)
+    allowed[:, :SOFT] = True
+    place, last, start = list(range(SOFT)), [], SOFT
+    for n in lengths:
+        allowed[start : start + n, start : start + n] = True
+        place += range(SOFT, SOFT + n)
+        start += n
+        last.append(start - 1)
+    allowed &= torch.ones(size, size, dtype=torch.bool).tril()
+    mask = torch.zeros(1, 1, size, size).masked_fill(~allowed, -1e9)
+    return mask, torch.tensor(place)[None], last
+
+
 class Receiver(nn.Module):
     """m -> soft prompt -> frozen LM -> 16 logits for each of the 4 slots.
 
@@ -181,18 +197,7 @@ class Receiver(nn.Module):
         self.answers = lm.get_output_embeddings().weight[
             sub.value_tokens()
         ]  # (4, 16, 512)
-        size = SOFT + len(self.questions)
-        allowed = torch.zeros(size, size, dtype=torch.bool)
-        allowed[:, :SOFT] = True
-        place, last, start = list(range(SOFT)), [], SOFT
-        for q in asked:
-            allowed[start : start + len(q), start : start + len(q)] = True
-            place += range(SOFT, SOFT + len(q))
-            start += len(q)
-            last.append(start - 1)
-        allowed &= torch.ones(size, size, dtype=torch.bool).tril()
-        self.mask = torch.zeros(1, 1, size, size).masked_fill(~allowed, -1e9)
-        self.place, self.last = torch.tensor(place)[None], last
+        self.mask, self.place, self.last = layout([len(q) for q in asked])
         self.fast = FastForward(lm.gpt_neox, self.place, self.mask)
 
     def forward(self, m: torch.Tensor) -> torch.Tensor:

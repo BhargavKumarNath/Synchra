@@ -469,3 +469,8 @@ warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be remo
 {'from': 6, 'to': 3, 'state': 'quarter', 'code': 'full', 'count': 1024, 'held': 2048, 'leftover': 0.0011975386720125241, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
 {'from': 6, 'to': 7, 'state': 'probe', 'code': 'probe', 'count': 1024, 'held': 2048, 'leftover': 0.0014178904176694227, 'exact': 1.0, 'slots': [1.0, 1.0, 1.0, 1.0]}
 {'from': 6, 'to': 3, 'state': 'pca', 'code': 'full', 'count': 128, 'held': 2048, 'leftover': 0.011065705309894185, 'exact': 0.64404296875, 'slots': [0.8681640625, 0.77001953125, 0.95947265625, 0.97314453125]}
+{'from': 6, 'to': 3, 'state': 'random', 'code': 'full', 'count': 128, 'held': 2048, 'leftover': 0.018847504176663542, 'exact': 0.79296875, 'slots': [0.96044921875, 0.86962890625, 0.96435546875, 0.984375]}
+{'from': 6, 'to': 3, 'state': 'pca', 'code': 'full', 'count': 512, 'held': 2048, 'leftover': 0.011065705309894185, 'exact': 0.8837890625, 'slots': [0.96240234375, 0.92431640625, 0.9833984375, 0.99951171875]}
+{'from': 6, 'to': 3, 'state': 'random', 'code': 'full', 'count': 512, 'held': 2048, 'leftover': 0.018847504176663542, 'exact': 0.9951171875, 'slots': [1.0, 0.99658203125, 0.99853515625, 1.0]}
+{'from': 6, 'to': 3, 'state': 'pca', 'code': 'full', 'count': 1024, 'held': 2048, 'leftover': 0.011065705309894185, 'exact': 0.90673828125, 'slots': [0.96826171875, 0.9404296875, 0.9853515625, 0.99951171875]}
+{'from': 6, 'to': 3, 'state': 'random', 'code': 'full', 'count': 1024, 'held': 2048, 'leftover': 0.018847504176663542, 'exact': 0.99951171875, 'slots': [1.0, 1.0, 0.99951171875, 1.0]}
