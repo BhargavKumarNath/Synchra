@@ -30,6 +30,11 @@ Three lines per stage of [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md): what we learned
 - The claim is **weaker**. The rule that won Stage 2 said 128 for the anchors stage, and the truth is 1,024. A price predicted without looking at the shared code does not survive the move to language models.
 - Next: find out which part of the state costs the extra sentences, before trying larger models.
 
+**After the plan, 1: the leftover (Experiment 14). Both registered criteria met.**
+- The part of the state that is not a sum of its facts sets the price. Without it, 96 shared sentences do what took more than 1,024.
+- The claim is **stronger, and sharper**: the price of agreement follows what varies, but the leftover counts as something that varies. A clean-up learned alone brings it to 192 to 256.
+- Next: does the receiver's language model use the message, or does the adapter only decode it?
+
 ## Findings so far
 
 1. One linear layer into 4 floats can carry all 16 bits exactly (Experiment 1).
@@ -46,6 +51,7 @@ Three lines per stage of [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md): what we learned
 12. Anchors chosen with an untrained sender make the worst swap much better at 64 anchors, but lower the strict price at only one of two sizes (Experiment 12).
 13. Two frozen language models can share a narrow code from 384 sentences and talk with no bridge. Below that, sharing before training beats every repair afterwards that was tested (Experiment 13).
 14. **The code-free price rule fails on language models,** by 8 times. Only a rule that also looks at the shared code came out right, on one condition (Experiment 13).
+15. **The leftover sets the price.** Take out the 2% of the state that is not a sum of its facts, and 96 shared sentences do the work of more than 1,024. A clean-up learned without any shared data gets to 192 to 256. PCA makes it worse (Experiment 14).
 
 ## Setup
 
@@ -736,6 +742,64 @@ Exact match means all 4 slots are right, on 8,192 sentences kept out of training
 - The anchors-first students also train on many labelled sentences of their own. The bridge and the late refit only see the N shared ones at alignment time.
 - No anchors-first run exists above 384, so "stays above 99%" is not checked there. The next counts below 512 and 1,024 for anchors alone are 384 and 512, so that price is only known to lie between 512 and 1,024.
 - The channel is noise-free at scoring. The late refit and bridges do not get the task steps again.
+
+## Experiment 14: does the leftover set the price?
+
+**Result: yes.** Experiment 13 needed about 1,024 shared sentences where the idea predicted 128. With the leftover taken out of both ends, **96 are enough**. Taken out of the reading end only, 112. A clean-up that each model learns alone, from its own sentences, gets to 192 to 256. Plain PCA makes things worse.
+
+**Question.** A frozen model's state is almost a sum: one vector for the name, one for the colour, and so on. About 2% of its energy is not. That part is the **leftover**. Does it set the price of agreeing?
+
+**Setup.** The agreement stage of Experiment 13 alone: a new sender copies the teacher's code from N shared sentences, with no task training, and the teacher's receiver reads it. The one variable is the state the student reads, or the state behind the code it copies. Six students. The price is the smallest count where all 6 reach 99%, and stay there at every larger count tested.
+
+![Leftover and price](results/leftover.png)
+
+| State the student reads | Code it copies | Leftover in the state | Price | Worst score one count below |
+|---|---|---|---|---|
+| as it is | as it is | 2.2% | more than 1,024 | 98.82% at 1,024 |
+| leftover halved | as it is | 0.56% | 384 | 97.66% at 256 |
+| leftover cut to a quarter | as it is | 0.14% | 192 | 98.89% at 160 |
+| leftover removed | as it is | 0 | **112** | 98.73% at 96 |
+| as it is | leftover removed | 2.2% | 1,024 | 98.84% at 768 |
+| leftover removed | leftover removed | 0 | **96** | 88.40% at 80 |
+| learned clean-up | as it is | 0.14% | 256 | 98.72% at 192 |
+| learned clean-up | learned clean-up | 0.14% | 192 | 98.62% at 160 |
+| PCA, 60 directions | as it is | 1.4% | never: median 87.8%, worst 45.6% at 1,024 | |
+| same energy removed at random | as it is | 2.2% | more than 1,024 | 98.78% at 1,024 |
+
+The leftover column is the median of the 6 students. "Halved" means half the size, so a quarter of the energy.
+
+- **The price rises with the leftover,** step by step: 112, 192, 384, more than 1,024.
+- **It is the reading end that matters.** Cleaning only the code hardly helps. A student with few sentences cannot tell the leftover from the facts, and builds its code on both.
+- **It is not just a matter of less energy.** Taking out as much energy in random directions changes nothing.
+- **PCA is the wrong tool.** It keeps the largest directions. Some facts sit in small ones, so PCA throws facts away and keeps most of the leftover.
+- **The learned clean-up** is one linear map per model: predict the 4 facts from the state, then keep only what the facts explain. It uses 20,000 labelled sentences of the model's own and nothing shared.
+- **It also repairs finished models.** A late refit between two finished students that never met needs 160 shared sentences with the clean-up, and more than 1,024 without (worst 98.63% there).
+- Every owner still reads its own cleaned code at 100%.
+
+**The criteria were fixed before the runs.** The leftover explains the miss if exact sums at both ends need 128 or fewer: **met, 96.** The fix is practical if the learned clean-up needs 256 or fewer: **met, 256 and 192.**
+
+| Prediction | Outcome |
+|---|---|
+| Both ends 96, reading end 128 | Right: 96, and 112 on the finer grid |
+| Code end only 512 | Wrong: 1,024 |
+| Half 512, quarter 256 | Both too high by one step: 384 and 192 |
+| Learned clean-up 192 at both ends, 256 at one, 192 between finished students | Right, right, and 160 |
+| PCA never reaches 99%, random removal does not help | Right |
+
+**What this repairs.** The code-free rule of Experiment 12 said 128, and was wrong by 8 times. For a state that is a clean sum it is close to right (96 to 112). The rule did not see the leftover. This is an explanation found afterwards on one task, not a new prediction.
+
+**Failures**
+
+- The first run had a flaw. Adam at a constant rate sometimes jumps in its last steps, so a perfect fit at 128 fell to 97.8% at 192. All arms were run again with a rate that falls to 0. The old rows stay in the data file, without a `rate`.
+- Experiment 13 used the same constant rate. Its anchors-only score at 1,024 (worst 99.13%) becomes 98.82% with the falling rate. So the jump did not hurt that row, and its price of 1,024 is not firm: it is about 1,024 or a little more.
+- The report script first counted half-scored counts as failures and skipped the finer counts. Fixed, with a test. A few counts scored for only 2 of 6 students are left out: all of those passed 99%.
+
+**Caveats**
+
+- **Removing the leftover exactly is an oracle.** It uses the state of all 65,536 messages. Only the learned clean-up could be used in practice, and it needs labels: you must know what the facts are.
+- With the leftover removed from the reading end, all 6 students see the same space and get exactly the same score. Those are not 6 independent results.
+- Agreement stage only. The full recipe with task training was not run again on cleaned states.
+- One teacher, one sentence form. The counts below and above a price come from a grid, so each price has an error of about one step.
 
 ## Prior work: is the idea new?
 

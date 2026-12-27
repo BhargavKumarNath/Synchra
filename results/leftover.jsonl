@@ -1034,3 +1034,15 @@
 {"from": 7, "to": 3, "state": "half", "code": "full", "count": 384, "held": 8192, "rate": "decay", "leftover": 0.0056929471943096815, "exact": 0.9989013671875, "slots": [1.0, 0.9989013671875, 1.0, 1.0]}
 {"from": 6, "to": 7, "state": "probe", "code": "probe", "count": 192, "held": 8192, "rate": "decay", "leftover": 0.0014178904176694366, "exact": 0.9986572265625, "slots": [1.0, 0.9986572265625, 1.0, 1.0]}
 {"from": 7, "to": 3, "state": "quarter", "code": "full", "count": 192, "held": 8192, "rate": "decay", "leftover": 0.0014303574006663683, "exact": 0.9986572265625, "slots": [1.0, 0.998779296875, 1.0, 0.9998779296875]}
+{"from": 6, "to": 7, "state": "probe", "code": "probe", "count": 160, "held": 8192, "rate": "decay", "leftover": 0.0014178904176694366, "exact": 0.9986572265625, "slots": [1.0, 0.9986572265625, 1.0, 1.0]}
+{"from": 7, "to": 3, "state": "quarter", "code": "full", "count": 160, "held": 8192, "rate": "decay", "leftover": 0.0014303574006663683, "exact": 0.99560546875, "slots": [1.0, 0.9959716796875, 0.9998779296875, 0.999755859375]}
+{"from": 6, "to": 6, "state": "full", "code": "full", "count": 0, "held": 8192, "leftover": 0.01884324509303835, "exact": 1.0, "slots": [1.0, 1.0, 1.0, 1.0]}
+{"from": 7, "to": 6, "state": "full", "code": "full", "count": 1024, "held": 8192, "rate": "decay", "leftover": 0.022358254613222623, "exact": 0.998779296875, "slots": [1.0, 0.9989013671875, 0.9998779296875, 1.0]}
+{"from": 6, "to": 6, "state": "slots", "code": "slots", "count": 0, "held": 8192, "leftover": 6.432922895132929e-16, "exact": 1.0, "slots": [1.0, 1.0, 1.0, 1.0]}
+{"from": 7, "to": 6, "state": "full", "code": "full", "count": 768, "held": 8192, "rate": "decay", "leftover": 0.022358254613222623, "exact": 0.998291015625, "slots": [0.9998779296875, 0.9984130859375, 1.0, 1.0]}
+{"from": 6, "to": 6, "state": "probe", "code": "probe", "count": 0, "held": 8192, "leftover": 0.0014178904176694366, "exact": 1.0, "slots": [1.0, 1.0, 1.0, 1.0]}
+{"from": 7, "to": 6, "state": "probe", "code": "probe", "count": 192, "held": 8192, "rate": "decay", "leftover": 0.0015998015136777582, "exact": 0.9996337890625, "slots": [1.0, 0.9996337890625, 1.0, 1.0]}
+{"from": 7, "to": 6, "state": "probe", "code": "probe", "count": 160, "held": 8192, "rate": "decay", "leftover": 0.0015998015136777582, "exact": 0.9906005859375, "slots": [1.0, 0.9906005859375, 1.0, 1.0]}
+{"from": 7, "to": 7, "state": "full", "code": "full", "count": 0, "held": 8192, "leftover": 0.022358254613222623, "exact": 1.0, "slots": [1.0, 1.0, 1.0, 1.0]}
+{"from": 7, "to": 7, "state": "slots", "code": "slots", "count": 0, "held": 8192, "leftover": 6.425795849297389e-16, "exact": 1.0, "slots": [1.0, 1.0, 1.0, 1.0]}
+{"from": 7, "to": 7, "state": "probe", "code": "probe", "count": 0, "held": 8192, "leftover": 0.0015998015136777582, "exact": 1.0, "slots": [1.0, 1.0, 1.0, 1.0]}

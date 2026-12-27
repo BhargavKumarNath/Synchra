@@ -192,19 +192,27 @@ def confirm(seed: int) -> None:
         save(row | hand.score(receiver, m, held))
 
 
+def complete(name: tuple, small: dict, large: dict) -> dict:
+    """Scores per count, on all 8,192 messages where every student has them.
+
+    An early version of confirm left some counts with 2 of the 6 students. Those
+    say nothing about all 6, so they neither pass nor fail and are left out.
+    """
+    full = {n: v for n, v in large.get(name, {}).items() if len(v) == 6}
+    return {**small.get(name, {}), **full}
+
+
 def strict_price(where: str, arm: str, code: str) -> int | None:
-    """The price with all 8,192 messages, at the counts where they were scored."""
-    seen, large = groups(2048), groups(8192).get((where, arm, code), {})
-    return price({**seen.get((where, arm, code), {}), **large})
+    return price(complete((where, arm, code), groups(2048), groups(8192)))
 
 
 def report() -> None:
     small, large = groups(2048), groups(8192)
-    for name, by_count in small.items():
-        strict = {n: large.get(name, {}).get(n, v) for n, v in by_count.items()}
-        print(f"\n{name} price {price(by_count)}, with all 8,192: {price(strict)}")
-        for n, v in sorted(strict.items()):
-            mark = "*" if n in large.get(name, {}) else " "
+    for name in small:
+        by_count = complete(name, small, large)
+        print(f"\n{name} price {price(small[name])}, strict: {price(by_count)}")
+        for n, v in sorted(by_count.items()):
+            mark = "*" if len(large.get(name, {}).get(n, ())) == 6 else " "
             v = v.values()
             print(f"  {n:5d}{mark} {st.median(v):8.2%} ({min(v):.2%})  n={len(v)}")
 

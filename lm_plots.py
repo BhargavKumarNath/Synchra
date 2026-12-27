@@ -17,6 +17,8 @@ from anchor_plots import GRID, HUES, INK, MUTED
 from lm_substrate import ROOT
 
 OUT = ROOT / "results"
+BLUE, ORANGE, AQUA = HUES
+YELLOW, MAGENTA, VIOLET = "#f2a600", "#ee7fac", "#6a4ce2"
 
 
 def load(name: str) -> list[dict]:
@@ -46,14 +48,16 @@ def anchors_axis(ax, ticks) -> None:
     ax.set_xlabel("Shared sentences", color=INK)
 
 
-def curve(ax, by_count: dict, label: str, color: str, marker="o", style="-") -> None:
+def curve(
+    ax, by_count: dict, label: str, color: str, marker="o", style="-", band=True
+) -> None:
     """Median of the directions, with a band from the worst to the best."""
     xs = sorted(by_count)
     ys = [[100 * v for v in by_count[x]] for x in xs]
     ax.plot(xs, [st.median(y) for y in ys], style, color=color, marker=marker, ms=5)
-    ax.fill_between(
-        xs, [min(y) for y in ys], [max(y) for y in ys], color=color, alpha=0.14, lw=0
-    )
+    if band:
+        low, high = [min(y) for y in ys], [max(y) for y in ys]
+        ax.fill_between(xs, low, high, color=color, alpha=0.14, lw=0)
     ax.plot([], [], style, color=color, marker=marker, ms=5, label=label)
 
 
@@ -69,45 +73,49 @@ def plot_leftover() -> None:
         energy[r["state"]].append(100 * r["leftover"])
     fig, (left, right) = axes(2)
     arms = [
-        (("slots", "slots"), "removed from both ends", HUES[2], "^"),
-        (("slots", "full"), "removed from the reading end", HUES[0], "o"),
-        (("probe", "full"), "learned clean-up, reading end", "#8e5bd6", "D"),
-        (("full", "slots"), "removed from the code only", HUES[1], "s"),
+        (("slots", "slots"), "removed from both ends", AQUA, "^"),
+        (("slots", "full"), "removed from the reading end", BLUE, "o"),
+        (("probe", "full"), "learned clean-up, reading end", YELLOW, "D"),
+        (("full", "slots"), "removed from the code only", MAGENTA, "s"),
         (("full", "full"), "nothing removed", INK, "o"),
         (("pca", "full"), "PCA, 60 directions", MUTED, "v"),
     ]
     for (state, code), label, color, mark in arms:
         by = small.get(("teacher", state, code))
         if by:
-            curve(
-                left, {n: list(v.values()) for n, v in by.items()}, label, color, mark
-            )
+            points = {n: list(v.values()) for n, v in by.items()}
+            band = state == code
+            curve(left, points, label, color, mark, band=band)
     anchors_axis(left, (64, 128, 256, 512, 1024))
     left.axhline(99, color=MUTED, lw=0.8, ls=":")
     left.set_ylabel("All 4 facts right (%)", color=INK)
     left.set_title("Agreement stage alone, read by the teacher", fontsize=10, color=INK)
     left.legend(fontsize=8, frameon=False, loc="lower right")
 
-    for code, label, color, mark in (
-        ("full", "code as it is", HUES[0], "o"),
-        ("slots", "code without leftover", HUES[2], "^"),
-    ):
-        points = []
-        for state in ("slots", "quarter", "half", "full"):
+    def points(states, code):
+        for state in states:
             needed = leftover.strict_price("teacher", state, code)
-            if needed:
-                points.append((st.median(energy[state]), needed))
-        if len(points) > 1:
-            right.plot(
-                *zip(*points, strict=True), color=color, marker=mark, label=label
-            )
-    clean = leftover.strict_price("teacher", "probe", "full")
-    if clean:
-        x = st.median(energy["probe"])
-        right.plot([x], [clean], "D", color="#8e5bd6", label="learned clean-up")
+            yield st.median(energy[state]), needed or 1400, needed
+
+    line = list(points(("slots", "quarter", "half", "full"), "full"))
+    right.plot(*zip(*[p[:2] for p in line], strict=True), color=BLUE, marker="o")
+    right.plot([], [], color=BLUE, marker="o", label="removed from the state")
+    for x, y, needed in line:
+        text, where = f"{needed:,}" if needed else "more than 1,024", (7, -11)
+        if not needed:
+            where = (-88, -3)
+        right.annotate(
+            text, (x, y), where, textcoords="offset points", fontsize=8, color=MUTED
+        )
+    both = list(points(("slots", "full"), "slots"))
+    right.plot([p[0] for p in both], [p[1] for p in both], "^", color=AQUA)
+    right.plot([], [], "^", color=AQUA, label="and also from the teacher's code")
+    (clean,) = points(("probe",), "full")
+    right.plot(*clean[:2], "D", color=YELLOW, label="learned clean-up of the state")
     right.set_yscale("log", base=2)
     right.set_yticks((64, 128, 256, 512, 1024), ("64", "128", "256", "512", "1,024"))
     right.minorticks_off()
+    right.set_ylim(64, 1800)
     right.set_xlabel("Leftover in the state (% of its energy)", color=INK)
     right.set_ylabel("Shared sentences for 99% in all 6", color=INK)
     right.set_title("The price against the leftover", fontsize=10, color=INK)
@@ -131,12 +139,12 @@ def plot_meaning() -> None:
     fig, (left, right) = axes(2)
     ticks = (64, 128, 256, 512, 1024)
     for key, label, color, mark, style in (
-        (("swap", "lm"), "anchors first, frozen LM", HUES[0], "o", "-"),
-        (("late refit cleaned", "lm"), "late refit, cleaned", HUES[2], "^", "-"),
-        (("late refit", "lm"), "late refit", HUES[1], "s", "-"),
+        (("swap", "lm"), "anchors first, frozen LM", BLUE, "o", "-"),
+        (("late refit cleaned", "lm"), "late refit, cleaned", AQUA, "^", "-"),
+        (("late refit", "lm"), "late refit", ORANGE, "s", "-"),
         (("bridge mlp", "lm"), "MLP bridge", MUTED, "v", "-"),
-        (("swap", "mlp"), "no LM, trained MLP instead", "#8e5bd6", "D", "--"),
-        (("swap", "sum"), "no LM, linear readout", "#c2417a", "P", "--"),
+        (("swap", "mlp"), "no LM, trained MLP instead", VIOLET, "D", "--"),
+        (("swap", "sum"), "no LM, linear readout", MAGENTA, "P", "--"),
         (("swap", "random"), "LM with random weights", INK, "X", "--"),
     ):
         points = {n: v for n, v in by.get(key, {}).items() if n}
@@ -151,7 +159,7 @@ def plot_meaning() -> None:
     left.legend(fontsize=8, frameon=False, loc="center right")
     names = ("nothing\nchanged", "rule\nflipped", "message\nchanged", "both")
     for i, (kind, label, color) in enumerate(
-        (("own", "own sender", MUTED), ("swap", "stranger, 384 sentences", HUES[0]))
+        (("own", "own sender", MUTED), ("swap", "stranger, 384 sentences", BLUE))
     ):
         if cells[kind]:
             ys = [[100 * c[k] for c in cells[kind]] for k in range(4)]
@@ -160,11 +168,13 @@ def plot_meaning() -> None:
             for x, y in zip(xs, ys, strict=True):
                 right.plot([x] * len(y), y, "o", color=INK, ms=2.5)
     right.set_xticks(range(4), names)
-    right.set_ylim(0, 101)
     right.axhline(25, color=MUTED, lw=0.8, ls=":")
     right.set_ylabel("Follows the cause (%)", color=INK)
     right.set_title("The 2 x 2 intervention", fontsize=10, color=INK)
-    right.legend(fontsize=8, frameon=False, loc="lower right")
+    right.set_ylim(0, 122)
+    right.set_yticks(range(0, 101, 20))
+    right.grid(axis="x", visible=False)
+    right.legend(fontsize=8, frameon=False, loc="upper right", ncols=2)
     finish(fig, "meaning.png")
 
 
@@ -186,9 +196,9 @@ def plot_family() -> None:
         zero = st.median(kinds["zero-shot swap"][0]) if kinds["zero-shot swap"] else 0
         ax.axhline(100 * zero, color=INK, lw=1.2, ls="--", label="zero-shot swap")
         for kind, label, color, mark in (
-            ("anchors first", "anchors first", HUES[0], "o"),
-            ("late refit", "late refit", HUES[1], "s"),
-            ("bridge mlp", "MLP bridge", HUES[2], "^"),
+            ("anchors first", "anchors first", BLUE, "o"),
+            ("late refit", "late refit", ORANGE, "s"),
+            ("bridge mlp", "MLP bridge", AQUA, "^"),
             ("bridge linear", "linear bridge", MUTED, "v"),
         ):
             points = {n: v for n, v in kinds[kind].items() if 64 <= n <= 1024}

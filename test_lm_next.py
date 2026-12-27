@@ -58,6 +58,17 @@ def test_price_must_hold_at_every_larger_count():
     assert leftover.price({64: six, 128: {0: 1.0}}) is None  # not all students yet
 
 
+def test_a_half_scored_count_neither_passes_nor_fails():
+    six, name = dict.fromkeys(range(6), 1.0), ("teacher", "a", "b")
+    low = {**six, 0: 0.5}
+    small = {name: {64: low, 128: six, 256: six}}
+    assert (
+        leftover.price(leftover.complete(name, small, {name: {160: {0: 1.0}}})) == 128
+    )
+    assert leftover.price(leftover.complete(name, small, {name: {96: six}})) == 96
+    assert leftover.price(leftover.complete(name, small, {name: {128: low}})) == 256
+
+
 @needs_states
 def test_interventions_change_what_they_should():
     full, exact = leftover.state(1, "full"), leftover.state(1, "slots")
