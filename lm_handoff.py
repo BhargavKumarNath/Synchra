@@ -251,18 +251,10 @@ def load_pair(
     return sender.eval().requires_grad_(False), receiver.requires_grad_(False)
 
 
-def train(
-    tag: str, seed: int, steps: int, anchors=None, with_lm: bool = True
-) -> tuple[Sender, Receiver]:
-    """Task stage. anchors = (messages, teacher code) first fits the sender to them."""
-    torch.manual_seed(seed)
+def fit(tag: str, seed: int, steps: int, parts: list, loss_of, report) -> None:
+    """Adam on `parts` for some steps, with a restart point every 250 steps."""
     start = time.perf_counter()
-    h, slots = inputs(seed), sub.slot_ids(torch.arange(65536))
-    train_ids, held = sub.split()
-    sender, receiver = Sender(), Receiver(seed if with_lm else None)
-    if anchors is not None:
-        fit_sender(sender, h[anchors[0]], anchors[1], ALIGN_STEPS)
-    params = [*sender.parameters(), *receiver.parameters()]
+    params = [p for part in parts for p in part.parameters()]
     optimizer = torch.optim.AdamW(params, lr=LR, weight_decay=0.0)
     schedule = torch.optim.lr_scheduler.OneCycleLR(
         optimizer, max_lr=LR, total_steps=steps
@@ -270,33 +262,24 @@ def train(
     # Gate 3: a stopped machine once cost four trainings, so keep a restart point.
     restart = sub.CACHE / "restart" / f"{tag}_s{seed}.pt"
     restart.parent.mkdir(parents=True, exist_ok=True)
-    parts, first = (sender, receiver, optimizer, schedule), 1
+    states, first = (*parts, optimizer, schedule), 1
     if restart.exists():
         saved = torch.load(restart, weights_only=True)
-        for part, state in zip(parts, saved["parts"], strict=True):
+        for part, state in zip(states, saved["parts"], strict=True):
             part.load_state_dict(state)
         torch.set_rng_state(saved["random"])
         first = saved["step"] + 1
         print(f"{tag} s{seed} goes on from step {first}", flush=True)
-    sender.train()
     for step in range(first, steps + 1):
-        ids = train_ids[torch.randint(0, len(train_ids), (BATCH,))]
-        loss = loss_fn(receiver(sender(h[ids])), slots[ids])
-        if anchors is not None:
-            sender.eval()
-            loss = loss + ANCHOR_WEIGHT * F.mse_loss(sender(h[anchors[0]]), anchors[1])
-            sender.train()
+        loss = loss_of()
         optimizer.zero_grad()
         loss.backward()
         nn.utils.clip_grad_norm_(params, 1.0)
         optimizer.step()
         schedule.step()
         if step % 250 == 0:
-            sender.eval()
-            some = held[:1024]
-            now = score(receiver, sender(h[some]), some)
-            sender.train()
-            state = [part.state_dict() for part in parts]
+            now = report()
+            state = [part.state_dict() for part in states]
             state = {"step": step, "parts": state, "random": torch.get_rng_state()}
             torch.save(state, restart.with_suffix(".new"))
             restart.with_suffix(".new").replace(restart)
@@ -306,8 +289,38 @@ def train(
                 f"{time.perf_counter() - start:.0f}s",
                 flush=True,
             )
+
+
+def train(
+    tag: str, seed: int, steps: int, anchors=None, with_lm: bool = True
+) -> tuple[Sender, Receiver]:
+    """Task stage. anchors = (messages, teacher code) first fits the sender to them."""
+    torch.manual_seed(seed)
+    h, slots = inputs(seed), sub.slot_ids(torch.arange(65536))
+    train_ids, held = sub.split()
+    sender, receiver = Sender(), Receiver(seed if with_lm else None)
+    if anchors is not None:
+        fit_sender(sender, h[anchors[0]], anchors[1], ALIGN_STEPS)
+    sender.train()
+
+    def loss_of() -> torch.Tensor:
+        ids = train_ids[torch.randint(0, len(train_ids), (BATCH,))]
+        loss = loss_fn(receiver(sender(h[ids])), slots[ids])
+        if anchors is not None:
+            sender.eval()
+            loss = loss + ANCHOR_WEIGHT * F.mse_loss(sender(h[anchors[0]]), anchors[1])
+            sender.train()
+        return loss
+
+    def report() -> dict:
+        sender.eval()
+        now = score(receiver, sender(h[held[:1024]]), held[:1024])
+        sender.train()
+        return now
+
+    fit(tag, seed, steps, [sender, receiver], loss_of, report)
     save_pair(tag, seed, sender, receiver)
-    restart.unlink()
+    (sub.CACHE / "restart" / f"{tag}_s{seed}.pt").unlink()
     return sender.eval(), receiver
 
 

@@ -42,7 +42,6 @@ def design() -> torch.Tensor:
     return torch.cat([slots, torch.ones(65536, 1)], dim=1).double()
 
 
-@functools.lru_cache(maxsize=16)
 def state(seed: int, arm: str) -> torch.Tensor:
     """What the sender adapter reads, after the intervention, for every message."""
     h, own = hand.inputs(seed), sub.split()[0]
@@ -71,7 +70,7 @@ def state(seed: int, arm: str) -> torch.Tensor:
     return exact + {"slots": 0.0, "quarter": 0.25, "half": 0.5}[arm] * (h - exact)
 
 
-@functools.lru_cache(maxsize=16)
+@functools.lru_cache(maxsize=32)
 def leftover(seed: int, arm: str) -> float:
     """Share of this state's energy that is not a sum of one vector per slot value."""
     y, h = design(), state(seed, arm).double()
@@ -79,6 +78,16 @@ def leftover(seed: int, arm: str) -> float:
     vectors = torch.linalg.pinv(y[own].T @ y[own]) @ (y[own].T @ h[own])
     left = (h - y @ vectors)[held].square().sum()
     return (left / h[held].square().sum()).item()
+
+
+@functools.lru_cache(maxsize=32)
+def needed(seed: int, arm: str) -> tuple[torch.Tensor, torch.Tensor]:
+    """The state on the 1,024 shared sentences and on the held-out ones.
+
+    Only these rows are kept: whole tables once filled the memory.
+    """
+    h = state(seed, arm)
+    return h[hand.anchor_ids(1024)], h[sub.split()[1]]
 
 
 def rows() -> list[dict]:
@@ -101,14 +110,14 @@ def target(seed: int):
 def one(a: int, b: int, arm: str, code: str, count: int, size: int) -> None:
     """Student a copies b's code from count sentences. b's receiver reads it."""
     sender_b, receiver = target(b)
-    held, ids = sub.split()[1][:size], hand.anchor_ids(count)
+    held = sub.split()[1][:size]
     with torch.no_grad():
-        goal = sender_b(state(b, code)[ids])
+        goal = sender_b(needed(b, code)[0][-count:])
     torch.manual_seed(a)
-    student, h = hand.Sender(), state(a, arm)
-    hand.fit_sender(student, h[ids], goal, hand.ALIGN_STEPS)
+    student, (shared, unseen) = hand.Sender(), needed(a, arm)
+    hand.fit_sender(student, shared[-count:], goal, hand.ALIGN_STEPS)
     with torch.no_grad():
-        m = student(h[held])
+        m = student(unseen[:size])
     row = {"from": a, "to": b, "state": arm, "code": code, "count": count, "held": size}
     row["leftover"] = leftover(a, arm)
     save(row | hand.score(receiver, m, held))
@@ -174,7 +183,7 @@ def confirm(seed: int) -> None:
             continue
         sender, receiver = target(seed)
         with torch.no_grad():
-            m = sender(state(seed, code)[held])
+            m = sender(needed(seed, code)[1])
         row = {"from": seed, "to": seed, "state": code, "code": code}
         row |= {"count": 0, "held": 8192, "leftover": leftover(seed, code)}
         save(row | hand.score(receiver, m, held))

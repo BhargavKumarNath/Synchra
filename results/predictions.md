@@ -113,3 +113,16 @@ Seen before writing this: a closed-form estimate (kernel regression, no student)
 - PCA to 60 directions: never reaches 99%. Equal energy removed at random: 1,024 or more, no help.
 - The leftover explains the miss if exact sums at both ends need 128 or fewer. It does not if they need more than 192.
 - The fix is practical if the learned projection needs 256 or fewer.
+
+## Added 2026-12-27, before any training in Experiment 15 (meaning or decoding)
+
+Question: is the message used inside the receiver's language model, or only decoded by the adapter? The senders are the finished ones of Experiment 13 (no anchors, 128 and 384 anchors), frozen. Only the receiver's job changes: its language model reads a private table of 4 lines and must answer with the word next to the value that was sent. Guessing a word of the table gives 25%. All scores are for one question on 2,048 held-out sentences with new tables, 4 questions each.
+
+Seen before writing this: Pythia-70m seed 3 does the lookup from plain text 62% of the time when the key is written out, and not above chance from the whole sentence. An adapter given the true facts, without any channel, reached 67% after 300 steps.
+- With its own sender: 90% or more for every model, median 95%.
+- Same architecture with random weights: 35% or less. No LM, linear readout of message and table: 35% or less. No LM, trained MLP: 45%, between 30% and 70%.
+- A stranger's sender after 384 anchors: within 2 points of the own sender in all 6 directions. After 128: within 5 points. With no anchors: 22 to 28%.
+- 2 x 2: changing only the rule, only the message, or both, each cell within 3 points of the unchanged one, with the own sender and with the stranger's at 384.
+- Late refit at 128: 15 points or more below anchors first. Cleaned late refit (Experiment 14) at 128: within 5 points of it.
+
+Gate, "meaning": passed if (a) the own score is 90% or more in all 6, (b) random weights and the linear readout stay at 35% or less, (c) the stranger at 384 is within 2 points of the own sender in all 6, and (d) all four cells of the 2 x 2 hold within 3 points. If the MLP without a language model also does the job, that is reported next to it: then a language model is one way to do this and not the only one.
