@@ -12,3 +12,9 @@ family_smol_n384 s6 step 1000 loss 0.4226 exact 0.6289 slots [0.984, 0.789, 0.85
 family_smol_n384 s6 step 1250 loss 0.2586 exact 0.7734 slots [0.998, 0.871, 0.912, 0.977] 3206s
 family_smol_n384 s6 step 1500 loss 0.2005 exact 0.8477 slots [0.994, 0.896, 0.961, 0.986] 4260s
 family_smol_n384 s6 step 1750 loss 0.1475 exact 0.8750 slots [0.998, 0.912, 0.971, 0.992] 5188s
+family_smol_n384 s6 step 2000 loss 0.1332 exact 0.9082 slots [1.0, 0.93, 0.977, 1.0] 6161s
+family_smol_n384 s6 step 2250 loss 0.0724 exact 0.9297 slots [0.998, 0.951, 0.982, 0.998] 7075s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Loading weights:   0%|          | 0/272 [00:00<?, ?it/s]Loading weights:  66%|██████▌   | 180/272 [00:00<00:00, 1796.77it/s]Loading weights: 100%|██████████| 272/272 [00:00<00:00, 2048.71it/s]
+family_smol_n384 s6 goes on from step 2251
+family_smol_n384 s6 step 2500 loss 0.0703 exact 0.9609 slots [1.0, 0.967, 0.992, 1.0] 819s
