@@ -188,3 +188,5 @@ N = 16, 64, 256 and 1,024 to start, 3 seed pairs. Also report per-slot accuracy,
 **Repair check:** version 2 with SmolLM2 on messages 0 to 23, paired with version 1.
 
 **Cut, 2026-12-28, for time.** The ablation without questions runs on messages 24 to 35 and not on 24 to 47. A lost run costs over 10 minutes there. Decided after 3 of its runs (all heard, 7 bytes) and before any lost one was scored. All three paces and all three cases stay.
+
+**Second cut, 2026-12-28, for time.** Four ablation runs that lost the text went on for 20 to 60 minutes and were stopped with no row written. From now on an ablation run gives up after 15 minutes and counts as not heard. With questions, the same messages needed at most 8 minutes, so the limit does not touch HUH. The point "nothing known, every 11 bytes" is dropped, unless every 7 bytes hears at least one message there. Decided with 26 ablation rows, all heard.

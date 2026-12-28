@@ -161,24 +161,12 @@ def price_plot(rows: list[dict]) -> None:
         color=MUTED,
         fontsize=9,
     )
+    formula = f"{constant:.0f} + {slope:.2f} × surprise"
     ax.text(
-        top,
-        constant + slope * top + 12,
-        f"{constant:.0f} + {slope:.2f} × surprise",
-        ha="right",
-        va="bottom",
-        color=INK,
-        fontsize=9,
+        top * 0.72, constant + slope * top * 0.72 - 75, formula, va="top", fontsize=10
     )
-    ax.text(
-        top,
-        top - 22,
-        "ideal, both sides know everything",
-        ha="right",
-        va="top",
-        color=MUTED,
-        fontsize=9,
-    )
+    text = "ideal code, if both sides knew the same"
+    ax.text(top, top * 0.55, text, ha="right", va="top", color=MUTED, fontsize=9)
     ax.set(xlim=(0, top * 1.01), ylim=(0, brotli * 1.08))
     ax.set_xlabel(
         "Surprise of the listener: ideal bits, given all it has read", color=INK
@@ -224,7 +212,7 @@ def cases_plot(rows: list[dict]) -> None:
         ax.text(
             shared,
             0.95,
-            " same model\\n on both sides",
+            " same model\n on both sides",
             color=INK,
             fontsize=8,
             va="center",
@@ -244,6 +232,8 @@ def cases_plot(rows: list[dict]) -> None:
 
 def pace_plot(rows: list[dict]) -> None:
     some = ("exact copy", "article", "nothing")
+    messages = {r["i"] for r in rows if r["stream"]}  # every pace on the same messages
+    rows = [r for r in rows if r["i"] in messages]
     fig, axs = axes(3, (11, 3.6))
     labels = {0: "Listener asks"} | {n: f"Every {n} bytes" for n in (11, 7, 4)}
     for ax, case in zip(axs, some, strict=True):

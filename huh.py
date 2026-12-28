@@ -230,6 +230,9 @@ class Manner:
     patience: int = 40_000  # stories in total before it gives up
     asks: int = 120  # questions before it gives up
     stream: int = 0  # ablation: no questions, a hash comes every so many bytes
+    minutes: float = (
+        np.inf
+    )  # the ablation gives up after 15. With questions it needed at most 8
 
 
 class Listener:
@@ -291,7 +294,8 @@ class Listener:
         self._begin()
         settling = looking = total = 0
         text = None
-        while total < m.patience and len(self.asked) < m.asks:
+        end = time.time() + 60 * m.minutes
+        while total < m.patience and len(self.asked) < m.asks and time.time() < end:
             if not len(self.l_bel):
                 self._look(0)
             if not len(self.l_bel):
@@ -739,6 +743,7 @@ def main() -> None:
         rows = [r for r in rows if r.get("version", 1) == VERSION]
         done = {(r["split"], r["mind"], r["case"], r["i"], r["stream"]) for r in rows}
     pairs = stories(args.split, args.n)
+    manner = Manner(stream=args.stream, minutes=15 if args.stream else np.inf)
     for name in args.minds.split(","):
         for i in range(args.first + args.part, len(pairs), args.parts):
             for case in args.cases.split(","):
@@ -746,9 +751,7 @@ def main() -> None:
                     continue
                 text, context = " " + pairs[i][1], knowledge(case, i, pairs)
                 start = time.time()
-                got = Listener(mind(name), context, Manner(stream=args.stream)).hear(
-                    Speaker(text)
-                )
+                got = Listener(mind(name), context, manner).hear(Speaker(text))
                 row = {
                     "split": args.split,
                     "mind": name,
