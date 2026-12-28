@@ -2,7 +2,7 @@
 
 **The idea:** make two AI models understand each other. That means removing as much friction as possible between them while transferring a lot of information.
 
-**How it is tested here:** a small, fully measurable version of the problem. A sender compresses a private 16-bit message `x` into a small channel vector `m`, and a receiver rebuilds `x` from `m`. Each sender and receiver pair is trained together and learns its own private code. The experiments then ask what it takes for a receiver from one pair to understand a sender from another. Experiments 13 to 16 repeat the test with small frozen language models, also of different families. Friction is measured as the number of shared examples needed, and information as how much of the message gets through a channel of a given width.
+**How it is tested here:** a small, fully measurable version of the problem. A sender compresses a private 16-bit message `x` into a small channel vector `m`, and a receiver rebuilds `x` from `m`. Each sender and receiver pair is trained together and learns its own private code. The experiments then ask what it takes for a receiver from one pair to understand a sender from another. Experiments 13 to 16 repeat the test with small frozen language models, also of different families. Experiment 17 asks the opposite question: can two sides talk with no agreement at all, if only the listener has a model? Friction is measured as the number of shared examples needed, and information as how much of the message gets through a channel of a given width.
 
 This file is the running log of every experiment, including the ones that failed. The next experiments, with the rule that decides whether each one is worth running, are in [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md).
 
@@ -45,6 +45,11 @@ Three lines per stage of [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md): what we learned
 - The claim **holds beyond one family, at a higher price**. Anchors first is best into a model that is hard to train. The late refit with the clean-up is best out of a model with much leftover.
 - Next: both together, and a clean-up that needs no labels.
 
+**After the plan, 4: no agreement at all (Experiment 17). Gate failed twice, on one of its four parts the second time.**
+- A speaker without a model, which only answers with hashes, gets a text across at 81 bits plus 1.57 per bit of the listener's surprise. 300 of 300 new runs were right, with three model families.
+- This opens a **second claim**: understanding without a shared code. The price is what the listener does not know. The principle is known since 2010; the working version and the measured line are ours. It is not a better compressor.
+- Next: fewer round trips, a faster listener, and a slope closer to 1.
+
 ## Findings so far
 
 1. One linear layer into 4 floats can carry all 16 bits exactly (Experiment 1).
@@ -67,6 +72,10 @@ Three lines per stage of [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md): what we learned
 18. **Different families can share a code, at a higher price.** Pythia and GPT-2 reach 99.0% after 384 sentences, Pythia and SmolLM2 only 91.0% (Experiment 16).
 19. **A sender with more leftover needs more sentences,** across three families: 2%, 7% and 13% leftover give 79%, 37% and 12% at 128 sentences. The clean-up lifts these to 99.6%, 98% and 71% (Experiment 16).
 20. **Copying a shared code first can make training easier.** SmolLM2 alone reaches 54 to 64% on its own code, and 95 to 97% after copying (Experiment 16).
+21. **Two sides can talk with no agreement at all, if the listener asks.** A speaker with no model answers with 8-bit hashes, and the price follows the listener's surprise: 81 + 1.57 bits per bit, R2 0.953, for three model families (Experiment 17).
+22. **What the listener knows sets the price,** and the speaker need not know it: 479 bits with nothing, 350 with the article, 274 with a rough copy, 67 with an exact copy (Experiment 17).
+23. **It is not a better compressor.** It fails its gate on rough copies, and with nothing known it saves only 4 to 12% against a trained table (Experiment 17).
+24. **An unlikely word must never be forgotten.** A listener that dropped rare words lost 12% of the texts. One that can bring them back lost none (Experiment 17).
 
 ## Setup
 
@@ -125,6 +134,13 @@ uv run leftover.py report                       # Experiment 14, tables
 uv run lm_family.py cache --model distil        # Experiment 16, states of another family
 scripts/queue.sh < scripts/queue.txt            # Experiments 15 and 16, unfinished jobs
 uv run lm_plots.py                              # plots for Experiments 14 to 16
+
+# Experiment 17: resumable, about 3 hours of one core per listener. Needs the CNN/DailyMail test split
+uv run huh.py --split test --first 24 --n 48 --minds smol,gpt2     # add --part 0 --parts 4 to share the work
+uv run huh.py --split test --first 24 --n 36 --minds smol --stream 7 --cases article    # the ablation
+uv run huh_table.py                             # the speaker with a trained table
+uv run huh_trace.py 28                          # one message, whole conversations
+uv run huh_plots.py                             # tables and plots
 ```
 
 | File | Purpose |
@@ -143,6 +159,9 @@ uv run lm_plots.py                              # plots for Experiments 14 to 16
 | `lm_plots.py` | Plots for Experiments 14 to 16 |
 | `test_lm_next.py` | Tests of Experiments 14 to 16 |
 | `results/leftover.jsonl`, `results/lm_meaning.jsonl`, `results/lm_family.jsonl` | Rows for Experiments 14, 15 and 16 |
+| `huh.py`, `test_huh.py` | Experiment 17: speaker, listener, runs and tests |
+| `huh_table.py`, `huh_trace.py`, `huh_plots.py` | Experiment 17: the trained table, whole conversations, tables and plots |
+| `results/huh.jsonl`, `results/huh_dev.jsonl` | Rows for Experiment 17, test and development. `version` 1 is 17a and `version` 2 is 17b |
 | `batched.py` | GPU engine that trains several pairs at once |
 | `anchor_plots.py` | Tables and plots for Experiments 7 to 9 |
 | `anchor_rank.py`, `code_complexity.py` | The two analyses behind Experiment 7 |
@@ -1015,6 +1034,182 @@ I was too optimistic about other families in general. I had assumed that they wo
 - The matrix products during training use a rougher number format for these families than for Pythia (gradient cosine 0.9999 for GPT-2 and 0.9994 for SmolLM2). All scores use full precision.
 - The clean-up uses 20,000 of a model's own labelled sentences. These are the same four-fact sentences as everywhere else.
 - As in Experiment 13, a part without a language model could read these facts. This experiment is about agreement, not about use. Use was tested in Experiment 15, on Pythia only.
+## Experiment 17: Hash Until Heard, a speaker without a model
+
+**Result: a speaker with no language model, no training and no idea of what the listener knows can send a text at a price set by what the listener does not know yet.** On 300 new runs the listener found the exact text every time. The price follows one line for three model families: about 81 bits plus 1.57 bits per bit of surprise. The same speaker needs 479 bits for a listener that knows nothing, 350 for one that has read the article, and 67 for one that already has the text. Brotli needs about 1,100 for all of them, and a speaker with a large table trained on such summaries about 526.
+
+**But the gate is failed, twice.** I wrote beforehand that the method must also beat the ideal code of two sides that share one model, on 90% of the rough copies. It does so on 50%. I also wrote that I would then call it a curiosity. So: **a working demonstration of a price law, not a practical compressor.**
+
+**Question.** In all experiments before this one, both sides had to agree on something first. Can two sides talk well with no agreement at all, when only the listener has a model, and the speaker cannot see what the listener has read?
+
+![The price follows the surprise of the listener](results/huh_price.png)
+
+### How it works
+
+1. The speaker holds a text. It says how long the text is. After that it only answers questions.
+2. A question is a position. The answer is an 8-bit hash of the whole text up to that position. A hash is a short fingerprint: it does not contain the text, but a wrong text rarely has the same one.
+3. The listener has a language model and private context. It keeps every story it believes in. Each answer kills about 255 of every 256 wrong stories.
+4. The listener picks the next position with one formula. It ends with a 14-bit fingerprint of the whole text, and accepts when its doubt is below 1 in 1,000.
+
+**The formula: expected useful bits.** Take all versions of the text up to position p. Let q be the share of belief in one version. An answer of b bits lifts the share of the true version by `2^b / (1 + q (2^b - 1))`. A story that has not reached p cannot use the answer. So the answer is expected to teach
+
+```
+G(p) = sum over versions of   q * ( b - log2( 1 + q (2^b - 1) ) )
+```
+
+- If all stories agree up to p, G is 0: nothing to learn.
+- If the stories have not got to p yet, G is 0 too: nothing to test.
+- G is at most b. With 37 equally likely versions and b = 8 it is 5.
+- The listener asks at the nearest position where G reaches 5 bits. While it reads on without finding one, it accepts less.
+
+**One conversation,** SmolLM2 with a rough copy, message 28. The rough copy says "The United Nations **would relief** Works Agency chief will visit Yarmouk camp Saturday. Pierre Krähenbühl will assess **protection** humanitarian situation there. Yarmouk has **armed** engulfed in fighting since December 2012."
+
+| Question: hash up to byte | Answer | G | The leading story just before the question |
+|---|---|---|---|
+| 3 | 84 | 4.7 | The United Nations would relieve |
+| 9, 35, 38 | bb, 28, d6 | 3.4 to 4.1 | The United Nations would relieve ... |
+| 54 | 4e | 4.2 | ... chief will visit Yarmouk camp Saturday. Pierre Krähenbühl will assess **protection** humanitarian |
+| 64 | 69 | 2.6 | ... **protection** humanitarian situation there. Yarmouk is the site |
+| 208, the end | 1873 | 0.0 | ... there. Yarmouk has **armed** engulfed in fighting since 2012. |
+| 128, back | 01 | 0.6 | The same start, another end |
+| 86, back | d5 | 4.1 | ... will assess **the** humanitarian situation there |
+| 166 | 6e | 1.0 | ... situation there. Yarmouk has **armed** |
+| 172 | 0c | 5.6 | ... Yarmouk has **been** the scene of a |
+| 182 | 25 | 2.5 | ... Yarmouk has been engulfed in fighting since December 2 |
+
+Then one story fits all 12 answers, and it is the text. The conversations for all five kinds of knowledge are in `results/huh_trace.jsonl`. Total: 111 bits of answers with the length, and 51 bits of questions, for 208 bytes. Brotli needs 1,016.
+
+### Setup
+
+| Part | Value |
+|---|---|
+| The one variable | What the listener has read: nothing, the wrong article, the article, a rough copy of the message (15% of the words changed), an exact copy |
+| Messages | Summaries of 200 to 400 bytes, CNN/DailyMail test split, in file order |
+| Listeners | SmolLM2-135M and GPT-2 on 24 messages, Qwen2.5-0.5B on 12. Frozen, no training anywhere |
+| Counted | Length (9 bits), all answers, all questions (a fixed price table from development messages), the final check. If the listener gives up: all of that plus 8 bits plus the text in brotli |
+| Surprise | Ideal bits for the text, given the listener's model and what it has read |
+| Same model on both sides | Ideal bits with the same model, when the speaker does not know what the listener has read. No real code can do better with that model |
+
+### 17a: the first version fails its gate
+
+Version 1 is in commit `e2c78d4`. Test messages 0 to 23, 252 runs. No wrong text was accepted and the heard messages follow one line (55 + 1.71 per bit, R2 0.97). **But 31 of 252 runs (12%) were not heard,** and with the fallback R2 falls to 0.39. I stopped the run early for Qwen (15 of 60 runs) because the gate was already decided.
+
+Three flaws, found by following development messages step by step:
+
+- **An unlikely word was forgotten for good.** One word of 21 bits of surprise was enough to lose the text.
+- **One text cut into tokens in two ways counted as two rival stories.** The listener asked about differences that did not exist.
+- **The first question rule ignored stories that had not reached the position.** It asked about places it could not use.
+
+Version 2 keeps the odds of every next word of every story and looks at all of them again after each answer. It compares texts and not tokens. And it uses the formula above. The speaker did not change.
+
+### 17b: the repaired version, on 24 new messages
+
+![Five kinds of knowledge, three listeners](results/huh_cases.png)
+
+300 of 300 heard and right. Total bits in both directions, median, worst in brackets:
+
+| Listener has read | SmolLM2-135M | GPT-2 | Qwen2.5-0.5B | Brotli against HUH, median |
+|---|---|---|---|---|
+| Nothing | 498 (767) | 474 (796) | 469 (730) | 2.2 times |
+| The wrong article | 496 (729) | 491 (728) | 525 (592) | 2.2 times |
+| The article | 358 (566) | 346 (582) | 339 (525) | 3.0 times |
+| A rough copy | 290 (512) | 296 (425) | 237 (336) | 3.9 times |
+| An exact copy | 72 (121) | 59 (90) | 68 (126) | 17 times |
+| *Same model on both sides, ideal* | *272* | *270* | *262* | |
+| *Speaker with a trained table* | *526* | *526* | *514* | |
+
+- **One line for all three:** 81 + 1.57 x surprise, R2 0.953. The slopes are 1.55, 1.61 and 1.54. The line is a fit and not exact: exact copies lie below it.
+- **The speaker sends little.** Its own share, the length and the answers, is 6 bytes for an exact copy, 33 with the article and 45 with nothing, for texts of 244 bytes. The rest are questions.
+- **The wrong article does no harm** beyond the surprise it causes.
+- **The listener can meter what it learns.** The sum of G over its questions, which needs no knowledge of the truth, follows the true surprise with R2 0.978. It is a proportional meter and not an exact one: it shows about 65% of the true value.
+- **Where the extra 57% goes:** 1.17 bits of answers and 0.40 bits of questions per bit of surprise. The fixed part is the length, the final check and the first questions.
+
+| Beats the ideal shared-model code | SmolLM2 | GPT-2 | Qwen |
+|---|---|---|---|
+| Exact copy | 24 of 24 | 24 of 24 | 12 of 12 |
+| Rough copy | 11 of 24 | 8 of 24 | 11 of 12 |
+| The article | 1 of 24 | 0 of 24 | 2 of 12 |
+
+**A harder opponent than brotli, added after the results.** Brotli has never seen news summaries as such. So I gave a speaker a table: an order-5 byte model counted on 13,368 development summaries, with 469,382 contexts. It needs 526 bits in the median (`huh_table.py`, ideal code length). Against that, HUH costs 0.88 to 0.96 times as much when nothing is known, 0.66 to 0.70 with the article, 0.46 to 0.52 with a rough copy and 0.11 to 0.14 with an exact copy. **So with nothing known the gain is small.** The gain comes from what the listener knows.
+
+Private knowledge pays for the missing model on the speaker's side only when it is very close to the message.
+
+### Do the questions matter?
+
+Ablation: the speaker sends an 8-bit hash every 4, 7 or 11 bytes, unasked. No question is counted. Same listener, same check at the end. SmolLM2, messages 24 to 35, median bits with the fallback, and how many of 12 were heard:
+
+| Pace | Exact copy | The article | Nothing |
+|---|---|---|---|
+| **The listener asks** | **72 (12)** | **382 (12)** | **510 (12)** |
+| Every 4 bytes | 519 (12) | 519 (11) | 579 (8) |
+| Every 7 bytes | 307 (12) | 720 (6) | 1,289 (1) |
+| Every 11 bytes | 203 (12) | 1,249 (2) | 1,289 (0) |
+
+![Asking against a fixed pace](results/huh_pace.png)
+
+- **No fixed pace is good everywhere.** A dense one wastes bits on a listener that knows the text. A sparse one loses a listener that does not.
+- **Questions pay for themselves only when the knowledge is not known beforehand.** On the messages that were heard, the pace of 7 bytes costs 303 bits with the article, less than asking. But it hears only 6 of 12, and nobody knows in advance which ones.
+- With nothing known, a hash every 4 bytes costs about the same as asking (531 bits when heard), but it loses 4 of 12 texts.
+
+### Did the repair help?
+
+Version 2 on the old messages 0 to 23, SmolLM2, paired with version 1. These messages were used once before, so this is a check and not the main result.
+
+| Listener has read | Heard, version 1 | Heard, version 2 | Median bits, 1 and 2 | Worst, 1 and 2 |
+|---|---|---|---|---|
+| Nothing | 20 of 24 | 24 of 24 | 522, 490 | 1,707, 699 |
+| The wrong article | 19 | 24 | 512, 494 | 1,715, 645 |
+| The article | 22 | 24 | 330, 327 | 1,628, 653 |
+| A rough copy | 22 | 24 | 240, 278 | 1,451, 334 |
+| An exact copy | 24 | 24 | 58, 61 | 76, 82 |
+
+**The repair bought reliability, not a lower price.** All 120 are heard, up from 107. The typical price hardly moves, and the rough copy got 16% dearer.
+
+**The gate, for 17b**
+
+| Part | Outcome |
+|---|---|
+| No wrong message accepted | Passed: 0 of 300 |
+| Beats the ideal shared-model code on 90% of exact copies | Passed: 60 of 60 |
+| The same on 90% of rough copies | **Failed: 30 of 60** |
+| One line, R2 0.9 or more | Passed: 0.953 |
+
+**Predictions for 17b**
+
+| Prediction | Outcome |
+|---|---|
+| No wrong message, at least 97% heard | Right: 0 wrong, 100% heard |
+| One line with the fallback counted: slope 1.45 to 1.75, constant 50 to 95, R2 0.93 or more, slopes within 20% | Right: 1.57, 81, 0.953, within 4% |
+| Medians: exact 50 to 85, rough 200 to 280, article 270 to 350, nothing 430 to 560 | Right for exact copy and nothing. Rough copy too low for two listeners (290 and 296), article too low for one (358) |
+| Wrong article within 10% of nothing | Right for two listeners, wrong for Qwen (12% more) |
+| Beats the ideal shared-model code on all exact copies, and on 55 to 85% of rough copies, so the gate fails | The gate fails as expected, but at 50%, lower than I said |
+| With the article, 1.0 to 1.3 times that ideal | Wrong: 1.36, 1.40 and 1.28 |
+| Cheaper than brotli on 98%, and half its price with nothing known | Right: 300 of 300, and 2.2 times |
+| The sum of G follows the surprise with R2 of 0.95 or more | Right: 0.978 |
+| No fixed pace within 25% of HUH in all three cases. The best pace for the article costs 3 times more on an exact copy | Right: at the best pace for the article (4 bytes) an exact copy costs 7 times more |
+| Repair: more messages heard, and 0 to 12% cheaper for nothing, article and rough copy | Heard: right. Price: right for two, wrong for the rough copy (16% dearer) |
+
+The outcomes for 17a are in `results/predictions.md`. One of its five tested predictions held as written.
+
+**Failures**
+
+- Version 1 failed its gate. The numbers above are the second attempt.
+- Many runs were killed for lack of memory on development messages: looking at all words again made tens of millions of candidates. They are now tested in small blocks.
+- An early version of the ablation gave up too soon, which would have flattered HUH. It was found on development messages.
+- The ablation was cut from 24 to 12 messages, and its lost runs stop after 15 minutes. With questions the same messages needed at most 8.
+- Tried on development messages without gain: a listener that mixes doubt into its own model, coarser positions, questions like "go on four times", and choosing by the price of a question.
+
+
+**Caveats**
+
+- **It is slow.** The listener needs 5 to 260 seconds in the median per message on one CPU core, and 21 minutes in the worst case. The speaker's work is close to nothing.
+- **It needs many round trips:** 4 to 46 in the median, 70 at most. On a slow link that costs more than the bits.
+- **300 runs are 60 pairs of a message and a listener, seen five times.** They are not 300 independent texts. A failure rate of a few percent on other texts is possible.
+- **An exact copy is an easy case.** One hash of the whole text would confirm it, for about 40 bits. The point is that the listener does not have to say that it has a copy.
+- **"Same model on both sides" is an ideal number,** without the few bits that a real coder adds. That makes the comparison harder for HUH, not easier.
+- **Short news summaries in English only,** written from the article. The listener is told the kind of text it will get. All models are small and may have seen such articles in training.
+- The hash is a mathematical one and not a secure one. HUH hides nothing.
+
 ## Prior work: is the idea new?
 
 Checked on 2026-12-26 in about an hour: arXiv and web searches, then the abstract of each paper below, plus the method sections of the two closest (2611.31670 and 2611.20000). **Both halves of our claim are already published separately. The combination was not found, which is a narrow gap and not proof that none exists.**
@@ -1045,7 +1240,22 @@ Checked on 2026-12-27, from search results and abstracts. **The tests of Experim
 
 One warning from the first search: *LatentCommBench* (Tao et al., 2026, 2612.03355) compared seven latent methods and none beat plain text on average, partly because receivers ignored the message. Our controls (shuffled `m`, receiver without B) test for exactly that.
 
-**What we may still claim, if the data supports it:** a price for a shared code that is predicted from an **untrained sender and the messages**, before any student is trained and with no pilot pairs, and tested by swapping partners that never met. **After Experiment 13 this holds for random bits only.** On language models the prediction was wrong by 8 times. What we may not claim: shared codes before training, swaps between strangers, predicted pair counts in general, or kernel-chosen examples.
+### Third search, for Experiment 17
+
+Checked on 2026-12-28, from papers, abstracts and search results. **The principle of Experiment 17 is not new.** It was proved in 2010. The closest working system appeared in November 2026.
+
+| Work | What it already shows | What is left |
+|---|---|---|
+| *Information Equals Amortized Communication* ([Braverman and Rao](http://www.cs.toronto.edu/~mbraverm/Papers/amortizedcommunication.pdf), 2010) | **The principle:** a receiver with its own beliefs can get a message through hashes and replies, at about the price of its surprise plus a smaller term | A proof about ideal parties. No language model, no real text, no measured price |
+| *How far does a hash-only sender go?* ([Samoilenko, 2026, 2611.09848](https://arxiv.org/abs/2611.09848)) | **The closest system:** a sender that only computes hashes, and Qwen2.5-0.5B as the receiver, with a check and a fallback. 192.8 bits per short utterance, 18.4 more than a small trained table | A fixed pace. The author writes that the receiver has a prior and no correlated observation, so no private context |
+| *Compression without a common prior* ([Juba, Kalai, Khanna and Sudan, 2011](https://www.cis.upenn.edu/~sanjeev/papers/ICS11_Ambiguity.pdf)) | Compression when both sides expect different things | Assumes a known bound on how different they are |
+| Slepian and Wolf (1973), with feedback from the decoder ([He, Lastras-Montaño and Yang](https://www.ideals.illinois.edu/items/138184/bitstreams/449084/data.pdf)), and video coding with a feedback channel ([Girod et al., 2005](https://shantanudrane.github.io/assets/docs/girod05procieee.pdf)) | A sender need not know what the receiver knows. The receiver can ask for more bits until it succeeds | Simple statistical sources, not text and language models. The receiver asks for more, not for a place |
+| rsync and *document exchange* ([Haeupler, 2018, 1804.03604](https://arxiv.org/abs/1804.03604)) | Hashes bring a changed file up to date | Needs a similar file. Our article case has none |
+| *PMATIC* ([2601.10678](https://arxiv.org/abs/2601.10678)), *Hu and Tang* ([2601.17684](https://arxiv.org/abs/2601.17684)) | Compression with a language model when both sides differ slightly | Both sides have a model |
+
+**What we may claim for Experiment 17:** a working listener with a real language model and **private context that the speaker cannot see**, which chooses its questions by expected useful bits, and a measured price line that holds for three model families. This combination was not found in a few searches, which does not prove that nobody has it. What we may not claim: the principle, a hash-only sender, or a better compressor.
+
+**What we may still claim for Experiments 7 to 16, if the data supports it:** a price for a shared code that is predicted from an **untrained sender and the messages**, before any student is trained and with no pilot pairs, and tested by swapping partners that never met. **After Experiment 13 this holds for random bits only.** On language models the prediction was wrong by 8 times. What we may not claim: shared codes before training, swaps between strangers, predicted pair counts in general, or kernel-chosen examples.
 
 ## How this relates to the papers
 
@@ -1070,6 +1280,8 @@ These are the papers in `research_papers/`. The comparisons are mine, not claims
 - **The clean-up needs labels.** Someone must say what the facts are (Experiment 14).
 - **The price rule has one language model condition,** and it failed there. The toy conditions that support it were easy: one constant gets 11 of 14.
 
+- **Experiment 17 is slow and chatty.** Up to 21 minutes of listening and 70 questions for one short text. Only short English news summaries were tested.
+
 ## What to test next
 
 The details, predictions and gates are in [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md). In order:
@@ -1077,4 +1289,6 @@ The details, predictions and gates are in [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md)
 1. **Anchors first on cleaned states.** The two best methods have opposite strengths (Experiment 16). Together they may bring the price near 128 for every family.
 2. **Clean-up without labels.** Experiment 14 shows that the leftover sets the price, and removes it with a model's own labelled sentences. Can the facts' directions be found with no labels, for example from how the state changes when one word is swapped?
 3. **More than one step of reasoning.** Experiment 15 needs one lookup. Try a rule that needs two facts from the message at once, and questions never seen in training.
-4. **Larger models and longer, freer text.** Here the leftover is small because every sentence has the same form.
+4. **Hash Until Heard with fewer questions.** Ask for several positions at once, and let the listener say how sure it is. The goal is a slope of 1.3 and at most 10 round trips (Experiment 17).
+5. **Hash Until Heard on facts and not on letters.** Two texts with the same meaning have different hashes. Can the speaker hash the facts, so that the listener may keep its own words?
+6. **Larger models and longer, freer text.** Here the leftover is small because every sentence has the same form.

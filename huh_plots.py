@@ -202,6 +202,7 @@ def cases_plot(rows: list[dict]) -> None:
                 st.median(bits),
                 -k + 0.34,
                 f"{st.median(bits):.0f}",
+                bbox={"fc": "white", "ec": "none", "pad": 0.6},
                 ha="center",
                 va="bottom",
                 color=INK,
