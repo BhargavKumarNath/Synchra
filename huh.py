@@ -1,9 +1,9 @@
 """Hash Until Heard (HUH): the listener leads, the speaker only answers with short hashes.
 
 The speaker has a text and no model. The listener has a language model and private knowledge that
-the speaker cannot see. The listener keeps every story it still believes in. Where its stories
-disagree by about `split` bits it names a position, and the speaker answers with a short hash of
-the text up to that position. Stories that do not fit are dropped.
+the speaker cannot see. The listener keeps every story it still believes in. It names the position
+where an answer is expected to teach it most, and the speaker answers with a short hash of the
+text up to that position. Stories that do not fit are dropped.
 
     uv run huh.py --split test --part 0 --parts 4
 """
@@ -34,13 +34,14 @@ MODELS = {  # name: (folder, id of the token that starts a text)
     "smol360": ("smollm2-360m", 0),
     "qwen": ("qwen2.5-0.5b", 151643),
 }
+VERSION = 2  # version 1, the listener of Experiment 17a, is in commit e2c78d4
 LENGTH_BITS = 9  # the speaker opens with the length of the text, up to 511 bytes
 FORTH = (3, 6, 10, 16, 26, 42, 80)
 # A question moves this many bytes from the last one.
 STEPS = (*(-s for s in reversed(FORTH)), *FORTH)
 # How often each question was asked on development messages, plus one. Its price is -log2 of its
 # share. Step 0 means the end of the text.
-ASKED = (10, 6, 5, 15, 20, 34, 72, 41, 247, 130, 75, 45, 26, 14, 10)
+ASKED = (12, 8, 15, 30, 49, 78, 113, 85, 325, 382, 322, 207, 78, 17, 2)
 COUNTS = dict(zip(sorted((0, *STEPS)), ASKED, strict=True))
 
 
@@ -213,17 +214,20 @@ class Mind:
 class Manner:
     """How the listener behaves. Chosen on development messages only."""
 
-    split: float = 6.0  # it asks where its stories disagree by about this many bits
-    reply: int = 6  # bits per answer
-    seal: int = 12  # bits of the first answer that confirms the whole text
+    enough: float = 5.0  # it asks as soon as an answer should teach it this many bits
+    reply: int = 8  # bits per answer
+    seal: int = 14  # bits of the first answer that confirms the whole text
     sure: float = 10.0  # it accepts when its doubt is below 2**-sure
-    think: int = 600  # stories it may read between two questions
+    think: int = 300  # stories it reads to settle past answers before it asks again
+    dream: int = (
+        1500  # stories it reads ahead at most. Its demand sinks to 0 on the way
+    )
     settled: float = 0.3  # share of belief that may still be short of the last answer
     batch: int = 96  # stories read at once
-    ahead: int = 12  # the same, when it only looks ahead
+    ahead: int = 24  # the same, when it only looks ahead
     hope: float = 22.0  # stories this many bits behind the best one are forgotten
-    most: int = 400_000  # leaves it can remember
-    patience: int = 20_000  # stories in total before it gives up
+    most: int = 30_000  # leaves it looks at, at once
+    patience: int = 40_000  # stories in total before it gives up
     asks: int = 120  # questions before it gives up
     stream: int = 0  # ablation: no questions, a hash comes every so many bytes
 
@@ -236,12 +240,19 @@ class Listener:
     story that fits an answer of b bits gains b.
     """
 
-    def __init__(self, mind: Mind, context: str, manner: Manner, room: int = 3000):
+    def __init__(self, mind: Mind, context: str, manner: Manner, room: int = 4000):
         self.mind, self.manner, self.room = mind, manner, room
         ids = mind.before(context)
         self.fixed = len(ids)
         self.cache = Cache(mind.lm.config.num_hidden_layers, self.fixed + room)
         self.first = self._read(ids, list(range(len(ids))))
+        self.odds = np.zeros((room, self.first.shape[1]), np.float16)
+        self.order = np.argsort(
+            mind.length, kind="stable"
+        )  # columns: short words first
+        self.place = np.argsort(self.order)
+        self.ends = np.searchsorted(mind.length[self.order], range(LONGEST + 2))
+        self.peak = np.zeros(room, np.float32)  # the best odds in each row, or more
 
     @torch.no_grad()
     def _read(self, ids: list[int], places: list[int], rows=None) -> torch.Tensor:
@@ -275,11 +286,14 @@ class Listener:
         self.asked: list[tuple[int, int, int, int]] = []  # position, turn, bits, answer
         self.questions: list[int] = []  # steps
         self.at = 0  # position of the last question
+        self.useful = 0.0  # what it expected to learn from all answers, in bits
         self.restarts = 0
         self._begin()
         settling = looking = total = 0
         text = None
         while total < m.patience and len(self.asked) < m.asks:
+            if not len(self.l_bel):
+                self._look(0)
             if not len(self.l_bel):
                 if self.restarts == 4:
                     break
@@ -312,12 +326,12 @@ class Listener:
                 used = self._think(behind, m.batch)  # read the rest before asking
                 settling, total = settling + used, total + used
                 continue
-            must = lost or looking >= m.think
+            demand = 0.0 if lost else m.enough * (1 - looking / m.dream)
             if not m.stream:
-                step = 0 if finished else self._where(heard, share, must)
+                step = 0 if finished else self._where(share, demand)
             elif finished and sealed:
                 break
-            elif must or finished or heard > last:
+            elif lost or finished or heard > last or looking >= m.think:
                 step = m.stream if last + m.stream < self.size else 0
             else:
                 step = None
@@ -329,6 +343,7 @@ class Listener:
             self.at = self.at + step if step else self.size
             bits = m.seal if not step and not sealed else m.reply
             turn = len(self.asked)
+            self.useful += self._useful(self.at, bits, share)
             self._drop(self.at, turn, bits, speaker.reply(self.at, turn, bits))
             self.questions.append(step)
             settling = looking = 0
@@ -338,28 +353,36 @@ class Listener:
             "answer_bits": LENGTH_BITS + sum(bits for _, _, bits, _ in self.asked),
             "question_bits": 0 if m.stream else sum(price(q) for q in self.questions),
             "questions": self.questions,
+            "useful": round(self.useful, 2),
             "stories": total,
             "restarts": self.restarts,
         }
 
     def _begin(self) -> None:
-        """Start with no story at all. Each new start forgets less than the one before."""
+        """Start with no story at all. Each new start looks further than the one before."""
         self.hope = self.manner.hope + 6 * self.restarts
-        self.most = self.manner.most * 2**self.restarts
         self.cache.used = self.fixed
         # slots. Slot 0 is the context itself
         self.parent, self.depth, self.token = [-1], [self.fixed - 1], [-1]
         self.s_len, self.s_hash = [0], [0]
+        self.s_odds = [0.0]  # log2 of the model's probability of the story
+        self.dead = np.zeros(1, bool)  # does not fit an answer
         self.rows: list[list[int]] = [
             []
         ]  # where a slot and its ancestors sit in the cache
-        # leaves, always sorted by slot
+        self._keep(
+            0, self.first
+        )  # what may come next. A word that was read becomes -inf
+        self._forget()
+        self.read: set[tuple[int, int]] = set()  # texts that the model has read
+        self._look(0)
+
+    def _forget(self) -> None:
+        """Leaves, always sorted by slot. They can be made again from `odds`."""
         self.l_slot = np.zeros(0, np.int32)
         self.l_tok = np.zeros(0, np.int32)
         self.l_len = np.zeros(0, np.int32)
         self.l_bel = np.zeros(0, np.float32)
-        self.read: set[tuple[int, int]] = set()  # texts that the model has read
-        self._branch([0], self.first)
 
     def _texts(self) -> np.ndarray:
         """The rolling hash of every leaf's text."""
@@ -398,63 +421,74 @@ class Listener:
                 return None, self.s_len[s], 1 - mass[s]
             s = child
 
-    def _where(self, heard: int, share: np.ndarray, must: bool) -> int | None:
-        """The step to where the stories disagree by about `split` bits.
-        No step if they agree more than that as far as the leader goes, unless it `must` ask.
+    def _useful(self, length: int, bits: int, share: np.ndarray) -> float:
+        """How many bits an answer about the text up to `length` is expected to teach.
 
-        Disagreement at a position is the collision entropy of the text up to there. A short
-        answer teaches the listener about that much, and never more than its own length.
+        Let q be the share of belief in one version of the text up to there. A `bits`-bit answer
+        lifts the share of the true version by 2**bits / (1 + q * (2**bits - 1)). A story that
+        has not got that far cannot use the answer. So the expected useful bits are
+
+            G = sum over versions of q * (bits - log2(1 + q * (2**bits - 1)))
         """
-        s_len = np.array(self.s_len)
-        start = np.concatenate([[-1], s_len[np.array(self.parent[1:], int)]])
-        begin, options, enough = s_len[self.l_slot], {}, False
+        part, power, up = self.mind.part, self.mind.power, np.array(self.parent)
+        s_len, s_hash = np.array(self.s_len), np.array(self.s_hash, np.uint64)
+        start, begin = s_len[up], s_len[self.l_slot]
+        start[0] = self.size  # the context itself crosses nothing
+        s = np.flatnonzero((start < length) & (s_len >= length))
+        x = np.flatnonzero((begin < length) & (self.l_len >= length))
+        k, n = length - start[s], length - begin[x]
+        inner = s_hash[up[s]] * power[k] + part[k, np.array(self.token)[s]]
+        outer = s_hash[self.l_slot[x]] * power[n] + part[n, self.l_tok[x]]
+        # versions are texts: it does not matter how they are cut into tokens
+        _, version = np.unique(np.concatenate([inner, outer]), return_inverse=True)
+        q = np.bincount(version, np.concatenate([self.mass[s], share[x]]))
+        return float((q * (bits - np.log2(1 + q * (2**bits - 1)))).sum())
+
+    def _where(self, share: np.ndarray, demand: float) -> int | None:
+        """The nearest question that is expected to teach enough, else the best one there is if
+        that meets the present demand, else None."""
+        options = {}
         for step in STEPS:
-            length = self.at + step
-            if not 0 < length < self.size or (length > heard and options):
-                continue
-            whole = self.mass[(start < length) & (s_len >= length)]
-            single = share[(begin < length) & (self.l_len >= length)]
-            same = float((whole**2).sum() + (single**2).sum())
-            options[step] = -np.log2(max(same, 1e-300))
-            if options[step] >= self.manner.split:
-                enough = length <= heard
-                break
-        if not (enough or must):
-            return None
-        return min(
-            options, key=lambda s: abs(options[s] - self.manner.split), default=0
-        )
+            if 0 < self.at + step < self.size:
+                options[step] = self._useful(self.at + step, self.manner.reply, share)
+                if options[step] >= self.manner.enough:
+                    return step
+        best = max(options, key=options.get, default=0)
+        return best if options.get(best, 0.0) >= demand else None
 
     def _drop(self, position: int, turn: int, bits: int, value: int) -> None:
-        """Drop the stories that do not fit the answer. The others gain `bits` of belief."""
+        """Take in an answer. Then look at every possible next word again, so that a word which
+        was too unlikely before can come back now that its rivals are gone."""
         self.asked.append((position, turn, bits, value))
         part, power = self.mind.part, self.mind.power
-        ok = [False] * len(self.parent)
-        past = [False] * len(self.parent)
-        for s in range(1, len(self.parent)):
-            p = self.parent[s]
-            if self.s_len[p] >= position:
-                past[s], ok[s] = True, ok[p]
-            elif self.s_len[s] >= position:
-                k = position - self.s_len[p]
-                h = (
-                    self.s_hash[p] * int(power[k]) + int(part[k, self.token[s]])
-                ) % WORD
-                past[s] = True
-                ok[s] = (
-                    int(answer(np.array([h], np.uint64), position, turn, bits)[0])
-                    == value
-                )
-        past_, ok_ = np.array(past), np.array(ok)
-        begin = np.array(self.s_len, np.int32)[self.l_slot]
-        state = np.array(self.s_hash, np.uint64)[self.l_slot]
+        size = np.array(self.s_len)
+        up = np.array(self.parent)
+        cross = np.flatnonzero(
+            (size >= position) & (np.where(up < 0, 0, size[up]) < position)
+        )
+        k = position - size[up[cross]]
+        h = np.array(self.s_hash, np.uint64)[up[cross]] * power[k]
+        h = h + part[k, np.array(self.token)[cross]]
+        self.dead[cross[answer(h, position, turn, bits) != value]] = True
+        for s in range(1, len(up)):
+            if self.dead[up[s]]:
+                self.dead[s] = True
+        begin = size[
+            self.l_slot
+        ]  # the best old leaf that fits is a start for the new look
         inside = (begin < position) & (self.l_len >= position)
         k = np.where(inside, position - begin, 0)
-        h = state * power[k] + part[k, self.l_tok]
-        fits = answer(h, position, turn, bits) == value
-        good = (inside & fits) | (past_[self.l_slot] & ok_[self.l_slot])
-        self.l_bel = self.l_bel + np.where(good, bits, 0).astype(np.float32)
-        self._select(good | (self.l_len < position))
+        h = (
+            np.array(self.s_hash, np.uint64)[self.l_slot] * power[k]
+            + part[k, self.l_tok]
+        )
+        fits = ~self.dead[self.l_slot] & (
+            ~inside | (answer(h, position, turn, bits) == value)
+        )
+        lifted = self.l_bel + bits * (self.l_len >= position)
+        top = float(lifted[fits].max(initial=-np.inf))
+        self._forget()
+        self._look(0, top)
 
     def _select(self, rows) -> None:
         for name in ("l_slot", "l_tok", "l_len", "l_bel"):
@@ -463,7 +497,14 @@ class Listener:
     def _think(self, among: np.ndarray, batch: int) -> int:
         """Let the model read the most believed leaves out of `among`."""
         if len(self.parent) + batch > self.room:
-            for within in (16, 12, 8, 4):  # forget the least believed stories first
+            for within in (
+                24,
+                20,
+                16,
+                12,
+                8,
+                4,
+            ):  # forget the least believed stories first
                 self._tidy(within)
                 if len(self.parent) + batch <= self.room * 0.7:
                     break
@@ -474,54 +515,120 @@ class Listener:
         n = min(2 * batch, len(open_))
         best = open_[np.argpartition(-self.l_bel[open_], n - 1)[:n]]
         best = best[np.argsort(-self.l_bel[best])]
-        k, parent = self.mind.length[self.l_tok[best]], self.l_slot[best]
-        state = np.array(self.s_hash, np.uint64)[parent]
-        state = state * self.mind.power[k] + self.mind.part[k, self.l_tok[best]]
-        used, fresh, old = len(self.parent), [], []
-        for leaf, s, length, h in zip(
-            best, parent.tolist(), self.l_len[best].tolist(), state.tolist()
+        used, gone = len(self.parent), []
+        texts, slots, words = self._texts()[best], self.l_slot[best], self.l_tok[best]
+        for leaf, s, w, h in zip(
+            best, slots.tolist(), words.tolist(), texts.tolist(), strict=True
         ):
+            length = int(self.l_len[leaf])
             if (
                 length,
                 h,
-            ) in self.read:  # the same text, cut into tokens in another way
-                old.append(leaf)
-            elif len(fresh) < batch:
+            ) not in self.read:  # else: the same text, cut into other tokens
+                if len(self.parent) - used == batch:
+                    continue
                 self.read.add((length, h))
-                fresh.append(leaf)
                 self.rows.append([*self.rows[s], self.fixed + len(self.parent) - 1])
                 self.parent.append(s)
-                self.token.append(int(self.l_tok[leaf]))
+                self.token.append(w)
                 self.depth.append(self.depth[s] + 1)
                 self.s_len.append(length)
                 self.s_hash.append(h)
-        belief = self.l_bel[fresh]
+                self.s_odds.append(self.s_odds[s] + float(self.odds[s, self.place[w]]))
+            self.odds[s, self.place[w]] = -np.inf
+            gone.append(leaf)
         rest = self.l_bel > self.l_bel.max() - self.hope
-        rest[fresh] = rest[old] = False
+        rest[gone] = False
         self._select(rest)
-        if fresh:
+        now = len(self.parent)
+        self.dead = np.concatenate([self.dead, np.zeros(now - used, bool)])
+        if now > used:
             next_ = self._read(self.token[used:], self.depth[used:], self.rows[used:])
-            self._branch(list(range(used, len(self.parent))), next_, belief)
-        return max(len(fresh), 1)
+            self._keep(used, next_)
+            self._look(used)
+        return max(now - used, 1)
 
-    def _branch(self, slots: list[int], next_: torch.Tensor, belief=(0.0,)) -> None:
-        """Make the leaves of slots that were just read, and test them against past answers."""
-        mind, longest = self.mind, LONGEST
-        begin = np.array([self.s_len[s] for s in slots], np.int32)
-        state = np.array([self.s_hash[s] for s in slots], np.uint64)
-        belief = np.array(belief, np.float32)
-        gain = np.zeros(len(slots), np.float32)  # the most that past answers can add
+    def _keep(self, first: int, next_: torch.Tensor) -> None:
+        end = first + len(next_)
+        self.odds[first:end] = next_.clamp(max=0).numpy()[:, self.order]
+        self.peak[first:end] = next_.max(-1).values.numpy()
+
+    def _look(self, first: int, top: float = -np.inf) -> None:
+        """Make the leaves of all slots from `first` on, and test them against all answers."""
+        begin = np.array(self.s_len[first:], np.int32)
+        state = np.array(self.s_hash[first:], np.uint64)
+        belief = np.array(self.s_odds[first:], np.float32)
         for position, _, bits, _ in self.asked:
-            gain += bits * ((begin < position) & (position <= begin + longest))
-        floor = max(belief.max(), self.l_bel.max(initial=-np.inf)) - self.hope
-        if len(self.l_bel) > self.most * 0.9:
-            floor = max(floor, self.l_bel.min())
-        need = torch.from_numpy(floor - belief - gain)
-        row, tok = (x.numpy() for x in (next_ > need[:, None]).nonzero(as_tuple=True))
-        length = mind.length[tok]
+            belief += bits * (position <= begin)
+        belief[self.dead[first:]] = -np.inf
+        if first:
+            top = max(self.l_bel.max(initial=-np.inf), belief.max())
+            floor = max(top - self.hope, self.floor)
+            found = self._leaves(belief, begin, state, first, floor)
+        else:  # look at everything again, only as deep as it takes to find enough
+            found, deepest = ((), (), (), ()), top - self.hope
+            if top == -np.inf:
+                top = belief.max() + LONGEST
+                deepest = top - self.hope - LONGEST
+            floor = top - 4
+            while len(found[0]) < self.manner.most / 10 and floor > deepest:
+                floor -= 4
+                found = self._leaves(belief, begin, state, 0, floor)
+            self.floor = floor
+        new = (np.asarray(found[0]) + first, *found[1:])
+        for name, part in zip(("l_slot", "l_tok", "l_len", "l_bel"), new, strict=True):
+            old = getattr(self, name)
+            setattr(self, name, np.concatenate([old, part]).astype(old.dtype))
+        if len(self.l_bel) > self.manner.most:
+            self.floor = np.partition(self.l_bel, -self.manner.most)[-self.manner.most]
+            self._select(self.l_bel >= self.floor)
+
+    def _leaves(self, belief, begin, state, first: int, floor: float) -> tuple:
+        """All next words with a belief above `floor`, after every answer they reach."""
+        gain = np.zeros(
+            (len(begin), LONGEST + 1), np.float32
+        )  # by the length of the word
+        for position, _, bits, _ in self.asked:
+            for size in range(1, LONGEST + 1):
+                gain[:, size] += bits * (
+                    (begin < position) & (position <= begin + size)
+                )
+        gain[begin[:, None] + np.arange(LONGEST + 1) > self.size] = -np.inf
+        need = floor - belief[:, None] - gain
+        some = np.flatnonzero(self.peak[first : first + len(begin)] > need.min(1))
+        # All odds are negative, and negative half precision numbers sort like whole numbers.
+        limit = np.maximum(np.minimum(need[some], -1e-6), -60000).astype(np.float16)
+        limit, codes = limit.view(np.uint16), self.odds.view(np.uint16)
+        found = [[np.zeros(0, np.int32)] * 3 + [np.zeros(0, np.float32)]]
+        for at in range(0, len(some), 64):  # in blocks, to keep the memory small
+            block, rows, columns = codes[first + some[at : at + 64]], [], []
+            for size in range(1, LONGEST + 1):
+                a, b = self.ends[size], self.ends[size + 1]
+                hit = np.flatnonzero(block[:, a:b] < limit[at : at + 64, size, None])
+                if len(hit):
+                    r, c = np.divmod(hit, b - a)
+                    rows.append(some[at + r])
+                    columns.append(a + c)
+            if rows:
+                row, column = np.concatenate(rows), np.concatenate(columns)
+                odds = self.odds[first + row, column].astype(np.float32)
+                found.append(
+                    self._test(
+                        row, self.order[column], odds, belief, begin, state, floor
+                    )
+                )
+        return tuple(np.concatenate(x) for x in zip(*found, strict=True))
+
+    def _test(self, row, tok, bel, belief, begin, state, floor: float) -> tuple:
+        """Keep the words that fit every answer they reach and stay above `floor`."""
+        mind, length = self.mind, self.mind.length[tok]
         fits = begin[row] + length <= self.size
-        row, tok, length = row[fits], tok[fits], length[fits]
-        bel = next_[row, tok].numpy() + belief[row]
+        row, tok, length, bel = (
+            row[fits],
+            tok[fits],
+            length[fits],
+            bel[fits] + belief[row[fits]],
+        )
         for position, turn, bits, value in self.asked:
             k = position - begin[row]
             reach = np.flatnonzero((k > 0) & (k <= length))
@@ -531,28 +638,28 @@ class Listener:
             h = state[r] * mind.power[k] + mind.part[k, tok[reach]]
             good = answer(h, position, turn, bits) == value
             bel[reach] += np.where(good, bits, -np.inf).astype(np.float32)
-        good = bel > floor
-        slot = np.array(slots, np.int32)[row[good]]
-        new = (slot, tok[good], (begin[row] + length)[good], bel[good])
-        for name, part in zip(("l_slot", "l_tok", "l_len", "l_bel"), new):
-            old = getattr(self, name)
-            setattr(self, name, np.concatenate([old, part]).astype(old.dtype))
-        if len(self.l_bel) > self.most:
-            cut = np.partition(self.l_bel, -self.most)[-self.most]
-            self._select(self.l_bel >= cut)
+        good = np.flatnonzero(bel > floor)
+        good = good[np.argsort(row[good], kind="stable")]
+        return row[good], tok[good], (begin[row] + length)[good], bel[good]
 
     def _tidy(self, within: float) -> None:
-        """Keep only stories with a leaf at most `within` bits behind the best one."""
-        alive = np.zeros(len(self.parent), bool)
-        alive[np.unique(self.l_slot[self.l_bel > self.l_bel.max() - within])] = True
+        """Keep only stories that are at most `within` bits behind the best leaf."""
+        belief, size = np.array(self.s_odds), np.array(self.s_len)
+        for position, _, bits, _ in self.asked:
+            belief += bits * (position <= size)
+        alive = ~self.dead & (belief > self.l_bel.max() - within)
         for s in range(len(self.parent) - 1, 0, -1):
             alive[self.parent[s]] |= alive[s]
         alive[0] = True
         self._select(alive[self.l_slot])
         kept, place = np.flatnonzero(alive), np.cumsum(alive) - 1
         self.l_slot = place[self.l_slot].astype(np.int32)
-        for name in ("token", "depth", "s_len", "s_hash"):
+        for name in ("token", "depth", "s_len", "s_hash", "s_odds"):
             setattr(self, name, [getattr(self, name)[i] for i in kept])
+        self.dead = self.dead[kept]
+        for a, b in enumerate(kept):  # upwards, so nothing is lost
+            if a != b:
+                self.odds[a], self.peak[a] = self.odds[b], self.peak[b]
         self.parent = [-1] + [int(place[self.parent[i]]) for i in kept[1:]]
         self.rows = [[]]
         for s in range(1, len(kept)):
@@ -615,6 +722,7 @@ def zipped(message: str) -> int:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--split", default="val", choices=("val", "test"))
+    parser.add_argument("--first", type=int, default=0)
     parser.add_argument("--n", type=int, default=40)
     parser.add_argument("--minds", default="smol,qwen,gpt2")
     parser.add_argument("--cases", default=",".join(CASES))
@@ -627,11 +735,12 @@ def main() -> None:
     np.seterr(over="ignore")
     out, done = Path(args.out), set()
     if out.exists():
-        rows = map(json.loads, out.read_text().splitlines())
+        rows = [json.loads(x) for x in out.read_text().splitlines()]
+        rows = [r for r in rows if r.get("version", 1) == VERSION]
         done = {(r["split"], r["mind"], r["case"], r["i"], r["stream"]) for r in rows}
     pairs = stories(args.split, args.n)
     for name in args.minds.split(","):
-        for i in range(args.part, len(pairs), args.parts):
+        for i in range(args.first + args.part, len(pairs), args.parts):
             for case in args.cases.split(","):
                 if (args.split, name, case, i, args.stream) in done:
                     continue
@@ -645,6 +754,7 @@ def main() -> None:
                     "mind": name,
                     "case": case,
                     "i": i,
+                    "version": VERSION,
                     "stream": args.stream,
                     "bytes": len(text.encode()),
                     "surprise": round(

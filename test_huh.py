@@ -10,6 +10,16 @@ np.seterr(over="ignore")
 needs_weights = pytest.mark.skipif(
     not (huh.HF / "smollm2-135m" / "config.json").exists(), reason="no weights"
 )
+
+
+@pytest.fixture(autouse=True)
+def one_thread():
+    before = torch.get_num_threads()
+    torch.set_num_threads(1)
+    yield
+    torch.set_num_threads(before)
+
+
 CONTEXT = "The meeting is on Tuesday at noon in the old library.\n\nSummary:"
 TEXT = " The meeting is on Tuesday at noon."
 
@@ -74,3 +84,20 @@ def test_the_listener_hears_the_text_and_every_bit_is_counted():
     assert got["answer_bits"] == huh.LENGTH_BITS + sum(replies)
     assert got["question_bits"] == pytest.approx(sum(map(huh.price, got["questions"])))
     assert len(got["questions"]) == len(replies)
+
+
+@needs_weights
+def test_useful_bits_count_texts_and_not_the_way_they_are_cut():
+    listener = huh.Listener(huh.mind("smol"), CONTEXT, huh.Manner())
+    listener.hear(huh.Speaker(TEXT))
+    known = np.exp2((listener.l_bel - listener.l_bel.max()).astype(float))
+    listener._leader(known / known.sum())
+    # at the end it knows the text, so an answer about its start teaches nothing
+    assert listener._useful(5, 8, known / known.sum()) < 0.1
+
+
+@needs_weights
+def test_an_unlikely_word_comes_back_once_the_answers_ask_for_it():
+    text = " The meeting is on Tuesday at zebra."
+    got = huh.Listener(huh.mind("smol"), CONTEXT, huh.Manner()).hear(huh.Speaker(text))
+    assert got["heard"] and got["right"]

@@ -169,3 +169,20 @@ N = 16, 64, 256 and 1,024 to start, 3 seed pairs. Also report per-slot accuracy,
 **Gate:** (1) no wrong message accepted, (2) for all three listeners the total price beats the ideal shared-model code without private knowledge on at least 90% of the messages for the rough and the exact copy, (3) one line of price against surprise fits all listeners and cases with R2 of 0.9 or more. If (2) fails, I will say that HUH is only a curiosity.
 
 **Cuts if time runs out:** the ablation at 3 bytes, then the wrong article for Qwen. Never messages for one listener only.
+
+## Added 2026-12-28, after Experiment 17a failed its gate and before any message of 17b was read
+
+**What happened:** no wrong message, and one price line for all listeners on the messages that were heard. But 12% were not heard, and the rough copy missed the 90% bar. The gate failed. Qwen was stopped after 15 rows and the ablation was not run, because the gate was already decided.
+
+**What was wrong,** found on development messages only:
+1. An unlikely word was forgotten for good. When a word of 21 bits came, the listener dropped it, and later answers could not bring it back.
+2. The question rule counted the same text, cut into tokens in two ways, as two rival versions. So it asked where nothing could be learned.
+3. The rule ignored stories that had not reached a position yet. So it asked about places it could not use.
+
+**The repair (17b):** the listener keeps the odds of every next word of every story and looks at all of them again after each answer. The question is chosen by one formula, the expected useful bits: `G(p) = sum over versions of q (b - log2(1 + q (2^b - 1)))`, where q is the share of belief in one version of the text up to p. It asks when G reaches 5 of 8 bits, and accepts less the longer it has read. The speaker is unchanged.
+
+**Same question, same variable, same gate, new messages:** test messages 24 to 47, never read. SmolLM2 and GPT-2 on all 24, Qwen on the first 12. Fallback and all bits counted as before.
+
+**Ablation:** no questions, an 8-bit hash every 4, 7 or 11 bytes, SmolLM2, 24 messages, three cases.
+
+**Repair check:** version 2 with SmolLM2 on messages 0 to 23, paired with version 1.

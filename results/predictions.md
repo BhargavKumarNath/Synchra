@@ -173,3 +173,20 @@ Seen before writing this: development messages 0 to 7 with SmolLM2, all cases bu
 4. **Against the ideal shared-model code without the private knowledge:** HUH wins on at least 90% of the messages with the exact and the rough copy, for every listener. With the article it does not win: the median ratio is between 0.95 and 1.25. With nothing it loses by a factor of about 2.
 5. **Against brotli:** at least 95% of the messages are cheaper in every case, also with nothing.
 6. **Ablation:** no fixed pace is good everywhere. The best fixed pace for the article costs the same as HUH within 15%, but at least 3.5 times as much as HUH for an exact copy. At the pace of 5 bytes most messages fail with nothing known.
+
+## Experiment 17a: how the predictions ended
+
+Not an edit of the text above. 1: R2 0.97 and slope 1.71 for heard messages, but 0.38 with the fallback counted, so **refuted** as written. 2: all medians inside the ranges. 3: no wrong message, but 88% heard instead of 90%, **missed**. 4: right for the exact copy, **wrong** for the rough copy (16 of 24 with SmolLM2). 5: 88% instead of 95%, **missed**, because of the fallback. 6: not run.
+
+## Experiment 17b: the repaired listener (written 2026-12-28, before test messages 24 to 47 were read)
+
+Seen before writing this: 61 development runs, all heard, price close to 77 bits + 1.61 times the surprise with R2 0.96, and the results of 17a on test messages 0 to 23.
+
+1. **Mistakes and failures:** no wrong message accepted. At least 97% of the 300 messages are heard.
+2. **One line for all,** with the fallback counted: slope between 1.45 and 1.75, constant between 50 and 95 bits, R2 at least 0.93. The slopes of the three listeners differ by less than 20%.
+3. **Median total bits (brotli about 1,050):** exact copy 50 to 85, rough copy 200 to 280, article 270 to 350, nothing 430 to 560. Wrong article within 10% of nothing.
+4. **Against the ideal shared-model code without the private knowledge:** wins on all exact copies. On the rough copy it wins on 55 to 85% of the messages, so I expect the 90% gate to **fail again** there. With the article the median ratio is 1.0 to 1.3.
+5. **Against brotli:** cheaper on at least 98% of all messages, and at least twice as cheap in the median even with nothing known.
+6. **The listener can meter its own surprise.** The sum of G over its questions, computed without the truth, follows the true surprise with R2 of 0.95 or more over all listeners and cases. Refuted below 0.9.
+7. **Ablation:** no fixed pace is within 25% of HUH in all three cases. The best fixed pace for the article costs at least 3 times as much as HUH on the exact copy.
+8. **Repair check:** on messages 0 to 23, version 2 hears more messages than version 1, and its median price is lower for nothing, article and rough copy by 0 to 12%.
