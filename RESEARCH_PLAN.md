@@ -147,3 +147,25 @@ N = 16, 64, 256 and 1,024 to start, 3 seed pairs. Also report per-slot accuracy,
 - A gate fails and the reason is understood: write it up. A clear negative result is a good outcome.
 - The same bug or failure survives three real attempts: log it and take the next independent item.
 - Everything through Stage 3 is finished, or usage runs out: leave the README correct and everything pushed.
+
+## Added 2026-12-28, before any test message was read (Experiment 17)
+
+**Question:** can a speaker that has no model, no training and no idea of what the listener knows send a message at a price set by what the listener does not know yet?
+
+**Method (HUH, Hash Until Heard).** The listener keeps every story it believes in and asks for a 6-bit hash of the text up to a position where its stories disagree. The speaker only answers. Code: `huh.py`. Settings were chosen on 8 development messages and are now frozen.
+
+**The one variable:** what the listener has read before the talk. Nothing, the wrong article, the right article, a rough copy of the message (15% of the words replaced), an exact copy. The speaker and all settings are the same in every case.
+
+**Data:** the first messages of the CNN/DailyMail test split that fit the size rule (summaries of 200 to 400 bytes). Not read before the predictions are pushed.
+
+**Listeners:** SmolLM2-135M and GPT-2 on 24 messages, Qwen2.5-0.5B on the first 12 (it is 6 times slower). Three families, trained by three groups.
+
+**All bits count:** the length (9 bits), the answers, the questions (a fixed table fitted on development messages), the final check. If the listener gives up, everything spent plus the message in brotli.
+
+**Compared with:** brotli; an ideal code with the same language model on both sides but without the private knowledge, which is the best a speaker can do with that model if it does not know what the listener knows; the ideal code with that knowledge on both sides (lower bound).
+
+**Ablation, the one variable is who sets the pace:** no questions, a 6-bit hash every 3, 5 or 8 bytes. SmolLM2, 24 messages, three cases (nothing, article, exact copy).
+
+**Gate:** (1) no wrong message accepted, (2) for all three listeners the total price beats the ideal shared-model code without private knowledge on at least 90% of the messages for the rough and the exact copy, (3) one line of price against surprise fits all listeners and cases with R2 of 0.9 or more. If (2) fails, I will say that HUH is only a curiosity.
+
+**Cuts if time runs out:** the ablation at 3 bytes, then the wrong article for Qwen. Never messages for one listener only.

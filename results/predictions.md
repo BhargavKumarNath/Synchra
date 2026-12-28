@@ -162,3 +162,14 @@ Also added before any score between two families: a real test of Experiment 14. 
 - With the clean-up that gap shrinks to less than half in the median at 128.
 - Refuted if the new family's direction is as good as or better than Pythia's in 2 of 3 seeds. The two directions also have different receivers, so scores are read as the loss against the receiver's own score.
 - This bears on my registered bet "worst 98% or more at 384" for GPT-2: by this argument it is at risk. The bet stays as written.
+
+## Experiment 17: Hash Until Heard (written 2026-12-28, before any test message was read)
+
+Seen before writing this: development messages 0 to 7 with SmolLM2, all cases but the wrong article, and 3 to 4 messages with Qwen and GPT-2. There the price is close to 40 bits + 1.9 times the surprise of the listener. Surprise means: the ideal number of bits for the message, given the listener's model and what it has read.
+
+1. **One line for all.** Total price against surprise, all listeners and cases without the ablation: slope between 1.6 and 2.3, constant between 20 and 70 bits, R2 at least 0.95. The slopes of the three listeners differ by less than 20%. Refuted if R2 is below 0.9 or two slopes differ by more than 30%.
+2. **Median total bits per message (brotli about 1,080):** exact copy below 80, rough copy 190 to 300, article 270 to 370, nothing 500 to 680. The wrong article costs within 10% of nothing.
+3. **Mistakes:** no wrong message accepted. At least 90% of the messages heard, with most failures where the listener knows nothing.
+4. **Against the ideal shared-model code without the private knowledge:** HUH wins on at least 90% of the messages with the exact and the rough copy, for every listener. With the article it does not win: the median ratio is between 0.95 and 1.25. With nothing it loses by a factor of about 2.
+5. **Against brotli:** at least 95% of the messages are cheaper in every case, also with nothing.
+6. **Ablation:** no fixed pace is good everywhere. The best fixed pace for the article costs the same as HUH within 15%, but at least 3.5 times as much as HUH for an exact copy. At the pace of 5 bytes most messages fail with nothing known.
