@@ -208,6 +208,19 @@ def cases_plot(rows: list[dict]) -> None:
                 fontsize=9,
             )
         ax.axvline(shared, color=INK, lw=1.2, ls="--")
+        messages = {r["i"] for r in main if r["mind"] == name}
+        table = st.median(
+            r["bits"] for r in load("huh_table.jsonl") if r["i"] in messages
+        )
+        ax.axvline(table, color=MUTED, lw=1.2, ls="-.")
+        ax.text(
+            table,
+            -4.2,
+            " speaker with a\n trained table",
+            color=MUTED,
+            fontsize=8,
+            va="center",
+        )
         ax.axvline(brotli, color=MUTED, lw=1.2, ls=":")
         ax.text(
             shared,
