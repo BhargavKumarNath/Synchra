@@ -28,6 +28,11 @@ def total(r: dict) -> float:
     return spent if r["heard"] else spent + 8 + r["brotli_bits"]
 
 
+def ratio(r: dict, blind: dict) -> float:
+    """Price against the ideal code of a sender with the same model but no private knowledge."""
+    return total(r) / blind[r["mind"], r["i"]]
+
+
 def line(rows: list[dict]) -> tuple[float, float, float]:
     """Constant, slope and R2 of the total price against the listener's surprise."""
     x, y = np.array([r["surprise"] for r in rows]), np.array([total(r) for r in rows])
@@ -39,36 +44,51 @@ def line(rows: list[dict]) -> tuple[float, float, float]:
 def report(rows: list[dict]) -> None:
     main = [r for r in rows if not r["stream"]]
     blind = {(r["mind"], r["i"]): r["surprise"] for r in main if r["case"] == "nothing"}
-    print("wrong messages accepted:", sum(r["heard"] and not r["right"] for r in rows))
+    print("runs", len(main), "heard", sum(r["heard"] for r in main), end=" ")
+    print("wrong accepted", sum(r["heard"] and not r["right"] for r in rows))
     print(
-        "listener | knows | n | heard | median | worst | ideal | shared model | brotli"
+        "listener, case: n, heard, median, worst | surprise, shared model, brotli",
+        end="",
     )
-    print(
-        "   | beats shared | ratio to shared | answers | questions | rounds | seconds"
-    )
+    print(" | beats shared, ratio | answers, questions, rounds, seconds")
     for name in NAMES:
         for case in CASES:
             rs = [r for r in main if (r["mind"], r["case"]) == (name, case)]
             rs = [r for r in rs if (name, r["i"]) in blind]
             if not rs:
                 continue
-            own, bits = [blind[name, r["i"]] for r in rs], [total(r) for r in rs]
-            ratio = [b / o for b, o in zip(bits, own, strict=True)]
-            cells = (
-                *(len(rs), sum(r["heard"] for r in rs), st.median(bits), max(bits)),
-                *(st.median(r["surprise"] for r in rs), st.median(own)),
-                st.median(r["brotli_bits"] for r in rs),
-                *(sum(x < 1 for x in ratio), round(st.median(ratio), 2)),
-                *(st.median(r["answer_bits"] for r in rs),),
-                *(st.median(r["question_bits"] for r in rs),),
-                *(st.median(len(r["questions"]) for r in rs),),
-                st.median(r["seconds"] for r in rs),
+
+            def mid(get, rs=rs):
+                return f"{st.median(map(get, rs)):.4g}"
+
+            print(
+                f"{name}, {case}:",
+                len(rs),
+                sum(r["heard"] for r in rs),
+                mid(total),
+                end=" ",
             )
-            print(name, "|", case, "|", *(f"{c:.6g}" for c in cells))
-    print(
-        "cheaper than brotli:", sum(total(r) < r["brotli_bits"] for r in main), end=""
-    )
-    print(" of", len(main))
+            print(
+                round(max(map(total, rs))), "|", mid(lambda r: r["surprise"]), end=" "
+            )
+            print(
+                mid(lambda r: blind[r["mind"], r["i"]]),
+                mid(lambda r: r["brotli_bits"]),
+                end=" | ",
+            )
+            print(
+                sum(ratio(r, blind) < 1 for r in rs),
+                mid(lambda r: ratio(r, blind)),
+                end=" | ",
+            )
+            print(
+                mid(lambda r: r["answer_bits"]),
+                mid(lambda r: r["question_bits"]),
+                end=" ",
+            )
+            print(mid(lambda r: len(r["questions"])), mid(lambda r: r["seconds"]))
+    cheap = [total(r) / r["brotli_bits"] for r in main]
+    print("cheaper than brotli:", sum(x < 1 for x in cheap), "of", len(cheap))
     for name in (None, *NAMES):
         rs = [r for r in main if name in (None, r["mind"])]
         for label, some in (("all", rs), ("heard", [r for r in rs if r["heard"]])):
@@ -78,24 +98,45 @@ def report(rows: list[dict]) -> None:
                     name,
                     label,
                     len(some),
-                    f"{constant:.1f} + {slope:.3f} S",
-                    f"{r2:.3f}",
+                    f"{constant:.1f} + {slope:.3f} S, R2 {r2:.3f}",
                 )
-    print("pace | case | n | heard | median | worst")
-    for pace in (0, 3, 5, 8):
+        if rs and all("useful" in r for r in rs):
+            print(name, "R2 of sum of G with surprise", round(meter(rs), 3))
+    print("pace, case: n, heard, median, worst")
+    for pace in sorted({r["stream"] for r in rows}):
         for case in CASES:
-            rs = [r for r in rows if (r["mind"], r["stream"]) == ("smol", pace)]
-            bits = [total(r) for r in rs if r["case"] == case]
-            if bits:
-                heard = sum(r["heard"] for r in rs if r["case"] == case)
-                print(
-                    pace,
-                    case,
-                    len(bits),
-                    heard,
-                    round(st.median(bits)),
-                    round(max(bits)),
-                )
+            rs = [
+                r
+                for r in rows
+                if (r["mind"], r["stream"], r["case"]) == ("smol", pace, case)
+            ]
+            if rs and pace:
+                bits = [total(r) for r in rs]
+                print(pace, case, len(rs), sum(r["heard"] for r in rs), end=" ")
+                print(round(st.median(bits)), round(max(bits)))
+
+
+def meter(rows: list[dict]) -> float:
+    """How well the listener's own count of useful bits follows its true surprise."""
+    return (
+        np.corrcoef([r["surprise"] for r in rows], [r["useful"] for r in rows])[0, 1]
+        ** 2
+    )
+
+
+def repair(old: list[dict], new: list[dict]) -> None:
+    """Both versions of the listener on the same messages."""
+    key = lambda r: (r["mind"], r["case"], r["i"])
+    first = {key(r): r for r in old if not r["stream"]}
+    print("repair check, case: n, heard before and after, median before and after")
+    for case in CASES:
+        both = [
+            (first[key(r)], r) for r in new if r["case"] == case and key(r) in first
+        ]
+        if both:
+            a, b = zip(*both, strict=True)
+            print(case, len(b), *(sum(r["heard"] for r in x) for x in (a, b)), end=" ")
+            print(*(round(st.median(map(total, x))) for x in (a, b)))
 
 
 def price_plot(rows: list[dict]) -> None:
@@ -204,12 +245,7 @@ def cases_plot(rows: list[dict]) -> None:
 def pace_plot(rows: list[dict]) -> None:
     some = ("exact copy", "article", "nothing")
     fig, axs = axes(3, (11, 3.6))
-    labels = {
-        0: "Listener asks",
-        8: "Every 8 bytes",
-        5: "Every 5 bytes",
-        3: "Every 3 bytes",
-    }
+    labels = {0: "Listener asks"} | {n: f"Every {n} bytes" for n in (11, 7, 4)}
     for ax, case in zip(axs, some, strict=True):
         for k, pace in enumerate(labels):
             rs = [
@@ -220,13 +256,16 @@ def pace_plot(rows: list[dict]) -> None:
             if not rs:
                 continue
             bits, color = [total(r) for r in rs], MUTED if pace else BLUE
+            middle = st.median(bits)
             ax.scatter(bits, [-k] * len(bits), s=16, color=color, alpha=0.4, lw=0)
-            ax.plot([st.median(bits)] * 2, [-k - 0.3, -k + 0.3], color=color, lw=3)
+            ax.plot([middle] * 2, [-k - 0.3, -k + 0.3], color=color, lw=3)
+            text = f"{middle:.0f}   ({sum(r['heard'] for r in rs)} of {len(rs)} heard)"
+            left = middle < 500
             ax.text(
-                st.median(bits),
+                middle if left else middle + 20,
                 -k + 0.32,
-                f"{st.median(bits):.0f}   ({sum(r['heard'] for r in rs)} of {len(rs)} heard)",
-                ha="center",
+                text,
+                ha="left" if left else "center",
                 va="bottom",
                 color=INK,
                 fontsize=8,
@@ -236,17 +275,20 @@ def pace_plot(rows: list[dict]) -> None:
         )
         ax.set(xlim=(0, 1900), ylim=(-3.6, 0.8))
         ax.set_xlabel("Bits used, both directions", color=INK)
-        ax.set_title(
-            f"The listener has read: {KNOWS[case].lower()}",
-            color=INK,
-            loc="left",
-            fontsize=11,
-        )
+        title = f"The listener has read: {KNOWS[case].lower()}"
+        ax.set_title(title, color=INK, loc="left", fontsize=11)
     finish(fig, "huh_pace.png")
 
 
 if __name__ == "__main__":
-    data = [r for r in load("huh.jsonl") if r["split"] == "test"]
+    every = [r for r in load("huh.jsonl") if r["split"] == "test"]
+    first = [r for r in every if r.get("version", 1) == 1]
+    second = [r for r in every if r.get("version", 1) == 2]
+    print("==== 17a, messages 0 to 23, version 1")
+    report(first)
+    repair(first, second)
+    print("==== 17b, messages 24 to 47, version 2")
+    data = [r for r in second if r["i"] >= 24]
     report(data)
     price_plot(data)
     cases_plot(data)
