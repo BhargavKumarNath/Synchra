@@ -186,3 +186,5 @@ N = 16, 64, 256 and 1,024 to start, 3 seed pairs. Also report per-slot accuracy,
 **Ablation:** no questions, an 8-bit hash every 4, 7 or 11 bytes, SmolLM2, 24 messages, three cases.
 
 **Repair check:** version 2 with SmolLM2 on messages 0 to 23, paired with version 1.
+
+**Cut, 2026-12-28, for time.** The ablation without questions runs on messages 24 to 35 and not on 24 to 47. A lost run costs over 10 minutes there. Decided after 3 of its runs (all heard, 7 bytes) and before any lost one was scored. All three paces and all three cases stay.
