@@ -291,7 +291,7 @@ def pair_rank(condition: tuple) -> int:
     return torch.linalg.matrix_rank(torch.cat(terms, dim=1)).item()
 
 
-def report_fresh() -> None:
+def report_fresh() -> list[tuple[float, dict[str, float]]]:
     """Exp 12b. All constants were fixed on the first 16 conditions."""
     kernel, open_, real = curves("predict"), curves("unexplained"), curves("measure")
 
@@ -308,7 +308,7 @@ def report_fresh() -> None:
         "constant": lambda c: 155,
         "P/8": lambda c: study.param_count(c[0], study.message_bits(c[1])) / 8,
     }
-    hits = dict.fromkeys(rules, 0)
+    hits, table = dict.fromkeys(rules, 0), []
     print("condition".ljust(30), "measured", *(name.rjust(13) for name in rules))
     for c in FRESH:
         rows = real.get(c, {})
@@ -324,7 +324,9 @@ def report_fresh() -> None:
                 f"{guess:6.0f} {'ok' if ratio <= 1.5 else f'x{ratio:.1f}'}".rjust(13)
             )
         print(str(c).ljust(30), f"{price:8.0f}", *cells)
+        table.append((price, {name: rule(c) for name, rule in rules.items()}))
     print(hits, "of", len(FRESH))
+    return table
 
 
 def main() -> None:

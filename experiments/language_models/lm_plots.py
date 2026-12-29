@@ -173,7 +173,7 @@ def plot_meaning() -> None:
     finish(fig, "meaning.png")
 
 
-FAMILY = {"pythia": "Pythia", "distil": "GPT-2", "smol": "SmolLM2"}
+FAMILY = {"pythia": "Pythia", "distil": "distilgpt2", "smol": "SmolLM2"}
 
 
 def family(name: str) -> str:

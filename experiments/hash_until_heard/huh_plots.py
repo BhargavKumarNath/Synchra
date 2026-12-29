@@ -3,12 +3,23 @@
 uv run python -m experiments.hash_until_heard.huh_plots
 """
 
+import os
 import statistics as st
 
 import numpy as np
 
 from experiments.hash_until_heard.data import CASES
-from experiments.plotstyle import AQUA, BLUE, INK, MUTED, ORANGE, axes, finish
+from experiments.plotstyle import (
+    AQUA,
+    BLUE,
+    GRID,
+    INK,
+    MUTED,
+    ORANGE,
+    axes,
+    finish,
+    plt,
+)
 from experiments.rows import read
 
 NAMES = {"smol": "SmolLM2-135M", "gpt2": "GPT-2", "qwen": "Qwen2.5-0.5B"}
@@ -219,15 +230,17 @@ def cases_plot(rows: list[dict]) -> None:
             color=MUTED,
             fontsize=8,
             va="center",
+            bbox={"fc": "white", "ec": "none", "pad": 0.6},
         )
         ax.axvline(brotli, color=MUTED, lw=1.2, ls=":")
         ax.text(
             shared,
             0.95,
-            " same model\n on both sides",
+            "shared \nmodel ",
             color=INK,
             fontsize=8,
             va="center",
+            ha="right",
         )
         ax.text(
             brotli, 0.95, "brotli ", color=MUTED, fontsize=8, va="center", ha="right"
@@ -282,6 +295,75 @@ def pace_plot(rows: list[dict]) -> None:
     finish(fig, "huh_pace.png")
 
 
+def conversation_plot(talk: dict, shown: tuple[int, ...]) -> None:
+    """The listener's best guess before some of its questions. Right bytes blue, wrong ones orange."""
+    truth, wide = " " + talk["message"], 88
+    rows = [
+        (str(n), f"byte {talk['trace'][n - 1]['position']}", talk["trace"][n - 1])
+        for n in shown
+    ]
+    rows = [(n, place, q["leader"]) for n, place, q in rows] + [("heard", "", truth)]
+    fig, ax = plt.subplots(figsize=(11, 0.6 * len(rows) + 1.0))
+    ax.axis("off")
+    font = {"family": "DejaVu Sans Mono", "fontsize": 9.6, "va": "center"}
+    for x, head in (
+        (-18, "question"),
+        (-9, "asks at"),
+        (1, "best guess before it asks"),
+    ):
+        ax.text(x, 0.55, head, color=MUTED, fontsize=9, va="center")
+    y = 0.0
+    for number, place, guess in rows:
+        right = len(os.path.commonprefix([guess, truth]))
+        ax.text(-18, y, number, color=INK, fontsize=9, va="center")
+        ax.text(-9, y, place, color=INK, fontsize=9, va="center")
+        guess, start = guess.replace("\n", " "), 0
+        while start < len(guess):
+            end = len(guess)
+            if end - start > wide:  # break the line between two words
+                end = guess.rindex(" ", start, start + wide)
+            for at in range(start, end):
+                color = BLUE if at < right else ORANGE
+                ax.text(at - start, y, guess[at], color=color, **font)
+            start, y = end, y - 0.36
+        ax.axhline(y + 0.05, color=GRID, lw=0.8)
+        y -= 0.3
+    ax.set(xlim=(-18, wide), ylim=(y - 0.25, 0.8))
+    bits = talk["answer_bits"] + talk["question_bits"]
+    note = (
+        f"Blue: already right. Orange: still wrong. {len(talk['trace'])} questions, "
+        f"{bits:.0f} bits in both directions, for a text of {8 * len(truth.encode()):,} bits."
+    )
+    ax.text(-18, y - 0.05, note, color=MUTED, fontsize=9, va="center")
+    ax.set_title(
+        "One conversation: the listener has read the article and asks for its summary",
+        color=INK,
+        loc="left",
+        fontsize=12,
+    )
+    finish(fig, "huh_conversation.png")
+
+
+def positions_plot(talks: list[dict]) -> None:
+    """Where the listener asks. The path jumps ahead, goes back when lost, and ends at the end."""
+    fig, axs = axes(5, (12, 3.1))
+    for ax, talk in zip(axs, talks, strict=True):
+        where = [q["position"] for q in talk["trace"]]
+        ax.plot(range(1, len(where) + 1), where, color=BLUE, lw=1.4, marker="o", ms=4)
+        end = len(talk["message"].encode()) + 1
+        ax.axhline(end, color=MUTED, lw=1, ls=":")
+        ax.set(xlim=(0, 42), ylim=(0, 232), yticks=range(0, 201, 50))
+        ax.set_xlabel("Question", color=INK)
+        bits = talk["answer_bits"] + talk["question_bits"]
+        title = f"{KNOWS[talk['case']]}\n{len(where)} questions, {bits:.0f} bits"
+        ax.set_title(title, color=INK, loc="left", fontsize=10)
+        if ax is not axs[0]:
+            ax.set_yticklabels([])
+    axs[0].set_ylabel("Position asked, bytes", color=INK)
+    axs[0].text(41, 212, "end of the text", color=MUTED, fontsize=8, ha="right")
+    finish(fig, "huh_positions.png")
+
+
 if __name__ == "__main__":
     every = [r for r in read("huh") if r["split"] == "test"]
     first = [r for r in every if r.get("version", 1) == 1]
@@ -296,3 +378,7 @@ if __name__ == "__main__":
     cases_plot(data)
     if any(r["stream"] for r in data):
         pace_plot(data)
+    talks = read("huh_trace")
+    article = next(r for r in talks if r["case"] == "article")
+    conversation_plot(article, (1, 3, 6, 13, 16, 18, 21, 23))
+    positions_plot(talks)

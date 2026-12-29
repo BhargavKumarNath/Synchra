@@ -25,7 +25,7 @@ def axes(count: int, size=(9.6, 4.2), rows: int = 1):
             ax.spines[side].set_visible(False)
         for side in ("left", "bottom"):
             ax.spines[side].set_color(MUTED)
-    return fig, axs.flat
+    return fig, list(axs.flat)
 
 
 def one(across: str, up: str, title: str) -> tuple:

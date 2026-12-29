@@ -8,7 +8,7 @@ from __future__ import annotations
 import numpy as np
 
 from experiments.hash_until_heard.exp18_report import charged, upper, wilson
-from experiments.plotstyle import BLUE, INK, ORANGE, finish, one
+from experiments.plotstyle import BLUE, INK, MUTED, ORANGE, axes, finish, one
 from experiments.rows import read
 from huh.protocol import TAG_BITS, TAGS
 
@@ -62,6 +62,7 @@ def main() -> None:
     print(f"95% bound for 0 wrong, by text {upper(len(texts)):.3f}", end=", ")
     print(f"proved bound {TAGS / 2**TAG_BITS:.1e}")
     plot(by)
+    outcomes(rows)
 
 
 def plot(by: dict) -> None:
@@ -91,6 +92,60 @@ def plot(by: dict) -> None:
     ax.set_xlim(0, top)
     ax.set_ylim(0, None)
     finish(fig, "huh_safe.png")
+
+
+def outcomes(rows: list[dict]) -> None:
+    """What became of every text in the stress tests, by listener."""
+    groups = (
+        ("A random code at the end", "endings", "old", "Experiment 17"),
+        ("", "endings", "no escape", "tag, no escape"),
+        ("", "endings", "safe", "safe version"),
+        ("Accepts on weak evidence", "careless", "careless, no tag", "without the tag"),
+        ("", "careless", "careless", "with the tag"),
+        ("60 random letters and digits", "gibberish", "safe", "safe version"),
+    )
+    fig, (ax,) = axes(1, (8.6, 4.2))
+    y, places = 0.0, []
+    for title, job, kind, label in groups:
+        if title:
+            y -= 1.0
+            ax.text(0.2, y + 0.62, title, color=INK, fontsize=10, va="center")
+        some = [r for r in rows if (r["job"], r["kind"]) == (job, kind)]
+        right = sum(r["right"] for r in some)
+        lost = sum(not r["heard"] for r in some)
+        start = 0.0
+        for count, color, dark in (
+            (right, BLUE, True),
+            (lost, "#c9c9c9", False),
+            (len(some) - right - lost, ORANGE, False),
+        ):
+            if count:
+                share = 100 * count / len(some)
+                ax.barh(y, share, 0.62, start, color=color, edgecolor="white", lw=2)
+                ink = "white" if dark else INK
+                ax.text(
+                    start + share / 2, y, count, color=ink, ha="center", va="center"
+                )
+                start += share
+        ax.text(101, y, f"of {len(some)}", color=MUTED, fontsize=9, va="center")
+        places.append((y, label))
+        y -= 0.85
+    for name, color in (
+        ("right", BLUE),
+        ("not found, sent again", "#c9c9c9"),
+        ("wrong text accepted", ORANGE),
+    ):
+        ax.barh(0, 0, color=color, label=name)
+    ax.set_yticks([p for p, _ in places], [name for _, name in places])
+    ax.set(xlim=(0, 107), ylim=(y + 0.3, 0.1), xticks=[])
+    ax.grid(visible=False)
+    for side in ("bottom", "left"):
+        ax.spines[side].set_visible(False)
+    ax.tick_params(axis="y", length=0, labelcolor=INK)
+    ax.legend(
+        frameon=False, ncol=3, fontsize=9, loc="lower left", bbox_to_anchor=(0, 1)
+    )
+    finish(fig, "huh_outcomes.png")
 
 
 if __name__ == "__main__":
