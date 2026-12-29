@@ -1,0 +1,108 @@
+{"split": "arxiv", "mind": "smol", "i": 0, "prompt": "nothing", "bits": 339.83}
+{"split": "arxiv", "mind": "smol", "i": 0, "prompt": "article", "bits": 272.16}
+{"split": "arxiv", "mind": "smol", "i": 0, "prompt": "rough copy", "bits": 113.80}
+{"split": "arxiv", "mind": "smol", "i": 0, "prompt": "exact copy", "bits": 8.58}
+{"split": "arxiv", "mind": "smol", "i": 1, "prompt": "nothing", "bits": 324.78}
+{"split": "arxiv", "mind": "smol", "i": 1, "prompt": "article", "bits": 210.54}
+{"split": "arxiv", "mind": "smol", "i": 1, "prompt": "rough copy", "bits": 118.18}
+{"split": "arxiv", "mind": "smol", "i": 1, "prompt": "exact copy", "bits": 15.32}
+{"split": "arxiv", "mind": "smol", "i": 2, "prompt": "nothing", "bits": 356.08}
+{"split": "arxiv", "mind": "smol", "i": 2, "prompt": "article", "bits": 273.53}
+{"split": "arxiv", "mind": "smol", "i": 2, "prompt": "rough copy", "bits": 124.12}
+{"split": "arxiv", "mind": "smol", "i": 2, "prompt": "exact copy", "bits": 10.23}
+{"split": "arxiv", "mind": "smol", "i": 3, "prompt": "nothing", "bits": 448.24}
+{"split": "arxiv", "mind": "smol", "i": 3, "prompt": "article", "bits": 331.16}
+{"split": "arxiv", "mind": "smol", "i": 3, "prompt": "rough copy", "bits": 178.11}
+{"split": "arxiv", "mind": "smol", "i": 3, "prompt": "exact copy", "bits": 7.51}
+{"split": "arxiv", "mind": "smol", "i": 4, "prompt": "nothing", "bits": 243.91}
+{"split": "arxiv", "mind": "smol", "i": 4, "prompt": "article", "bits": 165.62}
+{"split": "arxiv", "mind": "smol", "i": 4, "prompt": "rough copy", "bits": 66.90}
+{"split": "arxiv", "mind": "smol", "i": 4, "prompt": "exact copy", "bits": 7.63}
+{"split": "arxiv", "mind": "smol", "i": 5, "prompt": "nothing", "bits": 284.74}
+{"split": "arxiv", "mind": "smol", "i": 5, "prompt": "article", "bits": 247.97}
+{"split": "arxiv", "mind": "smol", "i": 5, "prompt": "rough copy", "bits": 97.12}
+{"split": "arxiv", "mind": "smol", "i": 5, "prompt": "exact copy", "bits": 8.82}
+{"split": "arxiv", "mind": "smol", "i": 6, "prompt": "nothing", "bits": 331.11}
+{"split": "arxiv", "mind": "smol", "i": 6, "prompt": "article", "bits": 255.47}
+{"split": "arxiv", "mind": "smol", "i": 6, "prompt": "rough copy", "bits": 127.70}
+{"split": "arxiv", "mind": "smol", "i": 6, "prompt": "exact copy", "bits": 9.93}
+{"split": "arxiv", "mind": "smol", "i": 7, "prompt": "nothing", "bits": 154.61}
+{"split": "arxiv", "mind": "smol", "i": 7, "prompt": "article", "bits": 124.92}
+{"split": "arxiv", "mind": "smol", "i": 7, "prompt": "rough copy", "bits": 64.50}
+{"split": "arxiv", "mind": "smol", "i": 7, "prompt": "exact copy", "bits": 11.24}
+{"split": "arxiv", "mind": "smol", "i": 8, "prompt": "nothing", "bits": 396.96}
+{"split": "arxiv", "mind": "smol", "i": 8, "prompt": "article", "bits": 349.07}
+{"split": "arxiv", "mind": "smol", "i": 8, "prompt": "rough copy", "bits": 103.11}
+{"split": "arxiv", "mind": "smol", "i": 8, "prompt": "exact copy", "bits": 8.76}
+{"split": "arxiv", "mind": "smol", "i": 9, "prompt": "nothing", "bits": 330.97}
+{"split": "arxiv", "mind": "smol", "i": 9, "prompt": "article", "bits": 216.02}
+{"split": "arxiv", "mind": "smol", "i": 9, "prompt": "rough copy", "bits": 160.11}
+{"split": "arxiv", "mind": "smol", "i": 9, "prompt": "exact copy", "bits": 8.50}
+{"split": "arxiv", "mind": "smol", "i": 10, "prompt": "nothing", "bits": 475.46}
+{"split": "arxiv", "mind": "smol", "i": 10, "prompt": "article", "bits": 399.87}
+{"split": "arxiv", "mind": "smol", "i": 10, "prompt": "rough copy", "bits": 161.18}
+{"split": "arxiv", "mind": "smol", "i": 10, "prompt": "exact copy", "bits": 11.02}
+{"split": "arxiv", "mind": "smol", "i": 11, "prompt": "nothing", "bits": 387.90}
+{"split": "arxiv", "mind": "smol", "i": 11, "prompt": "article", "bits": 316.55}
+{"split": "arxiv", "mind": "smol", "i": 11, "prompt": "rough copy", "bits": 128.29}
+{"split": "arxiv", "mind": "smol", "i": 11, "prompt": "exact copy", "bits": 7.49}
+{"split": "test", "mind": "smol", "i": 24, "prompt": "three shots", "bits": 287.26}
+{"split": "test", "mind": "smol", "i": 25, "prompt": "three shots", "bits": 241.84}
+{"split": "test", "mind": "smol", "i": 26, "prompt": "three shots", "bits": 274.47}
+{"split": "test", "mind": "smol", "i": 27, "prompt": "three shots", "bits": 326.06}
+{"split": "test", "mind": "smol", "i": 28, "prompt": "three shots", "bits": 213.67}
+{"split": "test", "mind": "smol", "i": 29, "prompt": "three shots", "bits": 260.63}
+{"split": "test", "mind": "smol", "i": 30, "prompt": "three shots", "bits": 345.52}
+{"split": "test", "mind": "smol", "i": 31, "prompt": "three shots", "bits": 257.87}
+{"split": "test", "mind": "smol", "i": 32, "prompt": "three shots", "bits": 407.53}
+{"split": "test", "mind": "smol", "i": 33, "prompt": "three shots", "bits": 338.79}
+{"split": "test", "mind": "smol", "i": 34, "prompt": "three shots", "bits": 317.74}
+{"split": "test", "mind": "smol", "i": 35, "prompt": "three shots", "bits": 216.75}
+{"split": "test", "mind": "smol", "i": 36, "prompt": "three shots", "bits": 263.64}
+{"split": "test", "mind": "smol", "i": 37, "prompt": "three shots", "bits": 229.82}
+{"split": "test", "mind": "smol", "i": 38, "prompt": "three shots", "bits": 348.64}
+{"split": "test", "mind": "smol", "i": 39, "prompt": "three shots", "bits": 305.43}
+{"split": "test", "mind": "smol", "i": 40, "prompt": "three shots", "bits": 405.05}
+{"split": "test", "mind": "smol", "i": 41, "prompt": "three shots", "bits": 283.97}
+{"split": "test", "mind": "smol", "i": 42, "prompt": "three shots", "bits": 323.55}
+{"split": "test", "mind": "smol", "i": 43, "prompt": "three shots", "bits": 225.36}
+{"split": "test", "mind": "smol", "i": 44, "prompt": "three shots", "bits": 265.48}
+{"split": "test", "mind": "smol", "i": 45, "prompt": "three shots", "bits": 244.87}
+{"split": "test", "mind": "smol", "i": 46, "prompt": "three shots", "bits": 258.81}
+{"split": "test", "mind": "smol", "i": 47, "prompt": "three shots", "bits": 222.48}
+{"split": "test", "mind": "gpt2", "i": 24, "prompt": "three shots", "bits": 291.65}
+{"split": "test", "mind": "gpt2", "i": 25, "prompt": "three shots", "bits": 229.19}
+{"split": "test", "mind": "gpt2", "i": 26, "prompt": "three shots", "bits": 252.78}
+{"split": "test", "mind": "gpt2", "i": 27, "prompt": "three shots", "bits": 302.10}
+{"split": "test", "mind": "gpt2", "i": 28, "prompt": "three shots", "bits": 209.43}
+{"split": "test", "mind": "gpt2", "i": 29, "prompt": "three shots", "bits": 293.18}
+{"split": "test", "mind": "gpt2", "i": 30, "prompt": "three shots", "bits": 310.68}
+{"split": "test", "mind": "gpt2", "i": 31, "prompt": "three shots", "bits": 250.88}
+{"split": "test", "mind": "gpt2", "i": 32, "prompt": "three shots", "bits": 398.10}
+{"split": "test", "mind": "gpt2", "i": 33, "prompt": "three shots", "bits": 330.24}
+{"split": "test", "mind": "gpt2", "i": 34, "prompt": "three shots", "bits": 290.71}
+{"split": "test", "mind": "gpt2", "i": 35, "prompt": "three shots", "bits": 212.46}
+{"split": "test", "mind": "gpt2", "i": 36, "prompt": "three shots", "bits": 276.59}
+{"split": "test", "mind": "gpt2", "i": 37, "prompt": "three shots", "bits": 227.88}
+{"split": "test", "mind": "gpt2", "i": 38, "prompt": "three shots", "bits": 340.89}
+{"split": "test", "mind": "gpt2", "i": 39, "prompt": "three shots", "bits": 308.91}
+{"split": "test", "mind": "gpt2", "i": 40, "prompt": "three shots", "bits": 381.81}
+{"split": "test", "mind": "gpt2", "i": 41, "prompt": "three shots", "bits": 253.86}
+{"split": "test", "mind": "gpt2", "i": 42, "prompt": "three shots", "bits": 341.18}
+{"split": "test", "mind": "gpt2", "i": 43, "prompt": "three shots", "bits": 231.91}
+{"split": "test", "mind": "gpt2", "i": 44, "prompt": "three shots", "bits": 275.72}
+{"split": "test", "mind": "gpt2", "i": 45, "prompt": "three shots", "bits": 232.58}
+{"split": "test", "mind": "gpt2", "i": 46, "prompt": "three shots", "bits": 259.97}
+{"split": "test", "mind": "gpt2", "i": 47, "prompt": "three shots", "bits": 198.28}
+{"split": "test", "mind": "qwen", "i": 24, "prompt": "three shots", "bits": 245.71}
+{"split": "test", "mind": "qwen", "i": 25, "prompt": "three shots", "bits": 230.36}
+{"split": "test", "mind": "qwen", "i": 26, "prompt": "three shots", "bits": 263.81}
+{"split": "test", "mind": "qwen", "i": 27, "prompt": "three shots", "bits": 311.40}
+{"split": "test", "mind": "qwen", "i": 28, "prompt": "three shots", "bits": 186.18}
+{"split": "test", "mind": "qwen", "i": 29, "prompt": "three shots", "bits": 262.97}
+{"split": "test", "mind": "qwen", "i": 30, "prompt": "three shots", "bits": 312.11}
+{"split": "test", "mind": "qwen", "i": 31, "prompt": "three shots", "bits": 251.59}
+{"split": "test", "mind": "qwen", "i": 32, "prompt": "three shots", "bits": 412.25}
+{"split": "test", "mind": "qwen", "i": 33, "prompt": "three shots", "bits": 328.12}
+{"split": "test", "mind": "qwen", "i": 34, "prompt": "three shots", "bits": 294.99}
+{"split": "test", "mind": "qwen", "i": 35, "prompt": "three shots", "bits": 211.57}

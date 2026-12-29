@@ -422,30 +422,24 @@ def run(job: str, part: int, parts: int, out: Path) -> None:
 # ---------------------------------------------------------------- ideal prices
 
 
-@torch.no_grad()
-def prompts() -> None:
-    """The surprise of every message, by context, and a better prompt for the shared model: three
-    summaries of the development split, which both sides could agree on beforehand."""
-    torch.set_num_threads(4)
+def prompts(part: int, parts: int) -> None:
+    """The surprise of the new papers, and a better prompt for the shared model: three summaries
+    of the development split, which both sides could agree on beforehand."""
+    torch.set_num_threads(1)
     shots = "\n\n".join(f"News summary: {m}" for _, m in huh.stories("val", 40)[-3:])
-    pairs = huh.stories("test", 72)
-    with Path("results/huh_prompts.jsonl").open("a") as file:
-        for name in ("smol", "gpt2", "qwen"):
-            for i in range(24, 60 if name == "smol" else 48):
-                text = " " + pairs[i][1]
-                for prompt, context in (
-                    ("plain", "News summary:"),
-                    ("three shots", f"{shots}\n\nNews summary:"),
-                    *((c, huh.knowledge(c, i, pairs)) for c in huh.CASES[1:]),
-                ):
-                    bits = round(float(huh.mind(name).surprise(context, text).sum()), 2)
-                    row = {"split": "test", "mind": name, "i": i}
-                    row |= {"prompt": prompt, "bits": bits}
-                    file.write(json.dumps(row) + "\n")
-        for _, name, _, case, i, context, text in papers():
-            bits = round(float(huh.mind(name).surprise(context, text).sum()), 2)
-            row = {"split": "arxiv", "mind": name, "i": i, "prompt": case, "bits": bits}
-            file.write(json.dumps(row) + "\n")
+    pairs, out = huh.stories("test", 48), Path("results/huh_prompts.jsonl")
+    jobs = [("arxiv", n, i, case, c, t) for _, n, _, case, i, c, t in papers()]
+    for name, end in (("smol", 48), ("gpt2", 48), ("qwen", 36)):
+        for i in range(24, end):
+            context, text = f"{shots}\n\nNews summary:", " " + pairs[i][1]
+            jobs.append(("test", name, i, "three shots", context, text))
+    done = out.read_text() if out.exists() else ""
+    for split, name, i, prompt, context, text in jobs[part::parts]:
+        row = json.dumps({"split": split, "mind": name, "i": i, "prompt": prompt})[:-1]
+        if row not in done:
+            bits = float(huh.mind(name).surprise(context, text).sum())
+            with out.open("a") as file:
+                file.write(f'{row}, "bits": {bits:.2f}}}\n')
 
 
 if __name__ == "__main__":
@@ -459,6 +453,6 @@ if __name__ == "__main__":
     if args.what == "maths":
         maths()
     elif args.what == "prompts":
-        prompts()
+        prompts(args.part, args.parts)
     else:
         run(args.job, args.part, args.parts, args.out)
