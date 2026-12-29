@@ -12,8 +12,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
 import re
+import string
 import time
+from functools import partial
 from multiprocessing import get_context
 from pathlib import Path
 
@@ -70,6 +73,9 @@ def maths() -> None:
 
 class Noted(huh.Listener):
     """The listener of Experiment 17, which also notes what it believed before each question."""
+
+    def __init__(self, mind, context, **changes):
+        super().__init__(mind, context, huh.Manner(**changes))
 
     def hear(self, speaker) -> dict:
         self.notes, self.last = [], b""
@@ -235,6 +241,10 @@ KINDS = {
     "collision": Collision,
     "plain": Plain,
     "ladder": Ladder,
+    # the same listener with other sizes: more bits per answer, and more reading before it asks
+    "4 bits": partial(Noted, enough=2.0, reply=4),
+    "12 bits": partial(Noted, enough=8.0, reply=12, dream=6000, most=60_000),
+    "16 bits": partial(Noted, enough=11.0, reply=16, dream=12_000, most=120_000),
 }
 
 
@@ -266,7 +276,7 @@ def listen(line) -> None:
     np.seterr(over="ignore", divide="ignore")
     while (job := line.recv()) is not None:
         name, kind, context, size = job
-        listener = KINDS[kind](huh.mind(name), context, huh.Manner())
+        listener = KINDS[kind](huh.mind(name), context)
         line.send(("done", listener.hear(Remote(line, size))))
 
 
@@ -281,6 +291,8 @@ def talk(line, name: str, kind: str, context: str, text: str) -> dict:
         sent += data[2]
         line.send(speaker.reply(*data))
     found = data.pop("text")
+    if found is not None and found != speaker.text:
+        data["accepted"] = found.decode(errors="replace")
     data.pop("right", None)
     assert data["answer_bits"] == sent
     return data | {"right": found == speaker.text}
@@ -312,8 +324,8 @@ def news(
 
 
 def replay() -> list[tuple]:
-    """17b again, for the first 6 messages. The wrong article of a run depends on `--n`."""
-    return news("test", range(24, 30), ["smol", "gpt2", "qwen"], ["G"], list(huh.CASES))
+    """17b again, for the first 4 messages."""
+    return news("test", range(24, 28), ["smol", "gpt2"], ["G"], list(huh.CASES))
 
 
 def decoys() -> list[tuple]:
@@ -322,6 +334,18 @@ def decoys() -> list[tuple]:
         if i >= 24 and (copy := decoy(message)) and len(out) < 20:
             context = f"First version: {copy}\n\nFinal version:"
             out.append(("test", "smol", "G", "decoy", i, context, " " + message))
+    return out
+
+
+def endings() -> list[tuple]:
+    """A stress test of the last check. The listener holds the message, but the real one ends in
+    8 random letters and digits, which the model finds almost impossible."""
+    out = []
+    for i, (_, message) in enumerate(huh.stories("val", 40)):
+        code = random.Random(i).choices(string.ascii_lowercase + string.digits, k=8)
+        text = f" {message.rsplit(' ', 1)[0]} {''.join(code)}"
+        context = f"First version: {message}\n\nFinal version:"
+        out.append(("val", "smol", "G", "ending", i, context, text))
     return out
 
 
@@ -346,6 +370,7 @@ JOBS = {
     "replay": replay,
     "decoys": decoys,
     "papers": papers,
+    "endings": endings,
     "rules": lambda: news(
         "test",
         range(48, 56),
@@ -353,8 +378,15 @@ JOBS = {
         ["G", "entropy", "collision", "plain"],
         ["article", "rough copy", "nothing"],
     ),
-    "ladder": lambda: news(
-        "test", range(48, 56), ["smol"], ["ladder"], list(huh.CASES)
+    "replay_qwen": lambda: news(
+        "test", range(24, 28), ["qwen"], ["G"], list(huh.CASES)
+    ),
+    "sizes": lambda: news(
+        "val",
+        range(4),
+        ["smol"],
+        ["G", "4 bits", "12 bits", "16 bits"],
+        ["article", "rough copy", "nothing"],
     ),
     "ladder_dev": lambda: news("val", range(4), ["smol"], ["ladder"], list(huh.CASES)),
 }
@@ -392,7 +424,7 @@ def run(job: str, part: int, parts: int, out: Path) -> None:
 
 @torch.no_grad()
 def prompts() -> None:
-    """The surprise of every audited message, and a better prompt for the shared model: three
+    """The surprise of every message, by context, and a better prompt for the shared model: three
     summaries of the development split, which both sides could agree on beforehand."""
     torch.set_num_threads(4)
     shots = "\n\n".join(f"News summary: {m}" for _, m in huh.stories("val", 40)[-3:])
@@ -407,8 +439,13 @@ def prompts() -> None:
                     *((c, huh.knowledge(c, i, pairs)) for c in huh.CASES[1:]),
                 ):
                     bits = round(float(huh.mind(name).surprise(context, text).sum()), 2)
-                    row = {"mind": name, "i": i, "prompt": prompt, "bits": bits}
+                    row = {"split": "test", "mind": name, "i": i}
+                    row |= {"prompt": prompt, "bits": bits}
                     file.write(json.dumps(row) + "\n")
+        for _, name, _, case, i, context, text in papers():
+            bits = round(float(huh.mind(name).surprise(context, text).sum()), 2)
+            row = {"split": "arxiv", "mind": name, "i": i, "prompt": case, "bits": bits}
+            file.write(json.dumps(row) + "\n")
 
 
 if __name__ == "__main__":

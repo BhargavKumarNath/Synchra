@@ -202,3 +202,7 @@ Nothing in `huh.py` changes. All runs go through `huh_audit.py`, where the liste
 5. **Is G calibrated?** From the replay: realised gain per answer over G, summed, between 1.3 and 1.7. A calibrated listener would have about 1.0 to 1.05.
 6. **A fairer shared model.** Three development summaries as a prompt lower the ideal shared-model price by 5 to 15%, and the 30 of 60 wins on rough copies fall to 24 or fewer.
 7. **Answer size,** development messages only, exploratory: 12-bit answers with G of 8 cost 5 to 20% fewer bits than 8-bit answers with G of 5, for 2 to 8 times the reading. 4-bit answers are at least 15% dearer.
+
+### Experiment 18, part 8 (added 2026-12-29 while parts 1 to 3 were running, before this part ran)
+
+**A surprising ending.** The acceptance rule ("doubt below 2^-10") is a promise only while the true text is among the stories that the listener keeps. So it should fail where the truth is almost impossible for the model and few answers can still catch it: at the very end. Test: 40 development messages, SmolLM2, the listener holds the message, and the real one ends in 8 random letters and digits instead of the last word. Prediction: at least one wrong text is accepted, 2 to 25% of the 40. If none is, the rule is safer than I think. If some are, "0 wrong of 300" is a statement about ordinary news text and not about the protocol.
