@@ -98,7 +98,7 @@ def rules() -> None:
     names = {
         "entropy": "Capped entropy",
         "collision": "Collision bound",
-        "plain": "No formula",
+        "plain": "No belief",
         "4 bits": "4-bit answers",
         "12 bits": "12-bit answers",
         "16 bits": "16-bit answers",

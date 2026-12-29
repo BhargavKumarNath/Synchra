@@ -50,6 +50,11 @@ Three lines per stage of [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md): what we learned
 - This opens a **second claim**: understanding without a shared code. The price is what the listener does not know. The principle is known since 2010; the working version and the measured line are ours. It is not a better compressor.
 - Next: fewer round trips, a faster listener, and a slope closer to 1.
 
+**After the plan, 5: audit of Hash Until Heard (Experiment 18). The result stands, two of its explanations do not.**
+- No leak: 60 of 60 runs repeat exactly with the listener walled off. New texts give nearly the same price line. But two simpler rules for asking cost the same as the formula G, G is a textbook bound, and 8 of 40 texts with a random code at the end are not found.
+- The second claim is **narrower**: a working demonstration of a known principle. The full case study is in [`CASE_STUDY.md`](CASE_STUDY.md).
+- Next: a separate final check, an escape for unlikely text, and a comparison with the closest system.
+
 ## Findings so far
 
 1. One linear layer into 4 floats can carry all 16 bits exactly (Experiment 1).
@@ -76,6 +81,9 @@ Three lines per stage of [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md): what we learned
 22. **What the listener knows sets the price,** and the speaker need not know it: 479 bits with nothing, 350 with the article, 274 with a rough copy, 67 with an exact copy (Experiment 17).
 23. **It is not a better compressor.** It fails its gate on rough copies, and with nothing known it saves only 4 to 12% against a trained table (Experiment 17).
 24. **An unlikely word must never be forgotten.** A listener that dropped rare words lost 12% of the texts. One that can bring them back lost none (Experiment 17).
+25. **The formula is not what makes it work.** Asking by entropy or by a collision bound costs the same as asking by G: 1.000 and 0.996 times the price. A rule that ignores the listener's belief costs 2.1 times as much and loses 13 of 24 texts (Experiment 18).
+26. **It is not reliable on every text.** With 8 random letters and digits at the end, 8 of 40 texts were not found. None was wrong, but no guarantee exists either (Experiment 18).
+27. **Longer answers do not help.** 12 bits instead of 8 cost 1.10 times as much, because the listener cannot see enough rival versions before it asks. Small test (Experiment 18).
 
 ## Setup
 
@@ -141,6 +149,12 @@ uv run huh.py --split test --first 24 --n 36 --minds smol --stream 7 --cases art
 uv run huh_table.py                             # the speaker with a trained table
 uv run huh_trace.py 28                          # one message, whole conversations
 uv run huh_plots.py                             # tables and plots
+
+# Experiment 18, the audit. The first three need no model
+uv run huh_audit_report.py                      # every number of the audit, from the raw rows
+uv run huh_audit.py maths                       # checks the bound on 400 random beliefs
+uv run huh_audit_plots.py                       # plots
+uv run huh_audit.py run replay --part 0 --parts 4    # also: replay_qwen, decoys, papers, rules, sizes, endings
 ```
 
 | File | Purpose |
@@ -162,6 +176,9 @@ uv run huh_plots.py                             # tables and plots
 | `huh.py`, `test_huh.py` | Experiment 17: speaker, listener, runs and tests |
 | `huh_table.py`, `huh_trace.py`, `huh_plots.py` | Experiment 17: the trained table, whole conversations, tables and plots |
 | `results/huh.jsonl`, `results/huh_dev.jsonl` | Rows for Experiment 17, test and development. `version` 1 is 17a and `version` 2 is 17b |
+| `CASE_STUDY.md` | The audit of Hash Until Heard: proofs, results, failures, novelty, verdict |
+| `huh_audit.py`, `huh_audit_report.py`, `huh_audit_plots.py` | Experiment 18: runs, numbers and plots |
+| `results/huh_audit.jsonl`, `results/huh_prompts.jsonl`, `results/huh_papers.jsonl` | Rows for Experiment 18, and the 12 new texts |
 | `batched.py` | GPU engine that trains several pairs at once |
 | `anchor_plots.py` | Tables and plots for Experiments 7 to 9 |
 | `anchor_rank.py`, `code_complexity.py` | The two analyses behind Experiment 7 |
@@ -1210,6 +1227,82 @@ The outcomes for 17a are in `results/predictions.md`. One of its five tested pre
 - **Short news summaries in English only,** written from the article. The listener is told the kind of text it will get. All models are small and may have seen such articles in training.
 - The hash is a mathematical one and not a secure one. HUH hides nothing.
 
+## Experiment 18: an audit of Hash Until Heard
+
+**Question.** Is Experiment 17 right, is it new, and why does it work? The full answer, with proofs, is in [`CASE_STUDY.md`](CASE_STUDY.md). This is the log.
+
+**Result.** The measurements of Experiment 17 are correct. Two of its explanations are not. The formula G is not what makes it work, and the sum of G is no better as a meter than the number of questions.
+
+**Setup.** `huh.py` and the earlier result files did not change. The listener runs in its own process (`huh_audit.py`) and gets only its context, the length and the answers. SmolLM2-135M unless stated. Predictions were committed before each part ran.
+
+| Part | Runs | Result |
+|---|---|---|
+| Replay with a wall, messages 24 to 27, three listeners | 60 | All 60 ask the same questions and cost the same bits as the logged runs |
+| Decoys: the listener holds the text with one digit changed | 20 | 20 right, median 156 bits, worst 217 |
+| New texts: 12 arXiv abstracts of December 2026, four cases | 48 | All right. 72 + 1.69 x surprise, R2 0.945. Median distance to the old line 40 bits |
+| Rival rules, messages 48 to 55, three cases | 96 | See below |
+| Surprising endings: 8 random letters and digits instead of the last word, 40 development messages | 40 | 32 right, 8 not heard, 0 wrong |
+| Three example summaries as a prompt for the ideal shared model | 60 | 0.6% worse in the median. Wins on rough copies 29 instead of 30 of 60 |
+| Answer size, 4 development messages, three cases | 36 | See below |
+| Positions chosen by the speaker, development messages | 18 | 13 heard, 160 to 2,082 bits against 50 to 610. Dropped |
+
+**When to ask.** Same listener, same 24 pairs of text and context:
+
+| Rule | Heard | Median price against G (95% interval) | Total price |
+|---|---|---|---|
+| G | 24 of 24 | 1 | 1 |
+| Entropy of the versions, at most 8 bits | 24 of 24 | 1.000 (1.000 to 1.019) | 1.001 |
+| Collision bound | 24 of 24 | 0.996 (0.982 to 1.033) | 1.004 |
+| No belief, about every 10 bytes | 11 of 24 | 2.14 (1.58 to 2.80) | 2.76 |
+
+**How long an answer.**
+
+| Bits per answer, G asked for | Heard | Median price against 8 bits | Gain per answer |
+|---|---|---|---|
+| 4, 2 | 11 of 12 | 1.09 | 2.5 |
+| 8, 5 | 12 of 12 | 1 | 4.3 |
+| 12, 8 | 11 of 12 | 1.10 | 5.5 |
+
+![What the rule for asking and the size of an answer change](results/huh_audit_rules.png)
+
+**What Experiment 17 said, and what is right**
+
+- *An answer is expected to teach G.* G is a **lower bound** of that. The proof is in the case study. The bound itself is a textbook result.
+- *The listener can meter what it learns.* The number of questions does it as well (R2 0.967 against 0.978, and no difference within one kind of knowledge).
+- *No real code can do better with that model.* True on average over texts, not for each text.
+- *0 wrong of 300.* The 300 runs are 24 texts. The 95% upper bound for the error rate is 12% per text. The acceptance rule promises nothing once the listener has dropped the true text.
+- *The formula was part of the repair.* A rule close to the old one does as well in the new listener. The other two changes probably did the repair.
+
+**The gate, looked at again.** 30 of 60 rough copies, 95% interval 35 to 65% when whole texts are resampled. Asking beats the ideal shared model when reading removes more than about 55% of the surprise. A rough copy removes 64% in the median, so 50% mostly shows where my choice of 15% wrong words falls.
+
+![Asking pays only when reading removes more than half of the surprise](results/huh_audit_threshold.png)
+
+**Predictions**
+
+| Part | Outcome |
+|---|---|
+| Replay: at least 58 of 60 the same | Right: 60 |
+| Decoys: 20 of 20, median 100 to 180 bits | Right: 20, 156 |
+| New texts: none wrong, at least 46 heard, distance below 40, slope 1.4 to 1.8 | Right, the distance only just: 39.7 |
+| Rules: entropy within 4%, collision 0 to 10% dearer, no formula 10 to 35% dearer | Right for entropy. Collision was not dearer. No formula was far worse |
+| Realized gain over G: 1.3 to 1.7 | Wrong: 1.08. The listener is better calibrated than I thought |
+| Better prompt: 5 to 15% cheaper, wins fall to 24 or fewer | Wrong: 0.6% dearer, 29 |
+| 12-bit answers 5 to 20% cheaper, 4-bit at least 15% dearer | Wrong: 1.10 times and 1.09 times the price |
+| Endings: at least one wrong text accepted | Wrong: none of 40. But 8 were not heard, which I did not predict |
+
+**Failures**
+
+- The first four endings ran without a time limit. The fifth had no answer after 20 minutes. All 40 then ran with a limit of 15 minutes, the four again. All 44 rows are in the file.
+- The rule without belief and the 4-bit variant first ran without a fitting limit and were stopped by hand after 17 minutes. The changes are noted in `results/predictions.md`.
+- A 16-bit variant was dropped after its first run took more than 16 minutes.
+- `results/predictions.md` says that ten ladder runs had been seen. The file holds all 18.
+
+**Caveats**
+
+- The audit is **not independent**. The same AI agent built and examined the system.
+- The rival rules were tested with one model on 8 texts. The rule without belief is one simple version and was not tuned. All its 13 lost texts ran into the limit of 15 minutes, where G needed at most 6.
+- The answer sizes were tested on 4 texts, and what G has to reach moved with the size.
+
 ## Prior work: is the idea new?
 
 Checked on 2026-12-26 in about an hour: arXiv and web searches, then the abstract of each paper below, plus the method sections of the two closest (2611.31670 and 2611.20000). **Both halves of our claim are already published separately. The combination was not found, which is a narrow gap and not proof that none exists.**
@@ -1253,6 +1346,18 @@ Checked on 2026-12-28, from papers, abstracts and search results. **The principl
 | rsync and *document exchange* ([Haeupler, 2018, 1804.03604](https://arxiv.org/abs/1804.03604)) | Hashes bring a changed file up to date | Needs a similar file. Our article case has none |
 | *PMATIC* ([2601.10678](https://arxiv.org/abs/2601.10678)), *Hu and Tang* ([2601.17684](https://arxiv.org/abs/2601.17684)) | Compression with a language model when both sides differ slightly | Both sides have a model |
 
+### Fourth search, for Experiment 18
+
+Checked on 2026-12-29. How closely each source was read is in the case study.
+
+| Work | What it already shows | What is left |
+|---|---|---|
+| [Kozachinskiy (2015)](https://arxiv.org/abs/1506.00617) | The same task at `H + 2 sqrt(H)` bits plus a constant, in about `sqrt(H)` rounds | Needs a receiver that can search all candidates |
+| Shulman (2003), [Blits (2012)](https://arxiv.org/abs/1201.5838) | The sender need not know how much the receiver knows | Theory, simple sources |
+| [Spinal codes (2011)](https://www.cs.princeton.edu/courses/archive/spring21/cos563/papers/spinal.pdf) | Hashes of growing prefixes, and a receiver with a beam search | Noisy channels, no prior and no questions |
+| [Yassaee (2019), eq. 95](https://arxiv.org/pdf/1902.07956) | The bound behind G, called "well-known" | Nothing. **G is not a new equation** |
+| Lindley (1956), [BED-LLM (2025)](https://arxiv.org/abs/2508.21184) | Choosing questions by expected information, the second with a language model | Questions in words, not hashes |
+
 **What we may claim for Experiment 17:** a working listener with a real language model and **private context that the speaker cannot see**, which chooses its questions by expected useful bits, and a measured price line that holds for three model families. This combination was not found in a few searches, which does not prove that nobody has it. What we may not claim: the principle, a hash-only sender, or a better compressor.
 
 **What we may still claim for Experiments 7 to 16, if the data supports it:** a price for a shared code that is predicted from an **untrained sender and the messages**, before any student is trained and with no pilot pairs, and tested by swapping partners that never met. **After Experiment 13 this holds for random bits only.** On language models the prediction was wrong by 8 times. What we may not claim: shared codes before training, swaps between strangers, predicted pair counts in general, or kernel-chosen examples.
@@ -1280,7 +1385,7 @@ These are the papers in `research_papers/`. The comparisons are mine, not claims
 - **The clean-up needs labels.** Someone must say what the facts are (Experiment 14).
 - **The price rule has one language model condition,** and it failed there. The toy conditions that support it were easy: one constant gets 11 of 14.
 
-- **Experiment 17 is slow and chatty.** Up to 21 minutes of listening and 70 questions for one short text. Only short English news summaries were tested.
+- **Experiment 17 is slow and chatty.** Up to 21 minutes of listening and 70 questions for one short text. Only short English texts were tested. Its acceptance rule has no guarantee, and one text in five with a random code at the end is not found (Experiment 18).
 
 ## What to test next
 
@@ -1289,6 +1394,6 @@ The details, predictions and gates are in [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md)
 1. **Anchors first on cleaned states.** The two best methods have opposite strengths (Experiment 16). Together they may bring the price near 128 for every family.
 2. **Clean-up without labels.** Experiment 14 shows that the leftover sets the price, and removes it with a model's own labelled sentences. Can the facts' directions be found with no labels, for example from how the state changes when one word is swapped?
 3. **More than one step of reasoning.** Experiment 15 needs one lookup. Try a rule that needs two facts from the message at once, and questions never seen in training.
-4. **Hash Until Heard with fewer questions.** Ask for several positions at once, and let the listener say how sure it is. The goal is a slope of 1.3 and at most 10 round trips (Experiment 17).
+4. **Hash Until Heard, made safe and compared.** A final check that is never used to search, and an escape that asks for a few bytes as they are. Then the same texts with the closest system (Experiment 18). After that more search per question, and several positions at once.
 5. **Hash Until Heard on facts and not on letters.** Two texts with the same meaning have different hashes. Can the speaker hash the facts, so that the listener may keep its own words?
 6. **Larger models and longer, freer text.** Here the leftover is small because every sentence has the same form.

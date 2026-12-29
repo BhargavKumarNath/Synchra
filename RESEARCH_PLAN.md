@@ -190,3 +190,11 @@ N = 16, 64, 256 and 1,024 to start, 3 seed pairs. Also report per-slot accuracy,
 **Cut, 2026-12-28, for time.** The ablation without questions runs on messages 24 to 35 and not on 24 to 47. A lost run costs over 10 minutes there. Decided after 3 of its runs (all heard, 7 bytes) and before any lost one was scored. All three paces and all three cases stay.
 
 **Second cut, 2026-12-28, for time.** Four ablation runs that lost the text went on for 20 to 60 minutes and were stopped with no row written. From now on an ablation run gives up after 15 minutes and counts as not heard. With questions, the same messages needed at most 8 minutes, so the limit does not touch HUH. The point "nothing known, every 11 bytes" is dropped, unless every 7 bytes hears at least one message there. Decided with 26 ablation rows, all heard.
+
+## Added 2026-12-29: audit of Hash Until Heard (Experiment 18)
+
+**Question:** is Experiment 17 right, is it new, and why does it work? The eight parts and their predictions are in `results/predictions.md`. The outcome is in the README and in `CASE_STUDY.md`.
+
+**What it changes:** the formula is not the cause, so no more work on the rule for asking. The limits are search and unlikely text.
+
+**Next gate, if this line is continued.** One frozen version with a 20-bit final check that is never used to search, and an escape for unlikely text. (1) At least 39 of 40 surprising endings right, none wrong. (2) On ordinary news no more than 25 bits dearer than now in the median. (3) A comparison with the code of Samoilenko (2026) on the same texts, model and context. If (1) fails, HUH stays a demonstration.

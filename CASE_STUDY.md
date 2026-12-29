@@ -177,7 +177,7 @@ All new code is in new files. `huh.py` and the earlier result files are unchange
 | Rival rules | Does the formula matter? | 96 |
 | Surprising endings | Can the acceptance rule be fooled? | 40 |
 | Better prompt | Was the ideal opponent too weak? | 60 |
-| Answer size (development texts) | Where is the bottleneck? | 31 |
+| Answer size (development texts) | Where is the bottleneck? | 36 |
 | Positions chosen by the speaker (development texts) | Can one bit per round replace the questions? | 18 |
 
 ## 6. Results
@@ -270,6 +270,8 @@ The other direction is harder. By section 4.6 the rule promises nothing once the
 
 ![Asking pays only when reading removes more than half of the surprise](results/huh_audit_threshold.png)
 
+*The grey line is what 81 + 1.57 `S` predicts for a text of median surprise.*
+
 | Count | Rough copies won | 95% interval |
 |---|---|---|
 | As logged | 30 of 60 (SmolLM2 11 of 24, GPT-2 8 of 24, Qwen 11 of 12) | 38 to 62%, or 35 to 65% when whole texts are resampled |
@@ -303,6 +305,8 @@ The constant of 81 bits is the length (9), the final check (14), and the first q
 - **Rounds.** About 5 + 0.15 `S`: 4 to 46 in the median, 70 at most. At 50 ms per round trip, the median text of 28 questions waits 1.4 seconds. In separate UDP packets, the headers alone (28 bytes each way) come to 1,736 bytes in the median. Brotli needs about 140 bytes in one packet. **So on an ordinary network, HUH loses.** It can only make sense where bits are dear and headers are not counted per message.
 - **Search.** 69 seconds per text in the median on one CPU core, 21 minutes at worst. The search is why HUH needs hashes of prefixes, and prefixes are why it needs many rounds.
 
+![HUH is far from what theory allows](results/huh_audit_theory.png)
+
 These three trade against each other. The theoretical protocols need few bits and few rounds because they hash the whole text and search through about `2^S` candidates. Nobody can do that for `S` = 100. HUH cuts the search into short steps. It pays for that with questions.
 
 ### 7.3 Test: longer answers
@@ -311,13 +315,13 @@ If the question is the expensive part, then longer answers should be cheaper, be
 
 | Answer size, G asked for | Heard | Median price against 8 bits | Stories read | Gain per answer | Share of the answer used |
 |---|---|---|---|---|---|
-| 4 bits, 2 | 11 of 12 | 1.09 | 0.8 times | 2.6 | 64% |
-| **8 bits, 5** | 12 of 12 | 1 | 1 | 4.5 | 56% |
-| 12 bits, 8 | 6 of 7 | **1.12** | 2.9 times | 5.2 | 44% |
+| 4 bits, 2 | 11 of 12 | 1.09 | 0.8 times | 2.5 | 61% |
+| **8 bits, 5** | 12 of 12 | 1 | 1 | 4.3 | 54% |
+| 12 bits, 8 | 11 of 12 | **1.10** | 2.8 times | 5.5 | 45% |
 
 The gain per answer is counted on the texts that all three sizes ran. A 16-bit variant was dropped after one run took more than 16 minutes.
 
-**I was wrong. Longer answers are dearer,** in 7 of 7 pairs. The fifth column shows how: 4 more bits per answer teach less than one bit more. To use 12 bits well, the listener has to be unsure between at least 256 versions before it asks. It rarely reads that far, gives up waiting, and asks with less. It still needs 24 questions in the median, against 28 on the same texts.
+**I was wrong. Longer answers are dearer,** in 9 of 12 pairs. The fifth column shows how: 4 more bits per answer teach about one bit more. To use 12 bits well, the listener has to be unsure between at least 256 versions before it asks. It rarely reads that far, gives up waiting, and asks with less. It still needs 23.5 questions in the median, against 28 on the same texts.
 
 **My reading: the bottleneck is less the price of a question than how much uncertainty the listener can hold in view before it asks.** That is a limit of search. It fits the theory: the protocols near `S` assume a listener that can look at all candidates at once. But this is a small test on 4 texts and one model, and two settings moved together (the size of the answer and what G has to reach). So it is a lead and not a law.
 
