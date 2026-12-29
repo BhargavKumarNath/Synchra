@@ -210,3 +210,15 @@ Nothing in `huh.py` changes. All runs go through `huh_audit.py`, where the liste
 Note of 2026-12-29, 05:00 UTC, on Experiment 18, parts 4 and 7. Two runs were stopped by hand after 17 minutes. The 4-bit variant could not finish, because the limit of 120 questions gives it at most 480 bits: its limit is now 400 questions. The rule without a formula wandered on a lost text: it now gives up after 15 minutes, as the ablation of Experiment 17 did, and pays the fallback. The larger answers give up after 30 minutes. The predictions stay as they are.
 
 Second note of 2026-12-29, 06:20 UTC, on Experiment 18, part 8. Four endings (0, 4, 8, 12) had been run without a time limit: all right, none wrong. The fifth (16) had no answer after more than 20 minutes and was stopped. All 40 now run with a limit of 15 minutes, the first four again. "Not heard" therefore means "not found in 15 minutes". Part 7: the 16-bit variant was dropped, because its first run did not finish in 16 minutes.
+
+## Experiment 19: Hash Until Heard, safe version (written 2026-12-29, before the runs)
+
+Code: `huh_safe.py`, frozen in the commit that adds this text. `huh.py` does not change. New: (a) a tag, 20 bits that are never used to search, at most 4 tries; (b) an escape, the listener asks for bytes as they are when hashes do not pay; (c) one repaired rounding fault of `huh.py`, which made a lost listener wait for ever (3 of the 8 lost endings of Experiment 18); (d) an 8-bit first hash of the whole text and a doubt of 1/64, because the tag now carries the safety. Settings were chosen on development messages only (`results/huh_safe_dev.jsonl`, and some runs that were only printed). Test messages 56 to 123 were never read. Every run may take 15 minutes. After that it counts as not heard and pays the text in brotli.
+
+**Gate, from the plan:** (1) at least 39 of 40 surprising endings right and none wrong; (2) on ordinary news at most 25 bits dearer in the median than the old listener on the same texts. The third part of the plan, a comparison with the system of Samoilenko (2026), is not done here.
+
+1. **Endings,** messages 56 to 95, SmolLM2. Safe: 39 or 40 of 40 right, none wrong, median 260 to 320 bits. Old: 30 to 36 right. No escape (tag and repair only): 33 to 38 right. If "no escape" does as well as "safe", then the repair and not the escape did it, and I will say so.
+2. **Ordinary news,** messages 96 to 103 (SmolLM2 and GPT-2) and 96 to 99 (Qwen), five cases, 100 pairs. Safe: all right, median 12 to 25 bits dearer, none of the three listeners above 25 except perhaps with nothing known. At least one pair more than 80 bits dearer.
+3. **A code inside the text,** messages 104 to 123. Safe: at least 19 of 20 right, none wrong. Median 300 to 420 bits.
+4. **Gibberish,** 10 texts of 60 random letters and digits. Safe: at least 8 of 10 right, none wrong, 600 to 850 bits. A plain copy would cost 488 bits, so HUH is the worse choice there.
+5. **Is the tag needed?** A careless listener (2-bit hash of the whole text, doubt 1/2) on endings 56 to 75. Without the tag 2 to 8 of 20 accepted texts are wrong. With it none.
