@@ -320,6 +320,19 @@ def eighteen() -> None:
                 by_case,
             )
 
+    shared = {r["i"] for r in jobs["sizes"] if r["kind"] == "12 bits"}
+    for kind, most in (("4 bits", 4), ("G", 8), ("12 bits", 12)):
+        some = [
+            r
+            for r in jobs["sizes"]
+            if r["kind"] == kind and r["i"] in shared and r["log"]
+        ]
+        v = np.array([row for r in some for row in r["log"] if row[1] == most], float)
+        if len(v):
+            print(
+                f"  {most}-bit answers: G {v[:, 2].mean():.2f}, gain {v[:, 4].mean():.2f}, share {v[:, 4].mean() / most:.2f}, truth not in the pool {np.mean(v[:, 5] == 0):.2f}, chance fits {v[:, 8].mean():.0f}"
+            )
+
     if some := [r for r in jobs["endings"] if r["kind"] != "G"]:
         wrong = [r for r in some if r["heard"] and not r["right"]]
         print(
