@@ -111,4 +111,6 @@ uv run python -m experiments.hash_until_heard.exp19_run endings        # also: n
 - All 156 raw files (rows, logs, checkpoints), the predictions and the research plan are identical to the last bit to those at the tag `research-log-final`.
 - All 12 report scripts print the same numbers as before. Two of them now also draw new figures. All figures were drawn again in one style.
 - 316 of 361 functions and class bodies are identical in structure. The others differ in names, paths, imports and comments, in two variables that were only noted down, and in a guard against repeated rows.
-PENDING_REPLAY
+- **Old and new code on the same machine: 20 of 28 conversations checked, all 20 the same.** Each one ran with the code at `research-log-final` and with the package, on the same CI machine. Every question and every bit agreed, and every text was right.
+- **8 of the 28 are not checked.** Their two jobs ran on a slow processor and were stopped after 60 minutes, without a result.
+- **9 of the 20 differ from the stored rows,** and the old code differs from them in the same way. So the machine makes the difference there, and not the reorganisation.
