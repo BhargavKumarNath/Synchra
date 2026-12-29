@@ -1,5 +1,7 @@
 """Checks on Experiment 19. Those that need model weights are skipped without."""
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -45,3 +47,10 @@ def test_nothing_is_accepted_when_the_tag_never_fits(smol, context, text):
     speaker.tag = lambda turn: -1
     got = SafeListener(smol, context, minutes=0.7).hear(speaker)
     assert not got["heard"] and got["tags"] >= 1
+
+
+def test_the_example_in_the_readme(smol):
+    readme = (Path(__file__).parents[1] / "README.md").read_text()
+    names: dict = {}
+    exec(readme.split("```python\n")[1].split("```")[0], names)  # noqa: S102
+    assert names["result"]["text"] == b" The meeting is on Tuesday at noon."
