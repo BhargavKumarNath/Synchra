@@ -10,7 +10,7 @@ The turn of the project. Sixteen experiments measured what agreement costs. This
 | **Code** | `src/huh/listener.py`, `experiments/hash_until_heard/exp17_run.py`, `experiments/hash_until_heard/exp17_table.py`, `experiments/hash_until_heard/exp17_trace.py`, `experiments/hash_until_heard/huh_plots.py` |
 | **Rows** | [huh.jsonl](../../results/rows/huh.jsonl), [huh_dev.jsonl](../../results/rows/huh_dev.jsonl), [huh_table.jsonl](../../results/rows/huh_table.jsonl), [huh_trace.jsonl](../../results/rows/huh_trace.jsonl) |
 | **Figures** | [huh_conversation](../figures/huh_conversation.png), [huh_positions](../figures/huh_positions.png), [huh_price](../figures/huh_price.png), [huh_cases](../figures/huh_cases.png), [huh_pace](../figures/huh_pace.png) |
-| **Commits** | `e2c78d4` (17a, frozen), `1045de7` (gate failed), `0b44337` (17b, frozen), `6839f07` (result) |
+| **Commits** | `2ec2211` (17a, frozen), `5b3fc5f` (gate failed), `575a3ab` (17b, frozen), `b544db6` (result) |
 
 *File names in the text are the ones of the time. [Where they are now](../record/README.md).*
 
@@ -76,7 +76,7 @@ Then one story fits all 12 answers, and it is the text. The conversations for al
 
 ### 17a: the first version fails its gate
 
-Version 1 is in commit `e2c78d4`. Test messages 0 to 23, 252 runs. No wrong text was accepted and the heard messages follow one line (55 + 1.71 per bit, R2 0.97). **But 31 of 252 runs (12%) were not heard,** and with the fallback R2 falls to 0.39. I stopped the run early for Qwen (15 of 60 runs) because the gate was already decided.
+Version 1 is in commit `2ec2211`. Test messages 0 to 23, 252 runs. No wrong text was accepted and the heard messages follow one line (55 + 1.71 per bit, R2 0.97). **But 31 of 252 runs (12%) were not heard,** and with the fallback R2 falls to 0.39. I stopped the run early for Qwen (15 of 60 runs) because the gate was already decided.
 
 Three flaws, found by following development messages step by step:
 

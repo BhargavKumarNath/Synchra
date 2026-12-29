@@ -161,10 +161,10 @@ Point (b) suggests a failure that Experiment 17 could not see: a text whose end 
 
 **The order of events, checked in the git history**
 
-1. `e2c78d4`: version 1, settings frozen, predictions written. No test row existed.
-2. `1045de7`: version 1 fails its gate. 31 of 252 runs were not heard.
-3. `0b44337`: version 2, new settings and new predictions. The result file held 252 rows, none about messages 24 or later.
-4. `fbcf164` and later: the runs on messages 24 to 47. The listener's code changed once more, only to add a time limit for the ablation. The result file was only ever appended to.
+1. `2ec2211`: version 1, settings frozen, predictions written. No test row existed.
+2. `5b3fc5f`: version 1 fails its gate. 31 of 252 runs were not heard.
+3. `575a3ab`: version 2, new settings and new predictions. The result file held 252 rows, none about messages 24 or later.
+4. `94a51cb` and later: the runs on messages 24 to 47. The listener's code changed once more, only to add a time limit for the ablation. The result file was only ever appended to.
 
 So the main result was predicted before it was measured, and the commits show the order. (The repository was private at that time, so an outsider has only the commit dates to go by.) **But it is the second attempt,** made after the first had failed. The repair used development messages only.
 
@@ -492,7 +492,7 @@ The second and third command need no model. The last one needs SmolLM2-135M and 
 
 ## 14. Follow-up: a safe version
 
-*Added on 2026-12-29, after the audit. The predictions and the settings were committed before any of these texts was read (`75562de`). The full log is Experiment 19 in the README.*
+*Added on 2026-12-29, after the audit. The predictions and the settings were committed before any of these texts was read (`d765873`). The full log is Experiment 19 in the README.*
 
 **What is new,** all in `huh_safe.py`. `huh.py` did not change.
 

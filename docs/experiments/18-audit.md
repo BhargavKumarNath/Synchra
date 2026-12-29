@@ -10,7 +10,7 @@ Is Experiment 17 right, is it new, and why does it work? The proofs and the full
 | **Code** | `experiments/hash_until_heard/exp18_audit.py`, `experiments/hash_until_heard/exp18_report.py`, `experiments/hash_until_heard/huh_audit_plots.py` |
 | **Rows** | [huh_audit.jsonl](../../results/rows/huh_audit.jsonl), [huh_prompts.jsonl](../../results/rows/huh_prompts.jsonl), [huh_papers.jsonl](../../results/rows/huh_papers.jsonl) |
 | **Figures** | [huh_audit_rules](../figures/huh_audit_rules.png), [huh_audit_threshold](../figures/huh_audit_threshold.png), [huh_audit_theory](../figures/huh_audit_theory.png) |
-| **Commits** | `a17ac89` (predictions), `542d22b` (result) |
+| **Commits** | `bada0c1` (predictions), `ed5e687` (result) |
 
 *File names in the text are the ones of the time. [Where they are now](../record/README.md).*
 

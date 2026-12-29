@@ -10,7 +10,7 @@ Longer messages cost more than their share. A rule that needs only an untrained 
 | **Code** | `experiments/shared_codes/price.py`, `experiments/shared_codes/anchor_study.py`, `experiments/shared_codes/price_plots.py` |
 | **Rows** | [price.jsonl](../../results/rows/price.jsonl), [anchor_study.jsonl](../../results/rows/anchor_study.jsonl) |
 | **Figures** | [length](../figures/length.png), [price_rules](../figures/price_rules.png) |
-| **Commits** | `ceb9620`, `58d5446` (rules, before the runs), `7a49580` (result), `64ccb76` (12c) |
+| **Commits** | `e8c71bf`, `a449663` (rules, before the runs), `d4b5c0a` (result), `87e0547` (12c) |
 
 *File names in the text are the ones of the time. [Where they are now](../record/README.md).*
 

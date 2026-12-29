@@ -10,7 +10,7 @@ The audit left two holes: no guarantee against a wrong text, and lost texts with
 | **Code** | `src/huh/safe.py`, `experiments/hash_until_heard/exp19_run.py`, `experiments/hash_until_heard/exp19_report.py`, `experiments/hash_until_heard/exp19_fault.py` |
 | **Rows** | [huh_safe.jsonl](../../results/rows/huh_safe.jsonl), [huh_safe_dev.jsonl](../../results/rows/huh_safe_dev.jsonl), [huh_safe_fault.jsonl](../../results/rows/huh_safe_fault.jsonl) |
 | **Figures** | [huh_safe](../figures/huh_safe.png), [huh_outcomes](../figures/huh_outcomes.png) |
-| **Commits** | `75562de` (frozen, predictions), `06f749c` (result) |
+| **Commits** | `d765873` (frozen, predictions), `6aec9ac` (result) |
 
 *File names in the text are the ones of the time. [Where they are now](../record/README.md).*
 
@@ -31,7 +31,7 @@ The audit left two holes: no guarantee against a wrong text, and lost texts with
 
 **What is proved.** Let the tag be an ideal hash: a random function that does not depend on the text, the model or the search. A wrong text then passes one tag with probability `2^-20`, because nothing before the tag tells the listener anything about its value. There are at most 4 tags. So **the chance to accept a wrong text is at most 4 / 2^20, about 4 in a million, for every text, every model and every context.** The old acceptance rule promised nothing once the true text was dropped (case study, section 4.6). The code uses BLAKE2b with a fixed key for each try, which is not a proven random function. The keys are public, so somebody could build a text on purpose that fails: 20 bits stop accidents, not attacks. And the promise is about wrong texts, not about lost ones.
 
-**Setup.** Settings were chosen on development messages and frozen, with the predictions, before any test text was read (commit `75562de`). Test messages 56 to 123 were never used before. The listener runs in its own process, as in Experiment 18. Every run may take 15 minutes. A lost text pays for everything sent plus the text in brotli.
+**Setup.** Settings were chosen on development messages and frozen, with the predictions, before any test text was read (commit `d765873`). Test messages 56 to 123 were never used before. The listener runs in its own process, as in Experiment 18. Every run may take 15 minutes. A lost text pays for everything sent plus the text in brotli.
 
 **Surprising endings.** 40 new texts, the last word replaced by 8 random letters and digits, SmolLM2:
 

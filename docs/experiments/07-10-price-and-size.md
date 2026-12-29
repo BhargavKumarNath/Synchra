@@ -10,7 +10,7 @@ How many shared examples does a sender need before strangers can read it? The gu
 | **Code** | `experiments/shared_codes/anchor_study.py`, `experiments/shared_codes/batched.py`, `experiments/shared_codes/anchor_rank.py`, `experiments/shared_codes/code_complexity.py`, `experiments/shared_codes/anchor_plots.py` |
 | **Rows** | [anchor_study.jsonl](../../results/rows/anchor_study.jsonl) |
 | **Figures** | [capacity](../figures/capacity.png), [structured](../figures/structured.png) |
-| **Commits** | `2654f77` (7 to 9), `87489b3` (prediction for 10), `bd2b097` (result) |
+| **Commits** | `2654f77` (7 to 9), `a29b466` (prediction for 10), `43b080a` (result) |
 
 *File names in the text are the ones of the time. [Where they are now](../record/README.md).*
 

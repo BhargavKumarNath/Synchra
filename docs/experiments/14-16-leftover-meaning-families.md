@@ -10,7 +10,7 @@ Why did language models cost more than the toys? Is the message used, or only de
 | **Code** | `experiments/language_models/leftover.py`, `experiments/language_models/lm_meaning.py`, `experiments/language_models/lm_family.py`, `experiments/language_models/lm_plots.py` |
 | **Rows** | [leftover.jsonl](../../results/rows/leftover.jsonl), [lm_meaning.jsonl](../../results/rows/lm_meaning.jsonl), [lm_family.jsonl](../../results/rows/lm_family.jsonl) |
 | **Figures** | [leftover](../figures/leftover.png), [meaning](../figures/meaning.png), [family](../figures/family.png) |
-| **Commits** | `938da78`, `abdc379`, `9de0b32` (predictions), `99ae559`, `f399e85`, `9d2136c` (results) |
+| **Commits** | `79129e7`, `c1e9892`, `ea4d4b5` (predictions), `8ffc0f2`, `5ac07ff`, `ebb6c74` (results) |
 
 *File names in the text are the ones of the time. [Where they are now](../record/README.md).*
 

@@ -9,7 +9,7 @@ The same question with real language models: two Pythia-70m models that never me
 | **Evidence** | 6 students, 6 directions, 8,192 sentences never used in training |
 | **Code** | `experiments/language_models/lm_substrate.py`, `experiments/language_models/lm_handoff.py` |
 | **Rows** | [lm_substrate.jsonl](../../results/rows/lm_substrate.jsonl), [lm_handoff.jsonl](../../results/rows/lm_handoff.jsonl) |
-| **Commits** | `31acf26` (predictions), `2d575db` (result) |
+| **Commits** | `ee82766` (predictions), `d4bbec3` (result) |
 
 *File names in the text are the ones of the time. [Where they are now](../record/README.md).*
 

@@ -3,9 +3,6 @@
 name: replay
 on:
   workflow_dispatch:
-  push:
-    branches: [restructure]
-    paths: [.github/workflows/replay.yml]
 jobs:
   replay:
     runs-on: ubuntu-24.04
@@ -21,7 +18,7 @@ jobs:
       - run: pipx install uv && uv sync --locked
       - run: uv run python scripts/fetch_assets.py huh
       - run: |
-          git worktree add ../frozen 06f749c && ln -s "$PWD/hf_cache" ../frozen/hf_cache
+          git worktree add ../frozen research-log-final && ln -s "$PWD/hf_cache" ../frozen/hf_cache
           lscpu | grep "Model name"
           pids=(); bad=0
           for k in 0 1 2 3; do
