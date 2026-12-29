@@ -4,6 +4,12 @@
 
 **How it is tested here:** a small, fully measurable version of the problem. A sender compresses a private 16-bit message `x` into a small channel vector `m`, and a receiver rebuilds `x` from `m`. Each sender and receiver pair is trained together and learns its own private code. The experiments then ask what it takes for a receiver from one pair to understand a sender from another. Experiments 13 to 16 repeat the test with small frozen language models, also of different families. Experiment 17 asks the opposite question: can two sides talk with no agreement at all, if only the listener has a model? Friction is measured as the number of shared examples needed, and information as how much of the message gets through a channel of a given width.
 
+**Status, 2026-12-29: wrapped up after Experiment 19.** The short version:
+
+- **Shared codes (Experiments 1 to 16).** Two models that never met can share a narrow code after 96 to 384 shared examples, also across two model families, and also between frozen language models. What sets the price is the part of a model's state that is not a sum of its facts. A price rule that worked on toy data failed on language models.
+- **No shared code at all (Experiments 17 to 19).** A listener with a language model can recover an exact text from a sender without one, by asking for short hashes. The price follows what the listener does not know yet. The principle is known since 2010. The working system with private context, and its measured price, were not found elsewhere.
+- **What it is not:** a new principle, a better compressor, or a tested gain for AI agents. The honest review is in [`CASE_STUDY.md`](CASE_STUDY.md).
+
 This file is the running log of every experiment, including the ones that failed. The next experiments, with the rule that decides whether each one is worth running, are in [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md).
 
 ## Research log
@@ -55,6 +61,11 @@ Three lines per stage of [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md): what we learned
 - The second claim is **narrower**: a working demonstration of a known principle. The full case study is in [`CASE_STUDY.md`](CASE_STUDY.md).
 - Next: a separate final check, an escape for unlikely text, and a comparison with the closest system.
 
+**After the plan, 6: the safe version (Experiment 19). Gate passed on reliability, failed on price.**
+- A 20-bit tag that is never used to search bounds wrong texts at 4 in a million (proved for an ideal hash). With an escape for unlikely text, all 160 real test runs were right, and 40 of 40 surprising endings against 34 before.
+- The second claim is **safer, and dearer**: 33 bits more on ordinary news, where 25 was the limit. The tag is worth it. The escape fires too often.
+- Next, if anyone continues: a less eager escape on new texts, and the comparison with the closest system. **The project is wrapped up here.**
+
 ## Findings so far
 
 1. One linear layer into 4 floats can carry all 16 bits exactly (Experiment 1).
@@ -84,6 +95,9 @@ Three lines per stage of [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md): what we learned
 25. **The formula is not what makes it work.** Asking by entropy or by a collision bound costs the same as asking by G: 1.000 and 0.996 times the price. A rule that ignores the listener's belief costs 2.1 times as much and loses 13 of 24 texts (Experiment 18).
 26. **It is not reliable on every text.** With 8 random letters and digits at the end, 8 of 40 texts were not found. None was wrong, but no guarantee exists either (Experiment 18).
 27. **Longer answers do not help.** 12 bits instead of 8 cost 1.10 times as much, because the listener cannot see enough rival versions before it asks. Small test (Experiment 18).
+28. **A separate tag makes it safe.** 20 bits that are never used to search bound wrong texts at 4 in a million for an ideal hash. In a stress test a careless listener accepted 10 wrong texts of 20 without the tag and none with it (Experiment 19).
+29. **Surprising text can be found.** 40 of 40 endings with a random code, against 34 with the old listener. Three of the old losses in Experiment 18 were a rounding fault and not hard text (Experiment 19).
+30. **Safety has a price.** 33 bits more on ordinary news in the median: about 22 for the tag, and 82 in the third of the runs where the listener asked for bytes without need (Experiment 19).
 
 ## Setup
 
@@ -155,6 +169,10 @@ uv run huh_audit_report.py                      # every number of the audit, fro
 uv run huh_audit.py maths                       # checks the bound on 400 random beliefs
 uv run huh_audit_plots.py                       # plots
 uv run huh_audit.py run replay --part 0 --parts 4    # also: replay_qwen, decoys, papers, rules, sizes, endings
+
+# Experiment 19, the safe version. About 4 hours on 4 cores for all jobs
+uv run huh_safe_report.py                       # numbers and plot, needs no model
+uv run huh_safe.py endings --part 0 --parts 4   # also: news, news_gpt2, news_qwen, inside, gibberish, careless
 ```
 
 | File | Purpose |
@@ -179,6 +197,8 @@ uv run huh_audit.py run replay --part 0 --parts 4    # also: replay_qwen, decoys
 | `CASE_STUDY.md` | The audit of Hash Until Heard: proofs, results, failures, novelty, verdict |
 | `huh_audit.py`, `huh_audit_report.py`, `huh_audit_plots.py` | Experiment 18: runs, numbers and plots |
 | `results/huh_audit.jsonl`, `results/huh_prompts.jsonl`, `results/huh_papers.jsonl` | Rows for Experiment 18, and the 12 new texts |
+| `huh_safe.py`, `huh_safe_report.py`, `test_huh_safe.py` | Experiment 19: the safe version, its numbers and plot, and its tests |
+| `results/huh_safe.jsonl`, `results/huh_safe_dev.jsonl` | Rows for Experiment 19, test and development |
 | `batched.py` | GPU engine that trains several pairs at once |
 | `anchor_plots.py` | Tables and plots for Experiments 7 to 9 |
 | `anchor_rank.py`, `code_complexity.py` | The two analyses behind Experiment 7 |
@@ -1303,6 +1323,87 @@ The outcomes for 17a are in `results/predictions.md`. One of its five tested pre
 - The rival rules were tested with one model on 8 texts. The rule without belief is one simple version and was not tuned. All its 13 lost texts ran into the limit of 15 minutes, where G needed at most 6.
 - The answer sizes were tested on 4 texts, and what G has to reach moved with the size.
 
+## Experiment 19: Hash Until Heard, safe version
+
+**Question.** Experiment 18 left two holes. The old listener has no guarantee against a wrong text, and it lost 8 of 40 texts with a random code at the end. Can both be closed without a model on the speaker's side, and what does that cost?
+
+**Result. The holes are closed, at a higher price than I allowed.** The safe version found all 160 of 160 real texts and never accepted a wrong one. On surprising endings it got 40 of 40, where the old listener got 34. But on ordinary news it costs 33 bits more in the median, and the limit was 25. **So the gate is passed on its first part and failed on its second.**
+
+![Safety costs about 30 bits on easy texts and saves over 1,000 on lost ones](results/huh_safe.png)
+
+**What is new,** all in `huh_safe.py`. `huh.py` did not change.
+
+1. **A tag.** When the listener is ready to accept a text, it asks for a 20-bit hash of the whole text. This hash uses another function than the search, gets a fresh key for every try, and is never used to find a text. If it does not fit, the text is struck out and the search goes on. After 4 tries the listener gives up.
+2. **An escape.** The listener looks at what its last 6 questions cost. If it paid more than 24 bits for each byte that became known, it asks for the next 4 bytes as they are. Right after that it compares with 8 bits, the price of a copied byte, and doubles the number of bytes while hashes do not pay. The speaker still has no model. It only copies.
+3. **A repaired fault.** When the old listener was lost, it asked for the best question if that taught at least 0 bits. Rounding can make the value a hair less than 0. Then it never asked again and waited until it gave up. **This fault, and not the hard text, caused 3 of the 8 lost endings in Experiment 18.** I followed two of them step by step. The third stopped in the same way, at the limit of 40,000 stories after 2 minutes.
+4. **Less strict hashes elsewhere,** because the tag now carries the safety: the first hash of the whole text has 8 bits and not 14, and a text is worth a tag at a doubt of 1/64 and not 1/1024. This pays for part of the tag.
+
+**What is proved.** Let the tag be an ideal hash: a random function that does not depend on the text, the model or the search. A wrong text then passes one tag with probability `2^-20`, because nothing before the tag tells the listener anything about its value. There are at most 4 tags. So **the chance to accept a wrong text is at most 4 / 2^20, about 4 in a million, for every text, every model and every context.** The old acceptance rule promised nothing once the true text was dropped (case study, section 4.6). The code uses BLAKE2b with a fixed key for each try, which is not a proven random function. And the promise is about wrong texts, not about lost ones.
+
+**Setup.** Settings were chosen on development messages and frozen, with the predictions, before any test text was read (commit `75562de`). Test messages 56 to 123 were never used before. The listener runs in its own process, as in Experiment 18. Every run may take 15 minutes. A lost text pays for everything sent plus the text in brotli.
+
+**Surprising endings.** 40 new texts, the last word replaced by 8 random letters and digits, SmolLM2:
+
+| Listener | Right | Not found | Wrong | Median bits (worst) |
+|---|---|---|---|---|
+| Old, as in Experiment 17 | 34 of 40 | 6 | 0 | 252 (1639) |
+| Tag and repaired fault, no escape | 37 of 40 | 3 | 0 | 266 (1638) |
+| **Safe: tag, repaired fault and escape** | 40 of 40 | 0 | 0 | 286 (412) |
+
+Of the 6 texts that the old listener lost, the safe one finds all, for 235 to 310 bits. The repair and the tag alone find 5 of these 6, but lose 2 others. Safe against old is 6 to 0 (exact test, p = 0.03). Safe against "no escape" is 3 to 0 (p = 0.25), **so this test does not prove that the escape is needed for endings.**
+
+**A code inside the text.** 20 new texts: 20 right, median 382 bits, worst 719. The listener copied 8 bytes in the median, which is the length of the code.
+
+**Ordinary news.** Five kinds of knowledge, SmolLM2 and GPT-2 on 8 texts, Qwen2.5 on 4. 100 pairs, all right with both listeners. Extra price of the safe version:
+
+| | Median extra bits |
+|---|---|
+| All 100 pairs | **33** (worst 906, more than 80 in 20 pairs) |
+| SmolLM2, GPT-2, Qwen2.5 | 31, 33, 33 |
+| Exact copy, rough copy, article, nothing, wrong article | 19, 31, 33, 71, 65 |
+| Runs where it never asked for bytes (62) | 22 |
+| Runs where it did (38) | 82 |
+
+**Why the second part failed.** The tag costs about 22 bits, as planned. The escape is the problem: it fires in 38 of 100 ordinary runs, although the old listener found all of these texts without it. In one run it kept doubling and copied half of the text (1,510 bits instead of 604). On development texts this happened less often, so I froze a rule that is too eager.
+
+**Is the tag needed?** A careless listener, which accepts at a doubt of 1/2 after a 2-bit hash of the whole text, on 20 of the endings:
+
+| Careless listener | Right | Not found | **Wrong text accepted** | Median bits (worst) |
+|---|---|---|---|---|
+| Without the tag | 10 of 20 | 0 | 10 | 222 (277) |
+| With the tag | 17 of 20 | 3 | 0 | 297 (1774) |
+
+This is the clearest result here. The tag turns 10 wrong texts into 0. The safety does not depend on how careful the search is.
+
+**Gibberish.** 10 texts of 60 random letters and digits: 5 right, 5 not found in 15 minutes, none wrong. The ones that were found cost 636 to 682 bits, where a plain copy needs 488. **HUH is the wrong tool for noise.** The escape should save it there, but it comes too late and too often stops again.
+
+**Gate**
+
+| Part | Outcome |
+|---|---|
+| At least 39 of 40 surprising endings right, none wrong | **Passed:** 40, none wrong |
+| At most 25 bits dearer on ordinary news, median | **Failed:** 33 |
+| Comparison with the system of Samoilenko (2026) | **Not done** |
+
+**Predictions**
+
+| Prediction | Outcome |
+|---|---|
+| Endings: safe 39 or 40, old 30 to 36, no escape 33 to 38, median 260 to 320 | Right: 40, 34, 37, 286 |
+| News: all right, 12 to 25 bits dearer, at least one pair over 80 | All right, 20 pairs over 80. Price wrong: 33 |
+| Code inside: at least 19 of 20, 300 to 420 bits | Right: 20, 382 |
+| Gibberish: at least 8 of 10, 600 to 850 bits | Wrong: 5 of 10. Price right for those |
+| Careless: 2 to 8 wrong without the tag, none with it | None with it: right. Without it 10, more than I said |
+
+**Failures and caveats**
+
+- The first two rules for the escape were wrong. One waited for no progress at all and never fired on noise. One wanted 8 bits per byte from the start and fired on every second opening. Rows in `results/huh_safe_dev.jsonl`. Some development runs were only printed and are not in the file.
+- One change of the rule was not saved by mistake, and 20 development runs repeated the old rule. They gave the same bits, which at least shows that runs repeat.
+- No setting was changed after the first test text. A less eager escape is the obvious next step, but it needs new test texts.
+- All 68 real texts are short English news. With no error in 68 texts, the measured error rate is below 4% (95%). The 4 in a million is a proof about an ideal hash and not a measurement.
+- Codes and noise were tested with one model. The stress texts are artificial.
+- The time limit matters: gibberish that was not found in 15 minutes might be found later.
+
 ## Prior work: is the idea new?
 
 Checked on 2026-12-26 in about an hour: arXiv and web searches, then the abstract of each paper below, plus the method sections of the two closest (2611.31670 and 2611.20000). **Both halves of our claim are already published separately. The combination was not found, which is a narrow gap and not proof that none exists.**
@@ -1385,7 +1486,7 @@ These are the papers in `research_papers/`. The comparisons are mine, not claims
 - **The clean-up needs labels.** Someone must say what the facts are (Experiment 14).
 - **The price rule has one language model condition,** and it failed there. The toy conditions that support it were easy: one constant gets 11 of 14.
 
-- **Experiment 17 is slow and chatty.** Up to 21 minutes of listening and 70 questions for one short text. Only short English texts were tested. Its acceptance rule has no guarantee, and one text in five with a random code at the end is not found (Experiment 18).
+- **Experiment 17 is slow and chatty.** Up to 21 minutes of listening and 70 questions for one short text. Only short English texts were tested. The safe version of Experiment 19 has a guarantee against wrong texts, but costs about 33 bits more, and it still loses half of the texts that are pure noise.
 
 ## What to test next
 
@@ -1394,6 +1495,6 @@ The details, predictions and gates are in [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md)
 1. **Anchors first on cleaned states.** The two best methods have opposite strengths (Experiment 16). Together they may bring the price near 128 for every family.
 2. **Clean-up without labels.** Experiment 14 shows that the leftover sets the price, and removes it with a model's own labelled sentences. Can the facts' directions be found with no labels, for example from how the state changes when one word is swapped?
 3. **More than one step of reasoning.** Experiment 15 needs one lookup. Try a rule that needs two facts from the message at once, and questions never seen in training.
-4. **Hash Until Heard, made safe and compared.** A final check that is never used to search, and an escape that asks for a few bytes as they are. Then the same texts with the closest system (Experiment 18). After that more search per question, and several positions at once.
+4. **Hash Until Heard, compared.** The safe version exists (Experiment 19). Open: an escape that fires only when it must, tested on new texts, and the same texts with the closest system. After that more search per question, and several positions at once.
 5. **Hash Until Heard on facts and not on letters.** Two texts with the same meaning have different hashes. Can the speaker hash the facts, so that the listener may keep its own words?
 6. **Larger models and longer, freer text.** Here the leftover is small because every sentence has the same form.

@@ -198,3 +198,7 @@ N = 16, 64, 256 and 1,024 to start, 3 seed pairs. Also report per-slot accuracy,
 **What it changes:** the formula is not the cause, so no more work on the rule for asking. The limits are search and unlikely text.
 
 **Next gate, if this line is continued.** One frozen version with a 20-bit final check that is never used to search, and an escape for unlikely text. (1) At least 39 of 40 surprising endings right, none wrong. (2) On ordinary news no more than 25 bits dearer than now in the median. (3) A comparison with the code of Samoilenko (2026) on the same texts, model and context. If (1) fails, HUH stays a demonstration.
+
+## Outcome, 2026-12-29 (Experiment 19)
+
+(1) Passed: 40 of 40, none wrong. (2) Failed: 33 bits dearer. (3) Not done. The tag costs what was planned, the escape fires too often. The project is wrapped up here at the owner's request. Whoever continues should start with a less eager escape on test messages from 124 on, and with (3).

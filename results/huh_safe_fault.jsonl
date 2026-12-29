@@ -1,0 +1,4 @@
+{"source": "test", "i": 84, "heard": false, "stories": 40010, "questions": 18, "lost": 1337, "refused": 1327, "lowest": -1.7763568394002536e-15, "highest": -1.7763568394002536e-15}
+{"source": "audit", "i": 15, "heard": false, "stories": 40009, "questions": 17, "lost": 1408, "refused": 1396, "lowest": -1.7763568394002516e-15, "highest": -1.7763568394002516e-15}
+{"source": "audit", "i": 17, "heard": false, "stories": 40010, "questions": 19, "lost": 1370, "refused": 1356, "lowest": -1.776356839400252e-15, "highest": -1.776356839400252e-15}
+{"source": "audit", "i": 11, "heard": false, "stories": 40010, "questions": 19, "lost": 1363, "refused": 1348, "lowest": -1.7763568394002532e-15, "highest": -1.7763568394002532e-15}

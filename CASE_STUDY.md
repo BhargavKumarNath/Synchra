@@ -1,6 +1,6 @@
 # Hash Until Heard: a research case study
 
-*An audit of Experiments 17 and 18 in this repository. Written 2026-12-29. All numbers come from the raw rows in `results/` and can be printed again with `uv run huh_audit_report.py`, which runs no model.*
+*An audit of Experiments 17 and 18 in this repository, with a follow-up (Experiment 19) in section 14. Written 2026-12-29. All numbers come from the raw rows in `results/` and can be printed again with `uv run huh_audit_report.py`, which runs no model.*
 
 ## 1. Summary
 
@@ -18,6 +18,7 @@
 - **G is not a new equation.** It is a textbook bound in a new job.
 - **The formula is not what makes HUH work.** Two simpler rules cost the same (1.000 and 0.996 times the price). What matters is that the listener asks where *its own belief* is split. A rule without belief cost 2.1 times as much and lost 13 of 24 texts.
 - **"0 wrong of 300" is not a property of the protocol.** It comes with no guarantee: the acceptance rule has a gap that I can prove (section 4.6). A stress test did not manage to exploit it (0 wrong of 40), but it found another weakness: **8 of 40 texts with a surprising end were not found at all.**
+- **Both weaknesses were then repaired, at a price.** A safe version with a separate 20-bit tag found 40 of 40 new texts of that kind and accepted no wrong text in 170 runs. It costs 33 bits more on ordinary news, above the limit of 25 that I had set. See section 14.
 - **The predefined gate failed.** HUH beats the ideal code of two sides that share a model on 30 of 60 rough copies (50%, 95% interval 35 to 65%). The gate was 90%.
 - **Theory is far ahead.** The same task was proved possible in 2015 at `S + 2 sqrt(S)` bits plus a constant. At `S` = 100 that is 120 bits plus the constant. HUH needs about 238.
 - **On a real network it costs more than it saves.** The packet headers of a median run come to 1,736 bytes, for a text of about 244 bytes.
@@ -250,6 +251,8 @@ The other direction is harder. By section 4.6 the rule promises nothing once the
 
 **My prediction was wrong.** The upper end of the 95% interval is 9%, so this is no proof of safety. The gap in the argument remains, and I could not make it fail.
 
+*Found later:* the 3 runs that ended at 40,000 stories were not lost to hard text. A rounding fault made the lost listener wait for ever. See section 14.
+
 **But the test shows a limit that the main result hides.** On ordinary news, 300 of 300 texts were found. With one random code at the end, 20% were not. Passwords, serial numbers and links are common in real messages. HUH then falls back to brotli, which is safe but dear.
 
 ### 6.6 All failures so far
@@ -328,6 +331,8 @@ The gain per answer is counted on the texts that all three sizes ran. A 16-bit v
 ### 7.4 Improvements worth testing, in this order
 
 All keep the principles: a speaker without a model, no knowledge about the listener needed, the listener leads.
+
+*Items 1 and 2 were built after this list was written. Section 14 has the result.*
 
 1. **An escape.** When the listener is lost, it asks for the next few bytes as they are, at 8 bits each. A random code of 8 letters then costs 64 bits instead of the whole text in brotli. This aims at the 20% of section 6.5.
 2. **A final check that is never used to search.** 20 bits buy an error rate of about one in a million per acceptance, for any text. It closes the gap of section 4.6 and is needed before any claim of "exact".
@@ -423,7 +428,7 @@ The text of Experiment 17 stays as it was written. The corrections are in Experi
 
 **What would make the claim convincing, in order**
 
-1. **A final check with a proved error rate, and an escape,** and then the endings test of section 6.5 with nothing lost.
+1. **A final check with a proved error rate, and an escape,** and then the endings test of section 6.5 with nothing lost. *Done in section 14, but dearer than allowed.*
 2. **A direct comparison with the closest system** on the same texts, model and context, and with a rateless scheme with one-bit replies.
 3. **At least 300 different texts** from four or more domains, with one frozen version and no repair afterwards. With 0 errors, that bounds the error rate at 1% per text.
 4. **Real private knowledge:** true drafts, two versions of a wiki page, or two agents that read different documents.
@@ -445,7 +450,7 @@ What I would not say to anyone:
 
 - That this is a new principle, a new equation, or a better compressor.
 - That it improves communication between AI agents. That was never tested.
-- That it is safe to use. Its error rate is bounded only at 12% per text, and its acceptance rule has no guarantee.
+- That the version of Experiment 17 is safe to use. Its error rate is bounded only at 12% per text, and its acceptance rule has no guarantee. The safe version of section 14 has one, for an ideal hash.
 
 **The evidence that would make it convincing** is the list in section 11. If I could do only one thing, it would be item 5: show how bits, rounds and search trade against each other, with a proof or with a curve over many models. That would turn a clever demonstration into a result that others can use.
 
@@ -476,6 +481,54 @@ The second and third command need no model. The last one needs SmolLM2-135M and 
 | `huh.py`, `test_huh.py` | The protocol and its tests |
 | `huh_audit.py` | The wall, the rival rules, the stress tests, the check of the bound |
 | `huh_audit_report.py`, `huh_audit_plots.py` | Every number and plot of this audit |
+| `huh_safe.py`, `huh_safe_report.py`, `test_huh_safe.py` | The safe version of section 14, its numbers and its tests |
+| `results/huh_safe.jsonl`, `huh_safe_dev.jsonl` | Experiment 19: raw rows, test and development |
 | `results/predictions.md` | All predictions, with dates |
 | `results/huh.jsonl`, `huh_dev.jsonl`, `huh_trace.jsonl` | Experiment 17: raw rows and whole conversations |
 | `results/huh_audit.jsonl`, `huh_prompts.jsonl`, `huh_papers.jsonl` | Experiment 18: raw rows |
+
+## 14. Follow-up: a safe version
+
+*Added on 2026-12-29, after the audit. The predictions and the settings were committed before any of these texts was read (`75562de`). The full log is Experiment 19 in the README.*
+
+**What is new,** all in `huh_safe.py`. `huh.py` did not change.
+
+1. **A tag.** When the listener is ready to accept a text, it asks for a 20-bit hash of the whole text. This hash uses another function than the search, gets a fresh key for every try, and is never used to find a text. If it does not fit, the text is struck out and the search goes on. After 4 tries the listener gives up.
+2. **An escape.** The listener looks at what its last 6 questions cost. If it paid more than 24 bits for each byte that became known, it asks for the next 4 bytes as they are. Right after that it compares with 8 bits, the price of a copied byte, and doubles the number of bytes while hashes do not pay. The speaker still has no model. It only copies.
+3. **A repaired fault.** When the old listener was lost, it asked for the best question if that taught at least 0 bits. Rounding can make the value a hair less than 0. Then it never asked again and waited until it gave up. **This fault, and not the hard text, caused 3 of the 8 lost endings in Experiment 18.** I followed two of them step by step. The third stopped in the same way, at the limit of 40,000 stories after 2 minutes.
+4. **Less strict hashes elsewhere,** because the tag now carries the safety: the first hash of the whole text has 8 bits and not 14, and a text is worth a tag at a doubt of 1/64 and not 1/1024. This pays for part of the tag.
+
+**What is proved.** Let the tag be an ideal hash: a random function that does not depend on the text, the model or the search. A wrong text then passes one tag with probability `2^-20`, because nothing before the tag tells the listener anything about its value. There are at most 4 tags. So **the chance to accept a wrong text is at most 4 / 2^20, about 4 in a million, for every text, every model and every context.** The old acceptance rule promised nothing once the true text was dropped (case study, section 4.6). The code uses BLAKE2b with a fixed key for each try, which is not a proven random function. And the promise is about wrong texts, not about lost ones.
+
+![Safety costs about 30 bits on easy texts and saves over 1,000 on lost ones](results/huh_safe.png)
+
+**Surprising endings,** 40 new texts:
+
+| Listener | Right | Not found | Wrong | Median bits (worst) |
+|---|---|---|---|---|
+| Old, as in Experiment 17 | 34 of 40 | 6 | 0 | 252 (1639) |
+| Tag and repaired fault, no escape | 37 of 40 | 3 | 0 | 266 (1638) |
+| **Safe: tag, repaired fault and escape** | 40 of 40 | 0 | 0 | 286 (412) |
+
+**Is the tag needed?** A careless listener, which accepts on weak evidence, on 20 of these texts:
+
+| Careless listener | Right | Not found | **Wrong text accepted** | Median bits (worst) |
+|---|---|---|---|---|
+| Without the tag | 10 of 20 | 0 | 10 | 222 (277) |
+| With the tag | 17 of 20 | 3 | 0 | 297 (1774) |
+
+**Other tests**
+
+| Texts | Right | Wrong | Price |
+|---|---|---|---|
+| Ordinary news, three models, five kinds of knowledge | 100 of 100 | 0 | **33 bits more** than the old listener in the median, 906 at worst |
+| A random code in the middle | 20 of 20 | 0 | 382 bits in the median |
+| Pure noise, 60 random characters | 5 of 10, the others not found | 0 | 636 to 682 bits when found. A plain copy needs 488 |
+
+**What this changes**
+
+- **The gap of section 4.6 is closed.** Wrong texts are now bounded by a proof about an ideal hash, and not by the quality of the model or of the search. The careless listener shows it: 10 wrong texts of 20 without the tag, none with it.
+- **The loss on surprising text is gone in this test.** Safe against old is 6 to 0 (exact test, p = 0.03). How much of that is the escape is open: without it, tag and repair get 37 of 40, and 3 to 0 is not enough to tell (p = 0.25).
+- **The price is too high.** The gate allowed 25 bits, and it is 33. The tag costs about 22. The rest comes from the escape, which fired in 38 of 100 ordinary runs without need.
+- **It does not change the verdict of section 12.** The tag is a standard tool, and Samoilenko's system already has one. This makes HUH a sounder demonstration, not a newer idea.
+- **Still missing** from section 11: the comparison with the closest system, more texts and domains, real private knowledge, and reproduction by someone else.
