@@ -321,7 +321,7 @@ def eighteen() -> None:
             )
 
     if jobs["endings"]:
-        some = jobs["endings"]
+        some = [r for r in jobs["endings"] if r["kind"] != "G"]
         wrong = [r for r in some if r["heard"] and not r["right"]]
         print(
             "\nendings: right",

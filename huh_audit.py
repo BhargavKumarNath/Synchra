@@ -242,6 +242,7 @@ class Ladder(Noted):
 
 KINDS = {
     "G": Noted,
+    "G, 15 minutes": partial(Noted, minutes=15),
     "entropy": Entropy,
     "collision": Collision,
     "plain": partial(Plain, minutes=15),  # as in the ablation of Experiment 17
@@ -354,7 +355,7 @@ def endings() -> list[tuple]:
         code = random.Random(i).choices(string.ascii_lowercase + string.digits, k=8)
         text = f" {message.rsplit(' ', 1)[0]} {''.join(code)}"
         context = f"First version: {message}\n\nFinal version:"
-        out.append(("val", "smol", "G", "ending", i, context, text))
+        out.append(("val", "smol", "G, 15 minutes", "ending", i, context, text))
     return out
 
 
