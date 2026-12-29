@@ -148,7 +148,8 @@ class Collision(Noted):
 
 
 class Plain(Noted):
-    """Rival rule without a formula: 10 bytes on, once most belief has got there. Lost: 10 back."""
+    """Rival rule without a formula: 10 bytes on, once most belief has got there. Lost: 10 back.
+    It gives up after 15 minutes."""
 
     def _where(self, share, demand):
         lost = demand == 0.0 and self.at > 10
@@ -243,12 +244,16 @@ KINDS = {
     "G": Noted,
     "entropy": Entropy,
     "collision": Collision,
-    "plain": Plain,
+    "plain": partial(Plain, minutes=15),  # as in the ablation of Experiment 17
     "ladder": Ladder,
     # the same listener with other sizes: more bits per answer, and more reading before it asks
-    "4 bits": partial(Noted, enough=2.0, reply=4),
-    "12 bits": partial(Noted, enough=8.0, reply=12, dream=6000, most=60_000),
-    "16 bits": partial(Noted, enough=11.0, reply=16, dream=12_000, most=120_000),
+    "4 bits": partial(Noted, enough=2.0, reply=4, asks=400, minutes=15),
+    "12 bits": partial(
+        Noted, enough=8.0, reply=12, dream=6000, most=60_000, minutes=30
+    ),
+    "16 bits": partial(
+        Noted, enough=11.0, reply=16, dream=12_000, most=120_000, minutes=30
+    ),
 }
 
 
