@@ -254,7 +254,7 @@ def plot_family() -> None:
     ax, order = axs[5], []
     for a, b in ((a, b) for a in FAMILY.values() for b in FAMILY.values() if a != b):
         title = " with ".join(f for f in FAMILY.values() if f in (a, b))
-        order.append(f"{a}\nto {b}")
+        order.append(f"{a}\nto\n{b}")
         for shift, kind, color in (
             (-0.2, "anchors first", BLUE),
             (0.2, "late refit cleaned", YELLOW),

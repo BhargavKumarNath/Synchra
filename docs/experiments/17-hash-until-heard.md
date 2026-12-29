@@ -86,7 +86,7 @@ Three flaws, found by following development messages step by step:
 
 Version 2 keeps the odds of every next word of every story and looks at all of them again after each answer. It compares texts and not tokens. And it uses the formula above. The speaker did not change.
 
-> **Corrected by the audit ([Experiment 18](18-audit.md)):** the formula was probably not part of the repair. A rule close to the old one does as well in the new listener. The other two changes did it.
+> **Corrected by the audit ([Experiment 18](18-audit.md)):** the formula was probably not part of the repair. A rule close to the old one does as well in the new listener. The other two changes probably did it.
 
 ### 17b: the repaired version, on 24 new messages
 

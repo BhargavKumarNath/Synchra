@@ -108,6 +108,8 @@ Channels: analog (4 floats), binary (16 values of ±1, straight-through gradient
 
 **What went wrong on the way:** the codebook first failed to learn its own task, so its first bridge results were thrown out.
 
+> **Recorded by hand.** This table has no stored rows and no logs. It cannot be checked.
+
 | Codebook training attempt | Seed 1 | Seed 2 |
 |---|---|---|
 | Plain straight-through softmax | 29.4% | 54.5% |

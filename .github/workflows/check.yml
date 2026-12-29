@@ -12,7 +12,15 @@ jobs:
       - run: uv run python scripts/check_docs.py
   listener:  # the listener with SmolLM2-135M, and four stored conversations again
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        run:
+          - pytest -q tests/test_huh.py
+          - pytest -q tests/test_huh_safe.py
+          - python -m scripts.replay --quick --part 0 --parts 2
+          - python -m scripts.replay --quick --part 1 --parts 2
     steps:
       - uses: actions/checkout@v5
       - uses: actions/cache@v4
@@ -21,13 +29,7 @@ jobs:
           key: method-${{ hashFiles('scripts/fetch_assets.py') }}
       - run: pipx install uv && uv sync --locked
       - run: uv run python scripts/fetch_assets.py method
-      - name: tests and replay side by side
-        run: |
-          uv run pytest -q -rs tests/test_huh.py tests/test_huh_safe.py > tests.log 2>&1 & a=$!
-          uv run python -m scripts.replay --quick --part 0 --parts 2 > replay0.log 2>&1 & b=$!
-          uv run python -m scripts.replay --quick --part 1 --parts 2 > replay1.log 2>&1 & c=$!
-          bad=0; for p in $a $b $c; do wait $p || bad=1; done
-          tail -n 20 tests.log; grep -h right, replay0.log replay1.log || true; exit $bad
+      - run: uv run ${{ matrix.run }}
   linear-pair:  # one pair trained end to end against the second teacher, about 4 minutes
     runs-on: ubuntu-24.04
     timeout-minutes: 20
