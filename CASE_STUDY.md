@@ -482,6 +482,7 @@ The second and third command need no model. The last one needs SmolLM2-135M and 
 | `huh_audit.py` | The wall, the rival rules, the stress tests, the check of the bound |
 | `huh_audit_report.py`, `huh_audit_plots.py` | Every number and plot of this audit |
 | `huh_safe.py`, `huh_safe_report.py`, `test_huh_safe.py` | The safe version of section 14, its numbers and its tests |
+| `huh_safe_fault.py`, `results/huh_safe_fault.jsonl` | The rounding fault of the old listener, watched |
 | `results/huh_safe.jsonl`, `huh_safe_dev.jsonl` | Experiment 19: raw rows, test and development |
 | `results/predictions.md` | All predictions, with dates |
 | `results/huh.jsonl`, `huh_dev.jsonl`, `huh_trace.jsonl` | Experiment 17: raw rows and whole conversations |
@@ -495,10 +496,10 @@ The second and third command need no model. The last one needs SmolLM2-135M and 
 
 1. **A tag.** When the listener is ready to accept a text, it asks for a 20-bit hash of the whole text. This hash uses another function than the search, gets a fresh key for every try, and is never used to find a text. If it does not fit, the text is struck out and the search goes on. After 4 tries the listener gives up.
 2. **An escape.** The listener looks at what its last 6 questions cost. If it paid more than 24 bits for each byte that became known, it asks for the next 4 bytes as they are. Right after that it compares with 8 bits, the price of a copied byte, and doubles the number of bytes while hashes do not pay. The speaker still has no model. It only copies.
-3. **A repaired fault.** When the old listener was lost, it asked for the best question if that taught at least 0 bits. Rounding can make the value a hair less than 0. Then it never asked again and waited until it gave up. **This fault, and not the hard text, caused 3 of the 8 lost endings in Experiment 18.** I followed two of them step by step. The third stopped in the same way, at the limit of 40,000 stories after 2 minutes.
+3. **A repaired fault.** When the old listener was lost, it asked for the best question if that taught at least 0 bits. Rounding can make the value a hair less than 0. Then it never asked again and waited until it gave up. **This fault, and not the hard text, caused 3 of the 8 lost endings in Experiment 18.** I ran all 8 again with the old listener under watch (`huh_safe_fault.py`). In these 3 it refused its best question about 1,350 times in a row, for -1.8e-15 bits. The others refused at most twice and really ran out of time.
 4. **Less strict hashes elsewhere,** because the tag now carries the safety: the first hash of the whole text has 8 bits and not 14, and a text is worth a tag at a doubt of 1/64 and not 1/1024. This pays for part of the tag.
 
-**What is proved.** Let the tag be an ideal hash: a random function that does not depend on the text, the model or the search. A wrong text then passes one tag with probability `2^-20`, because nothing before the tag tells the listener anything about its value. There are at most 4 tags. So **the chance to accept a wrong text is at most 4 / 2^20, about 4 in a million, for every text, every model and every context.** The old acceptance rule promised nothing once the true text was dropped (case study, section 4.6). The code uses BLAKE2b with a fixed key for each try, which is not a proven random function. And the promise is about wrong texts, not about lost ones.
+**What is proved.** Let the tag be an ideal hash: a random function that does not depend on the text, the model or the search. A wrong text then passes one tag with probability `2^-20`, because nothing before the tag tells the listener anything about its value. There are at most 4 tags. So **the chance to accept a wrong text is at most 4 / 2^20, about 4 in a million, for every text, every model and every context.** The old acceptance rule promised nothing once the true text was dropped (case study, section 4.6). The code uses BLAKE2b with a fixed key for each try, which is not a proven random function. The keys are public, so somebody could build a text on purpose that fails: 20 bits stop accidents, not attacks. And the promise is about wrong texts, not about lost ones.
 
 ![Safety costs about 30 bits on easy texts and saves over 1,000 on lost ones](results/huh_safe.png)
 
@@ -528,7 +529,7 @@ The second and third command need no model. The last one needs SmolLM2-135M and 
 **What this changes**
 
 - **The gap of section 4.6 is closed.** Wrong texts are now bounded by a proof about an ideal hash, and not by the quality of the model or of the search. The careless listener shows it: 10 wrong texts of 20 without the tag, none with it.
-- **The loss on surprising text is gone in this test.** Safe against old is 6 to 0 (exact test, p = 0.03). How much of that is the escape is open: without it, tag and repair get 37 of 40, and 3 to 0 is not enough to tell (p = 0.25).
+- **The loss on surprising text is gone in this test.** Safe against old is 6 to 0 (exact test, p = 0.03). One of these 6 was the rounding fault, the other 5 ran out of time. How much of that is the escape is open: without it, tag and repair get 37 of 40, and 3 to 0 is not enough to tell (p = 0.25).
 - **The price is too high.** The gate allowed 25 bits, and it is 33. The tag costs about 22. The rest comes from the escape, which fired in 38 of 100 ordinary runs without need.
 - **It does not change the verdict of section 12.** The tag is a standard tool, and Samoilenko's system already has one. This makes HUH a sounder demonstration, not a newer idea.
 - **Still missing** from section 11: the comparison with the closest system, more texts and domains, real private knowledge, and reproduction by someone else.

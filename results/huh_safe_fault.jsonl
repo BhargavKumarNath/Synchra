@@ -2,3 +2,13 @@
 {"source": "audit", "i": 15, "heard": false, "stories": 40009, "questions": 17, "lost": 1408, "refused": 1396, "lowest": -1.7763568394002516e-15, "highest": -1.7763568394002516e-15}
 {"source": "audit", "i": 17, "heard": false, "stories": 40010, "questions": 19, "lost": 1370, "refused": 1356, "lowest": -1.776356839400252e-15, "highest": -1.776356839400252e-15}
 {"source": "audit", "i": 11, "heard": false, "stories": 40010, "questions": 19, "lost": 1363, "refused": 1348, "lowest": -1.7763568394002532e-15, "highest": -1.7763568394002532e-15}
+{"source": "audit", "i": 25, "heard": false, "stories": 13013, "questions": 34, "lost": 27, "refused": 2, "lowest": -1.7763568394002516e-15, "highest": -1.7763568394002516e-15}
+{"source": "audit", "i": 16, "heard": false, "stories": 11034, "questions": 29, "lost": 27, "refused": 2, "lowest": -1.776356839400252e-15, "highest": -1.7763568394002516e-15}
+{"source": "audit", "i": 18, "heard": false, "stories": 9677, "questions": 26, "lost": 22, "refused": 0, "lowest": null, "highest": null}
+{"source": "audit", "i": 1, "heard": false, "stories": 13943, "questions": 33, "lost": 24, "refused": 0, "lowest": null, "highest": null}
+{"source": "audit", "i": 33, "heard": false, "stories": 12255, "questions": 34, "lost": 29, "refused": 0, "lowest": null, "highest": null}
+{"source": "test", "i": 60, "heard": false, "stories": 10841, "questions": 30, "lost": 27, "refused": 1, "lowest": -1.7763568394002516e-15, "highest": -1.7763568394002516e-15}
+{"source": "test", "i": 78, "heard": false, "stories": 11067, "questions": 30, "lost": 26, "refused": 0, "lowest": null, "highest": null}
+{"source": "test", "i": 72, "heard": false, "stories": 9649, "questions": 26, "lost": 23, "refused": 0, "lowest": null, "highest": null}
+{"source": "test", "i": 85, "heard": false, "stories": 10491, "questions": 28, "lost": 25, "refused": 0, "lowest": null, "highest": null}
+{"source": "test", "i": 92, "heard": false, "stories": 11437, "questions": 31, "lost": 29, "refused": 2, "lowest": -1.7763568394002524e-15, "highest": -1.7763568394002516e-15}

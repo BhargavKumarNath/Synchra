@@ -62,7 +62,7 @@ Three lines per stage of [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md): what we learned
 - Next: a separate final check, an escape for unlikely text, and a comparison with the closest system.
 
 **After the plan, 6: the safe version (Experiment 19). Gate passed on reliability, failed on price.**
-- A 20-bit tag that is never used to search bounds wrong texts at 4 in a million (proved for an ideal hash). With an escape for unlikely text, all 160 real test runs were right, and 40 of 40 surprising endings against 34 before.
+- A 20-bit tag that is never used to search bounds wrong texts at 4 in a million (proved for an ideal hash). With an escape for unlikely text, all 160 test runs on news texts were right, and 40 of 40 surprising endings against 34 before.
 - The second claim is **safer, and dearer**: 33 bits more on ordinary news, where 25 was the limit. The tag is worth it. The escape fires too often.
 - Next, if anyone continues: a less eager escape on new texts, and the comparison with the closest system. **The project is wrapped up here.**
 
@@ -198,6 +198,7 @@ uv run huh_safe.py endings --part 0 --parts 4   # also: news, news_gpt2, news_qw
 | `huh_audit.py`, `huh_audit_report.py`, `huh_audit_plots.py` | Experiment 18: runs, numbers and plots |
 | `results/huh_audit.jsonl`, `results/huh_prompts.jsonl`, `results/huh_papers.jsonl` | Rows for Experiment 18, and the 12 new texts |
 | `huh_safe.py`, `huh_safe_report.py`, `test_huh_safe.py` | Experiment 19: the safe version, its numbers and plot, and its tests |
+| `huh_safe_fault.py`, `results/huh_safe_fault.jsonl` | Experiment 19: watches the rounding fault of the old listener |
 | `results/huh_safe.jsonl`, `results/huh_safe_dev.jsonl` | Rows for Experiment 19, test and development |
 | `batched.py` | GPU engine that trains several pairs at once |
 | `anchor_plots.py` | Tables and plots for Experiments 7 to 9 |
@@ -1327,7 +1328,7 @@ The outcomes for 17a are in `results/predictions.md`. One of its five tested pre
 
 **Question.** Experiment 18 left two holes. The old listener has no guarantee against a wrong text, and it lost 8 of 40 texts with a random code at the end. Can both be closed without a model on the speaker's side, and what does that cost?
 
-**Result. The holes are closed, at a higher price than I allowed.** The safe version found all 160 of 160 real texts and never accepted a wrong one. On surprising endings it got 40 of 40, where the old listener got 34. But on ordinary news it costs 33 bits more in the median, and the limit was 25. **So the gate is passed on its first part and failed on its second.**
+**Result. The holes are closed, at a higher price than I allowed.** The safe version was right in all 160 runs on 68 news texts, with and without random codes in them, and never accepted a wrong text. On surprising endings it got 40 of 40, where the old listener got 34. But on ordinary news it costs 33 bits more in the median, and the limit was 25. **So the gate is passed on its first part and failed on its second.**
 
 ![Safety costs about 30 bits on easy texts and saves over 1,000 on lost ones](results/huh_safe.png)
 
@@ -1335,10 +1336,10 @@ The outcomes for 17a are in `results/predictions.md`. One of its five tested pre
 
 1. **A tag.** When the listener is ready to accept a text, it asks for a 20-bit hash of the whole text. This hash uses another function than the search, gets a fresh key for every try, and is never used to find a text. If it does not fit, the text is struck out and the search goes on. After 4 tries the listener gives up.
 2. **An escape.** The listener looks at what its last 6 questions cost. If it paid more than 24 bits for each byte that became known, it asks for the next 4 bytes as they are. Right after that it compares with 8 bits, the price of a copied byte, and doubles the number of bytes while hashes do not pay. The speaker still has no model. It only copies.
-3. **A repaired fault.** When the old listener was lost, it asked for the best question if that taught at least 0 bits. Rounding can make the value a hair less than 0. Then it never asked again and waited until it gave up. **This fault, and not the hard text, caused 3 of the 8 lost endings in Experiment 18.** I followed two of them step by step. The third stopped in the same way, at the limit of 40,000 stories after 2 minutes.
+3. **A repaired fault.** When the old listener was lost, it asked for the best question if that taught at least 0 bits. Rounding can make the value a hair less than 0. Then it never asked again and waited until it gave up. **This fault, and not the hard text, caused 3 of the 8 lost endings in Experiment 18.** I ran all 8 again with the old listener under watch (`huh_safe_fault.py`). In these 3 it refused its best question about 1,350 times in a row, for -1.8e-15 bits. The others refused at most twice and really ran out of time.
 4. **Less strict hashes elsewhere,** because the tag now carries the safety: the first hash of the whole text has 8 bits and not 14, and a text is worth a tag at a doubt of 1/64 and not 1/1024. This pays for part of the tag.
 
-**What is proved.** Let the tag be an ideal hash: a random function that does not depend on the text, the model or the search. A wrong text then passes one tag with probability `2^-20`, because nothing before the tag tells the listener anything about its value. There are at most 4 tags. So **the chance to accept a wrong text is at most 4 / 2^20, about 4 in a million, for every text, every model and every context.** The old acceptance rule promised nothing once the true text was dropped (case study, section 4.6). The code uses BLAKE2b with a fixed key for each try, which is not a proven random function. And the promise is about wrong texts, not about lost ones.
+**What is proved.** Let the tag be an ideal hash: a random function that does not depend on the text, the model or the search. A wrong text then passes one tag with probability `2^-20`, because nothing before the tag tells the listener anything about its value. There are at most 4 tags. So **the chance to accept a wrong text is at most 4 / 2^20, about 4 in a million, for every text, every model and every context.** The old acceptance rule promised nothing once the true text was dropped (case study, section 4.6). The code uses BLAKE2b with a fixed key for each try, which is not a proven random function. The keys are public, so somebody could build a text on purpose that fails: 20 bits stop accidents, not attacks. And the promise is about wrong texts, not about lost ones.
 
 **Setup.** Settings were chosen on development messages and frozen, with the predictions, before any test text was read (commit `75562de`). Test messages 56 to 123 were never used before. The listener runs in its own process, as in Experiment 18. Every run may take 15 minutes. A lost text pays for everything sent plus the text in brotli.
 
@@ -1350,7 +1351,7 @@ The outcomes for 17a are in `results/predictions.md`. One of its five tested pre
 | Tag and repaired fault, no escape | 37 of 40 | 3 | 0 | 266 (1638) |
 | **Safe: tag, repaired fault and escape** | 40 of 40 | 0 | 0 | 286 (412) |
 
-Of the 6 texts that the old listener lost, the safe one finds all, for 235 to 310 bits. The repair and the tag alone find 5 of these 6, but lose 2 others. Safe against old is 6 to 0 (exact test, p = 0.03). Safe against "no escape" is 3 to 0 (p = 0.25), **so this test does not prove that the escape is needed for endings.**
+Of the 6 texts that the old listener lost, the safe one finds all, for 235 to 310 bits. Only one of the 6 (text 84) was the rounding fault. The other 5 ran out of time. The repair and the tag alone find 5 of these 6, but lose 2 others. Safe against old is 6 to 0 (exact test, p = 0.03). Safe against "no escape" is 3 to 0 (p = 0.25), **so this test does not prove that the escape is needed for endings.**
 
 **A code inside the text.** 20 new texts: 20 right, median 382 bits, worst 719. The listener copied 8 bytes in the median, which is the length of the code.
 
@@ -1364,7 +1365,7 @@ Of the 6 texts that the old listener lost, the safe one finds all, for 235 to 31
 | Runs where it never asked for bytes (62) | 22 |
 | Runs where it did (38) | 82 |
 
-**Why the second part failed.** The tag costs about 22 bits, as planned. The escape is the problem: it fires in 38 of 100 ordinary runs, although the old listener found all of these texts without it. In one run it kept doubling and copied half of the text (1,510 bits instead of 604). On development texts this happened less often, so I froze a rule that is too eager.
+**Why the second part failed.** The tag costs about 22 bits, as planned. The escape is the problem: it fires in 38 of 100 ordinary runs, although the old listener found all of these texts without it. In one run it kept doubling and copied 128 of 261 bytes (1,510 bits instead of 604). **I could have seen this coming.** With the final settings the escape had fired in 3 of the 8 ordinary development runs in the file. I froze it anyway and predicted a price that was too low.
 
 **Is the tag needed?** A careless listener, which accepts at a doubt of 1/2 after a 2-bit hash of the whole text, on 20 of the endings:
 
@@ -1373,7 +1374,7 @@ Of the 6 texts that the old listener lost, the safe one finds all, for 235 to 31
 | Without the tag | 10 of 20 | 0 | 10 | 222 (277) |
 | With the tag | 17 of 20 | 3 | 0 | 297 (1774) |
 
-This is the clearest result here. The tag turns 10 wrong texts into 0. The safety does not depend on how careful the search is.
+This is the clearest result here. The tag turns 10 wrong texts into 0. A bad search can still lose a text, but it does not make a wrong one pass.
 
 **Gibberish.** 10 texts of 60 random letters and digits: 5 right, 5 not found in 15 minutes, none wrong. The ones that were found cost 636 to 682 bits, where a plain copy needs 488. **HUH is the wrong tool for noise.** The escape should save it there, but it comes too late and too often stops again.
 
@@ -1397,10 +1398,10 @@ This is the clearest result here. The tag turns 10 wrong texts into 0. The safet
 
 **Failures and caveats**
 
-- The first two rules for the escape were wrong. One waited for no progress at all and never fired on noise. One wanted 8 bits per byte from the start and fired on every second opening. Rows in `results/huh_safe_dev.jsonl`. Some development runs were only printed and are not in the file.
-- One change of the rule was not saved by mistake, and 20 development runs repeated the old rule. They gave the same bits, which at least shows that runs repeat.
+- I tried 8 settings on development texts (kinds a to h in `results/huh_safe_dev.jsonl`). The second one asked for bytes in 12 of 12 endings. Some development runs were only printed and are not in the file.
+- One change of the rule was not saved by mistake, so a batch of development runs only repeated the rule before it.
 - No setting was changed after the first test text. A less eager escape is the obvious next step, but it needs new test texts.
-- All 68 real texts are short English news. With no error in 68 texts, the measured error rate is below 4% (95%). The 4 in a million is a proof about an ideal hash and not a measurement.
+- All 68 news texts are short and English, and 60 of them hold an artificial code. With no error in 68 texts, the measured error rate is below 4% (95%). The 4 in a million is a proof about an ideal hash and not a measurement.
 - Codes and noise were tested with one model. The stress texts are artificial.
 - The time limit matters: gibberish that was not found in 15 minutes might be found later.
 
