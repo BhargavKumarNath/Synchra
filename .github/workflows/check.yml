@@ -9,6 +9,7 @@ jobs:
       - run: pipx install uv && uv sync --locked
       - run: uv run ruff check . && uv run ruff format --check .
       - run: uv run pytest -q
+      - run: uv run python scripts/check_docs.py
   listener:  # the listener with SmolLM2-135M, and four stored conversations again
     runs-on: ubuntu-24.04
     timeout-minutes: 30

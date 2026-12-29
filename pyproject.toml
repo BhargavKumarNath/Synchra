@@ -3,6 +3,8 @@ name = "hash-until-heard"
 version = "1.0.0"
 description = "A language model recovers an exact text from a sender that has no model, by asking for short hashes."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
     "brotli>=1.2.1",
