@@ -5,7 +5,6 @@ never used to search, so a wrong text passes with probability 2**-20, whatever t
 And a listener that makes no progress can ask for the next few bytes as they are.
 
     uv run huh_safe.py JOB --part 0 --parts 4      # JOB is one of the names in JOBS
-    uv run huh_safe.py report
 """
 
 from __future__ import annotations
