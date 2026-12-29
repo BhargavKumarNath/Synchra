@@ -8,8 +8,9 @@ from collections import defaultdict
 
 import numpy as np
 
-import huh
+from experiments.hash_until_heard.data import CASES
 from experiments.rows import read
+from huh.protocol import COUNTS
 
 RNG = np.random.default_rng(0)
 
@@ -82,9 +83,9 @@ def seventeen(rows: list[dict]) -> None:
     )
     print("line", np.round(fit(x, y), 3))
     print("  interval", clustered(m, lambda k: fit(x[k], y[k])).round(3).tolist())
-    for c in huh.CASES:
+    for c in CASES:
         print("  only", c, np.round(fit(x[case == c], y[case == c]), 2))
-    levels = np.stack([case == c for c in huh.CASES], 1).astype(float)
+    levels = np.stack([case == c for c in CASES], 1).astype(float)
     both = np.linalg.lstsq(np.c_[levels, x], y, rcond=None)[0]
     print("  one slope, a start for each case", both.round(2))
     errors = []
@@ -101,19 +102,19 @@ def seventeen(rows: list[dict]) -> None:
     )
     print(
         "  mean miss by case",
-        {c: round(float(off[case == c].mean()), 1) for c in huh.CASES},
+        {c: round(float(off[case == c].mean()), 1) for c in CASES},
     )
 
     asked = np.array([len(r["questions"]) for r in rows])
     useful = column(rows, "useful")
     print("R2 with surprise: sum of G", round(fit(x, useful)[2], 3), end=" ")
     print("| number of questions", round(fit(x, asked)[2], 3))
-    for c in huh.CASES:
+    for c in CASES:
         k = case == c
         a, b = fit(x[k], useful[k])[2], fit(x[k], asked[k])[2]
         print(f"  within {c}: G {a:.2f}, number of questions {b:.2f}")
 
-    counts = dict(huh.COUNTS) | {"stop": 61}  # one stop for each development run
+    counts = dict(COUNTS) | {"stop": 61}  # one stop for each development run
     code = whole_code(counts)
     real = [r["answer_bits"] + sum(code[q] for q in r["questions"]) for r in rows]
     real = np.array(real) + code["stop"]
@@ -244,7 +245,7 @@ def eighteen() -> None:
             "| chance fits per answer",
             np.mean([row[8] for _, row in logs]).round(1),
         )
-        for c in huh.CASES:
+        for c in CASES:
             calibration(f"  {c}", [x for x in logs if x[0]["case"] == c])
 
     if jobs["decoys"]:

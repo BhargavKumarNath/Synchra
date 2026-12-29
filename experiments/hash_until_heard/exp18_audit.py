@@ -1,8 +1,8 @@
-"""Audit of Experiment 17 (Experiment 18). Imports huh.py and changes nothing in it.
+"""Audit of Experiment 17 (Experiment 18). Uses huh.listener and changes nothing in it.
 
-    uv run huh_audit.py maths                      # checks the propositions on random beliefs
-    uv run huh_audit.py run JOB --part 0 --parts 4 # JOB is one of the names in JOBS
-    uv run huh_audit.py prompts                    # a stronger prompt for the shared model
+    uv run python -m experiments.hash_until_heard.exp18_audit maths                      # checks the propositions on random beliefs
+    uv run python -m experiments.hash_until_heard.exp18_audit run JOB --part 0 --parts 4 # JOB is one of the names in JOBS
+    uv run python -m experiments.hash_until_heard.exp18_audit prompts                    # a stronger prompt for the shared model
 
 In every run the listener lives in a process of its own. It gets its context, the length of the
 text, and the answers to its questions. The text never enters that process.
@@ -23,9 +23,13 @@ from pathlib import Path
 import numpy as np
 import torch
 
-import huh
+from experiments.hash_until_heard import data
+from experiments.paths import ROWS
+from huh.listener import Listener, Manner
+from huh.model import mind
+from huh.protocol import LENGTH_BITS, Speaker, answer, rolling
 
-OUT = Path("results/rows/huh_audit.jsonl")
+OUT = ROWS / "huh_audit.jsonl"
 
 
 # ---------------------------------------------------------------- the maths
@@ -76,11 +80,11 @@ def maths() -> None:
 # ---------------------------------------------------------------- listeners
 
 
-class Noted(huh.Listener):
+class Noted(Listener):
     """The listener of Experiment 17, which also notes what it believed before each question."""
 
     def __init__(self, mind, context, **changes):
-        super().__init__(mind, context, huh.Manner(**changes))
+        super().__init__(mind, context, Manner(**changes))
 
     def hear(self, speaker) -> dict:
         self.notes, self.last = [], b""
@@ -93,24 +97,6 @@ class Noted(huh.Listener):
         self.last = super()._bytes(leaf)
         return self.last
 
-    def _versions(
-        self, length: int, share: np.ndarray
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """The texts up to `length` that some story has reached, and the belief in each."""
-        part, power, up = self.mind.part, self.mind.power, np.array(self.parent)
-        s_len, s_hash = np.array(self.s_len), np.array(self.s_hash, np.uint64)
-        start, begin = s_len[up], s_len[self.l_slot]
-        start[0] = self.size
-        s = np.flatnonzero((start < length) & (s_len >= length))
-        x = np.flatnonzero((begin < length) & (self.l_len >= length))
-        k, n = length - start[s], length - begin[x]
-        inner = s_hash[up[s]] * power[k] + part[k, np.array(self.token)[s]]
-        outer = s_hash[self.l_slot[x]] * power[n] + part[n, self.l_tok[x]]
-        text, version = np.unique(np.concatenate([inner, outer]), return_inverse=True)
-        return text, np.bincount(
-            version, np.concatenate([self.mass[s], share[x]]), len(text)
-        )
-
     def _drop(self, position: int, turn: int, bits: int, value: int) -> None:
         share = np.exp2((self.l_bel - self.l_bel.max()).astype(np.float64))
         share /= share.sum()
@@ -120,9 +106,9 @@ class Noted(huh.Listener):
 
     def _judge(self, position, turn, bits, value, text, q) -> list:
         """After the talk, once the text is known: what was expected and what was learned."""
-        bucket = huh.answer(text, position, turn, bits).astype(np.int64)
+        bucket = answer(text, position, turn, bits).astype(np.int64)
         p = q[bucket == value].sum() + max(0.0, 1 - q.sum()) / 2**bits
-        true = np.flatnonzero(text == np.uint64(huh.rolling(self.last[:position])))
+        true = np.flatnonzero(text == np.uint64(rolling(self.last[:position])))
         reached = float(q[true[0]]) if len(true) else 0.0
         gain = -np.log2(p) - (0 if reached else bits)
         wrong = int((bucket == value).sum()) - len(true)
@@ -212,7 +198,7 @@ class Ladder(Noted):
             total += used
         return {
             "heard": text is not None,
-            "answer_bits": huh.LENGTH_BITS + sum(a[2] for a in self.asked),
+            "answer_bits": LENGTH_BITS + sum(a[2] for a in self.asked),
             "question_bits": batches,  # one bit each: "more" or "done"
             "questions": [0] * batches,
             "useful": 0.0,
@@ -233,7 +219,7 @@ class Ladder(Noted):
             cross = np.flatnonzero((size >= position) & (start < position))
             k = position - start[cross]
             h = state[up[cross]] * self.mind.power[k] + self.mind.part[k, token[cross]]
-            self.dead[cross[huh.answer(h, position, turn, bits) != value]] = True
+            self.dead[cross[answer(h, position, turn, bits) != value]] = True
         for s in range(1, len(up)):
             self.dead[s] |= self.dead[up[s]]
         self._forget()
@@ -286,13 +272,13 @@ def listen(line) -> None:
     np.seterr(over="ignore", divide="ignore")
     while (job := line.recv()) is not None:
         name, kind, context, size = job
-        listener = KINDS[kind](huh.mind(name), context)
+        listener = KINDS[kind](mind(name), context)
         line.send(("done", listener.hear(Remote(line, size))))
 
 
 def talk(line, name: str, kind: str, context: str, text: str) -> dict:
     """The speaker's side. It counts the bits it sends by itself."""
-    speaker, sent = huh.Speaker(text), huh.LENGTH_BITS
+    speaker, sent = Speaker(text), LENGTH_BITS
     line.send((name, kind, context, len(speaker.text)))
     while True:
         what, data = line.recv()
@@ -323,9 +309,9 @@ def decoy(message: str) -> str | None:
 def news(
     split: str, spots: range, minds: list, kinds: list, cases: list
 ) -> list[tuple]:
-    pairs = huh.stories(split, 72)
+    pairs = data.stories(split, 72)
     return [
-        (split, name, kind, case, i, huh.knowledge(case, i, pairs), " " + pairs[i][1])
+        (split, name, kind, case, i, data.knowledge(case, i, pairs), " " + pairs[i][1])
         for i in spots
         for name in minds
         for case in cases
@@ -335,11 +321,11 @@ def news(
 
 def replay() -> list[tuple]:
     """17b again, for the first 4 messages."""
-    return news("test", range(24, 28), ["smol", "gpt2"], ["G"], list(huh.CASES))
+    return news("test", range(24, 28), ["smol", "gpt2"], ["G"], list(data.CASES))
 
 
 def decoys() -> list[tuple]:
-    pairs, out = huh.stories("test", 72), []
+    pairs, out = data.stories("test", 72), []
     for i, (_, message) in enumerate(pairs):
         if i >= 24 and (copy := decoy(message)) and len(out) < 20:
             context = f"First version: {copy}\n\nFinal version:"
@@ -351,7 +337,7 @@ def endings() -> list[tuple]:
     """A stress test of the last check. The listener holds the message, but the real one ends in
     8 random letters and digits, which the model finds almost impossible."""
     out = []
-    for i, (_, message) in enumerate(huh.stories("val", 40)):
+    for i, (_, message) in enumerate(data.stories("val", 40)):
         code = random.Random(i).choices(string.ascii_lowercase + string.digits, k=8)
         text = f" {message.rsplit(' ', 1)[0]} {''.join(code)}"
         context = f"First version: {message}\n\nFinal version:"
@@ -362,10 +348,10 @@ def endings() -> list[tuple]:
 def papers() -> list[tuple]:
     """Abstracts that are newer than all three models. See Experiment 18."""
     out = []
-    lines = Path("results/rows/huh_papers.jsonl").read_text().splitlines()
+    lines = (ROWS / "huh_papers.jsonl").read_text().splitlines()
     for i, row in enumerate(map(json.loads, lines)):
         message, words = row["message"], f"{row['title']} {row['rest']}"
-        copy = huh.roughen(message, words, i)
+        copy = data.roughen(message, words, i)
         for case, context in (
             ("nothing", "Paper abstract:"),
             ("article", f"{row['title']}\n\n{row['rest']}\n\nThe abstract begins:"),
@@ -389,7 +375,7 @@ JOBS = {
         ["article", "rough copy", "nothing"],
     ),
     "replay_qwen": lambda: news(
-        "test", range(24, 28), ["qwen"], ["G"], list(huh.CASES)
+        "test", range(24, 28), ["qwen"], ["G"], list(data.CASES)
     ),
     "sizes": lambda: news(
         "val",
@@ -398,7 +384,7 @@ JOBS = {
         ["G", "4 bits", "12 bits", "16 bits"],
         ["article", "rough copy", "nothing"],
     ),
-    "ladder_dev": lambda: news("val", range(4), ["smol"], ["ladder"], list(huh.CASES)),
+    "ladder_dev": lambda: news("val", range(4), ["smol"], ["ladder"], list(data.CASES)),
 }
 
 
@@ -418,7 +404,7 @@ def run(job: str, part: int, parts: int, out: Path) -> None:
         start = time.time()
         got = talk(ours, name, kind, context, text)
         row = dict(zip(keys, (job, split, name, kind, case, i), strict=True))
-        row |= {"bytes": len(text.encode()), "brotli_bits": huh.zipped(text.strip())}
+        row |= {"bytes": len(text.encode()), "brotli_bits": data.zipped(text.strip())}
         row |= got | {"seconds": round(time.time() - start, 1)}
         with out.open("a") as file:
             file.write(json.dumps(row) + "\n")
@@ -436,8 +422,8 @@ def prompts(part: int, parts: int) -> None:
     """The surprise of the new papers, and a better prompt for the shared model: three summaries
     of the development split, which both sides could agree on beforehand."""
     torch.set_num_threads(1)
-    shots = "\n\n".join(f"News summary: {m}" for _, m in huh.stories("val", 40)[-3:])
-    pairs, out = huh.stories("test", 48), Path("results/rows/huh_prompts.jsonl")
+    shots = "\n\n".join(f"News summary: {m}" for _, m in data.stories("val", 40)[-3:])
+    pairs, out = data.stories("test", 48), (ROWS / "huh_prompts.jsonl")
     jobs = [("arxiv", n, i, case, c, t) for _, n, _, case, i, c, t in papers()]
     for name, end in (("smol", 48), ("gpt2", 48), ("qwen", 36)):
         for i in range(24, end):
@@ -447,7 +433,7 @@ def prompts(part: int, parts: int) -> None:
     for split, name, i, prompt, context, text in jobs[part::parts]:
         row = json.dumps({"split": split, "mind": name, "i": i, "prompt": prompt})[:-1]
         if row not in done:
-            bits = float(huh.mind(name).surprise(context, text).sum())
+            bits = float(mind(name).surprise(context, text).sum())
             with out.open("a") as file:
                 file.write(f'{row}, "bits": {bits:.2f}}}\n')
 

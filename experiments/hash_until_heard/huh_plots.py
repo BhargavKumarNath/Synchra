@@ -7,9 +7,9 @@ import statistics as st
 
 import numpy as np
 
+from experiments.hash_until_heard.data import CASES
 from experiments.plotstyle import AQUA, BLUE, INK, MUTED, ORANGE, axes, finish
 from experiments.rows import read
-from huh import CASES
 
 NAMES = {"smol": "SmolLM2-135M", "gpt2": "GPT-2", "qwen": "Qwen2.5-0.5B"}
 COLORS = {"smol": BLUE, "gpt2": ORANGE, "qwen": AQUA}

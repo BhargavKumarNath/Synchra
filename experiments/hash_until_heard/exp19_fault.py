@@ -7,19 +7,21 @@ uv run python -m experiments.hash_until_heard.exp19_fault test 84       # ending
 import json
 import sys
 
-import huh
-import huh_audit
-import huh_safe
+from experiments.hash_until_heard import exp18_audit, exp19_run
 from experiments.paths import ROWS
+from experiments.rows import read
+from huh.listener import Listener, Manner
+from huh.model import Mind
+from huh.protocol import STEPS, Speaker
 
 
-class Watched(huh.Listener):
+class Watched(Listener):
     """The listener of Experiment 17, unchanged. It also counts its refusals when lost."""
 
     def _where(self, share, demand):
         step = super()._where(share, demand)
         if demand == 0.0:
-            ahead = [s for s in huh.STEPS if 0 < self.at + s < self.size]
+            ahead = [s for s in STEPS if 0 < self.at + s < self.size]
             if ahead:
                 worth = [self._useful(self.at + s, 8, share) for s in ahead]
                 self.seen.append((step is None, float(max(worth))))
@@ -28,15 +30,17 @@ class Watched(huh.Listener):
 
 def main() -> None:
     source, i = sys.argv[1], int(sys.argv[2])
+    if (source, i) in {(r["source"], r["i"]) for r in read("huh_safe_fault")}:
+        sys.exit("this ending is already in results/rows/huh_safe_fault.jsonl")
     texts = (
-        huh_audit.endings()
+        exp18_audit.endings()
         if source == "audit"
-        else huh_safe.endings("test", range(i, i + 1))
+        else exp19_run.endings("test", range(i, i + 1))
     )
     _, mind, *_, context, text = next(t for t in texts if t[-3] == i)
-    listener = Watched(huh.Mind(mind), context, huh.Manner(minutes=15))
+    listener = Watched(Mind(mind), context, Manner(minutes=15))
     listener.seen = []
-    got = listener.hear(huh.Speaker(text))
+    got = listener.hear(Speaker(text))
     refused = [worth for no, worth in listener.seen if no]
     row = {"source": source, "i": i, "heard": got["heard"], "stories": got["stories"]}
     row |= {"questions": len(got["questions"]), "lost": len(listener.seen)}

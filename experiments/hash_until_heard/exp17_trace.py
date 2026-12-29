@@ -9,11 +9,15 @@ import sys
 import numpy as np
 import torch
 
-import huh
+from experiments.hash_until_heard.data import CASES, knowledge, stories
 from experiments.paths import ROWS
+from experiments.rows import read
+from huh.listener import Listener, Manner
+from huh.model import mind
+from huh.protocol import Speaker
 
 
-class Traced(huh.Listener):
+class Traced(Listener):
     """A listener that notes what it believed before each question."""
 
     def _drop(self, position: int, turn: int, bits: int, value: int) -> None:
@@ -44,11 +48,14 @@ class Traced(huh.Listener):
 if __name__ == "__main__":
     torch.set_num_threads(1)
     np.seterr(over="ignore")
-    i, pairs = int(sys.argv[1]), huh.stories("test", 48)
-    for case in huh.CASES:
-        listener = Traced(huh.mind("smol"), huh.knowledge(case, i, pairs), huh.Manner())
+    i, pairs = int(sys.argv[1]), stories("test", 48)
+    done = {(r["i"], r["case"]) for r in read("huh_trace")}
+    for case in CASES:
+        if (i, case) in done:
+            continue
+        listener = Traced(mind("smol"), knowledge(case, i, pairs), Manner())
         listener.log = []
-        got = listener.hear(huh.Speaker(" " + pairs[i][1]))
+        got = listener.hear(Speaker(" " + pairs[i][1]))
         row = {"i": i, "mind": "smol", "case": case, "message": pairs[i][1], **got}
         with (ROWS / "huh_trace.jsonl").open("a") as file:
             file.write(json.dumps(row | {"trace": listener.log}) + "\n")

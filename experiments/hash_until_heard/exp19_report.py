@@ -7,10 +7,10 @@ from __future__ import annotations
 
 import numpy as np
 
-import huh_safe
 from experiments.hash_until_heard.exp18_report import charged, upper, wilson
 from experiments.plotstyle import BLUE, INK, ORANGE, finish, one
 from experiments.rows import read
+from huh.protocol import TAG_BITS, TAGS
 
 
 def spelled(r: dict) -> int:
@@ -60,7 +60,7 @@ def main() -> None:
     print(f"wrong {sum(r['heard'] and not r['right'] for r in safe)}", end=", ")
     print(f"not heard {sum(not r['heard'] for r in safe)}", end=", ")
     print(f"95% bound for 0 wrong, by text {upper(len(texts)):.3f}", end=", ")
-    print(f"proved bound {huh_safe.TAGS / 2**huh_safe.TAG_BITS:.1e}")
+    print(f"proved bound {TAGS / 2**TAG_BITS:.1e}")
     plot(by)
 
 
