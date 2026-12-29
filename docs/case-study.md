@@ -2,6 +2,8 @@
 
 *An audit of Experiments 17 and 18 in this repository, with a follow-up (Experiment 19) in section 14. Written 2026-12-29. All numbers come from the raw rows in `results/` and can be printed again with `uv run huh_audit_report.py`, which runs no model.*
 
+*File names in this document are the ones of the time. [Where they are now](record/README.md). "The README" means the old research log, now the pages in [experiments/](experiments/).*
+
 ## 1. Summary
 
 **What it is.** Hash Until Heard (HUH) sends a text between two machines when only the receiver has a language model. The sender ("speaker") has no model and does not know what the receiver ("listener") has read. The listener asks for short hashes of the text at positions that it chooses, until only one text fits.
@@ -235,7 +237,7 @@ Lost texts are charged with the fallback. The last rule had a limit of 15 minute
 
 **The three rules that use the listener's belief cannot be told apart.** With entropy, 8 of the 24 conversations are even identical. So the idea "ask where your own belief is split" is supported, and the claim "with this formula" is not. It also suggests that the repair after version 1 did not come from the new formula, but from the other two changes: no longer forgetting rare words, and comparing texts instead of tokens.
 
-![What the rule for asking and the size of an answer change](results/huh_audit_rules.png)
+![What the rule for asking and the size of an answer change](figures/huh_audit_rules.png)
 
 ### 6.5 Can the acceptance rule be fooled?
 
@@ -271,7 +273,7 @@ The other direction is harder. By section 4.6 the rule promises nothing once the
 
 **The rule was:** HUH must cost less than the ideal code of two sides that share the model, on 90% of the rough copies. The shared model does not know the listener's context. The idea was that private knowledge should pay for the speaker's missing model.
 
-![Asking pays only when reading removes more than half of the surprise](results/huh_audit_threshold.png)
+![Asking pays only when reading removes more than half of the surprise](figures/huh_audit_threshold.png)
 
 *The grey line is what 81 + 1.57 `S` predicts for a text of median surprise.*
 
@@ -308,7 +310,7 @@ The constant of 81 bits is the length (9), the final check (14), and the first q
 - **Rounds.** About 5 + 0.15 `S`: 4 to 46 in the median, 70 at most. At 50 ms per round trip, the median text of 28 questions waits 1.4 seconds. In separate UDP packets, the headers alone (28 bytes each way) come to 1,736 bytes in the median. Brotli needs about 140 bytes in one packet. **So on an ordinary network, HUH loses.** It can only make sense where bits are dear and headers are not counted per message.
 - **Search.** 69 seconds per text in the median on one CPU core, 21 minutes at worst. The search is why HUH needs hashes of prefixes, and prefixes are why it needs many rounds.
 
-![HUH is far from what theory allows](results/huh_audit_theory.png)
+![HUH is far from what theory allows](figures/huh_audit_theory.png)
 
 These three trade against each other. The theoretical protocols need few bits and few rounds because they hash the whole text and search through about `2^S` candidates. Nobody can do that for `S` = 100. HUH cuts the search into short steps. It pays for that with questions.
 
@@ -501,7 +503,7 @@ The second and third command need no model. The last one needs SmolLM2-135M and 
 
 **What is proved.** Let the tag be an ideal hash: a random function that does not depend on the text, the model or the search. A wrong text then passes one tag with probability `2^-20`, because nothing before the tag tells the listener anything about its value. There are at most 4 tags. So **the chance to accept a wrong text is at most 4 / 2^20, about 4 in a million, for every text, every model and every context.** The old acceptance rule promised nothing once the true text was dropped (case study, section 4.6). The code uses BLAKE2b with a fixed key for each try, which is not a proven random function. The keys are public, so somebody could build a text on purpose that fails: 20 bits stop accidents, not attacks. And the promise is about wrong texts, not about lost ones.
 
-![Safety costs about 30 bits on easy texts and saves over 1,000 on lost ones](results/huh_safe.png)
+![Safety costs about 30 bits on easy texts and saves over 1,000 on lost ones](figures/huh_safe.png)
 
 **Surprising endings,** 40 new texts:
 
