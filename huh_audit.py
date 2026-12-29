@@ -45,7 +45,9 @@ def exact(q: np.ndarray, bucket: np.ndarray, b: int) -> float:
 
 
 def collision(q: np.ndarray, b: int) -> float:
-    return b - np.log2(1 + (2**b - 1) * float((q**2).sum()))
+    """The rule of version 1, times the belief that has reached the position."""
+    there = q.sum()
+    return float(there * (b - np.log2(1 + (2**b - 1) * (q**2).sum() / there)))
 
 
 def maths() -> None:
@@ -54,11 +56,14 @@ def maths() -> None:
     for trial in range(400):
         b, n = int(rng.choice([2, 4, 6, 8])), int(rng.integers(1, 2000))
         q = rng.dirichlet(np.full(n, rng.choice([0.01, 0.1, 1.0])))
-        q = q[q > 0]
+        q = q[q > 1e-30] * (1 - rng.choice([0, rng.random()]))  # some fall short
         got = [exact(q, rng.integers(0, 2**b, len(q)), b) for _ in range(200)]
         middle, error = np.mean(got), np.std(got) / 200**0.5
         g, entropy = bound(q, b), float(-(q * np.log2(q)).sum())
+        if (short := 1 - q.sum()) > 1e-12:
+            entropy -= short * np.log2(short)
         slack = (g - collision(q, b), middle - g + 4 * error, min(b, entropy) - middle)
+        assert np.isfinite(slack).all()
         worst = min(worst, *slack)
         gaps.append((g, middle, b))
     g, middle, b = np.array(gaps).T
@@ -135,12 +140,11 @@ class Entropy(Noted):
 
 
 class Collision(Noted):
-    """Rival rule: the collision bound, as in version 1, times the belief that has got there."""
+    """Rival rule: the collision bound, close to version 1 of the listener."""
 
     def _useful(self, length, bits, share):
         _, q = self._versions(length, share)
-        there = q.sum()
-        return there * collision(q / there, bits) if there > 0 else 0.0
+        return collision(q, bits) if q.sum() > 0 else 0.0
 
 
 class Plain(Noted):
