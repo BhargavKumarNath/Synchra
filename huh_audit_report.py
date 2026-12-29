@@ -311,7 +311,7 @@ def eighteen() -> None:
             low, high = clustered(group, lambda k, v=ratio: np.median(v[k]))
             by_case = {
                 c: round(
-                    float(np.median([total(r) for r, _ in both if r["case"] == c]))
+                    float(np.median([charged(r) for r, _ in both if r["case"] == c]))
                 )
                 for c in ("article", "rough copy", "nothing")
             }
@@ -320,8 +320,7 @@ def eighteen() -> None:
                 by_case,
             )
 
-    if jobs["endings"]:
-        some = [r for r in jobs["endings"] if r["kind"] != "G"]
+    if some := [r for r in jobs["endings"] if r["kind"] != "G"]:
         wrong = [r for r in some if r["heard"] and not r["right"]]
         print(
             "\nendings: right",
