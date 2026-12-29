@@ -190,3 +190,15 @@ Seen before writing this: 61 development runs, all heard, price close to 77 bits
 6. **The listener can meter its own surprise.** The sum of G over its questions, computed without the truth, follows the true surprise with R2 of 0.95 or more over all listeners and cases. Refuted below 0.9.
 7. **Ablation:** no fixed pace is within 25% of HUH in all three cases. The best fixed pace for the article costs at least 3 times as much as HUH on the exact copy.
 8. **Repair check:** on messages 0 to 23, version 2 hears more messages than version 1, and its median price is lower for nothing, article and rough copy by 0 to 12%.
+
+## Experiment 18: audit of Hash Until Heard (written 2026-12-29, before the runs)
+
+Nothing in `huh.py` changes. All runs go through `huh_audit.py`, where the listener lives in a process of its own that never receives the text. Already seen when this was written: three decoy runs (messages 24, 36 and 48: heard, 162, 101 and 133 bits), kept out of the results file and run again; ten development runs of a "ladder" (the speaker chooses the positions), which was far worse and is not taken to the test messages.
+
+1. **Replay with a wall,** messages 24 to 27, three listeners, five cases, 60 runs. Prediction: at least 58 of 60 ask the same questions and cost the same bits as the logged runs, and all 60 are right. Refuted if any run fails or if the median cost moves by more than 2%. A failure would mean that the listener used the text.
+2. **Decoys,** 20 messages, SmolLM2: the listener holds the message with one digit changed. Prediction: 20 of 20 right, the decoy never accepted, median 100 to 180 bits. Refuted by one accepted decoy.
+3. **New texts,** 12 arXiv abstracts of December 2026, newer than all models, SmolLM2, four cases, 48 runs. Prediction: no wrong text, at least 46 heard, median distance to the old line (81 + 1.57 S) below 40 bits, new slope between 1.4 and 1.8.
+4. **Does the formula matter?** Test messages 48 to 55 (never used), SmolLM2, three cases, the same listener with four rules for when to ask. Prediction, median cost against G over the 24 pairs: capped entropy within 4%, collision bound 0 to 10% dearer, no formula (10 bytes on, once 70% of belief has got there) 10 to 35% dearer. If the rule without a formula is within 5% of G, then G is not what makes this work, and I will say so.
+5. **Is G calibrated?** From the replay: realised gain per answer over G, summed, between 1.3 and 1.7. A calibrated listener would have about 1.0 to 1.05.
+6. **A fairer shared model.** Three development summaries as a prompt lower the ideal shared-model price by 5 to 15%, and the 30 of 60 wins on rough copies fall to 24 or fewer.
+7. **Answer size,** development messages only, exploratory: 12-bit answers with G of 8 cost 5 to 20% fewer bits than 8-bit answers with G of 5, for 2 to 8 times the reading. 4-bit answers are at least 15% dearer.
