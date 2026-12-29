@@ -68,7 +68,7 @@ def plot(by: dict) -> None:
     fig, ax = one(
         "Old listener, bits. Lost texts pay the fallback",
         "Safe listener, bits",
-        "Being safe costs a little on easy texts and saves a lot on hard ones",
+        "Safety costs about 30 bits on easy texts and saves over 1,000 on lost ones",
     )
     groups = (
         ("Ordinary news", BLUE, "news"),
