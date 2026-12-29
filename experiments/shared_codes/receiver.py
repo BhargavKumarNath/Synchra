@@ -2,14 +2,19 @@
 
 import argparse
 import time
-from pathlib import Path
 
 import torch
 from torch import nn
 
-from sender import BOTTLENECK, MESSAGE_BITS, Sender, make_messages
+from experiments.paths import CHECKPOINTS
+from experiments.shared_codes.sender import (
+    BOTTLENECK,
+    MESSAGE_BITS,
+    Sender,
+    make_messages,
+)
 
-CHECKPOINT = Path(__file__).with_name("model.pt")
+CHECKPOINT = CHECKPOINTS / "model.pt"
 
 
 class Receiver(nn.Module):
@@ -44,6 +49,14 @@ def all_messages(bits: int = MESSAGE_BITS) -> torch.Tensor:
     """Every possible message, shape (65536, 16) by default. About 4 MB."""
     ids = torch.arange(2**bits).unsqueeze(1)
     return ((ids >> torch.arange(bits)) & 1).float()
+
+
+def load_models() -> tuple[Sender, Receiver]:
+    state = torch.load(CHECKPOINT, map_location="cpu", weights_only=True)
+    sender, receiver = Sender(), Receiver()
+    sender.load_state_dict(state["sender"])
+    receiver.load_state_dict(state["receiver"])
+    return sender.eval(), receiver.eval()
 
 
 @torch.no_grad()

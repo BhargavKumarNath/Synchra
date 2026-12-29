@@ -1,6 +1,6 @@
 """Numbers and plot of Experiment 19, from the raw rows. Runs no model.
 
-uv run huh_safe_report.py
+uv run python -m experiments.hash_until_heard.exp19_report
 """
 
 from __future__ import annotations
@@ -8,8 +8,9 @@ from __future__ import annotations
 import numpy as np
 
 import huh_safe
-from huh_audit_plots import BLUE, INK, ORANGE, finish, one
-from huh_audit_report import charged, read, upper, wilson
+from experiments.hash_until_heard.exp18_report import charged, upper, wilson
+from experiments.plotstyle import BLUE, INK, ORANGE, finish, one
+from experiments.rows import read
 
 
 def spelled(r: dict) -> int:

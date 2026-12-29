@@ -9,9 +9,9 @@ refit" of Experiment 13. Nothing else changes.
   half, quarter   the leftover shrunk    probe   a linear map learned from own labels
   pca      the 60 largest directions     random  equal energy removed at random
 
-uv run leftover.py curves --seed 1    # all arms, 2,048 held-out messages, resumable
-uv run leftover.py confirm --seed 1   # all 8,192, at the counts that set the price
-uv run leftover.py report
+uv run python -m experiments.language_models.leftover curves --seed 1    # all arms, 2,048 held-out messages, resumable
+uv run python -m experiments.language_models.leftover confirm --seed 1   # all 8,192, at the counts that set the price
+uv run python -m experiments.language_models.leftover report
 """
 
 import argparse
@@ -22,10 +22,11 @@ import statistics as st
 import torch
 import torch.nn.functional as F
 
-import lm_handoff as hand
-import lm_substrate as sub
+from experiments import paths
+from experiments.language_models import lm_handoff as hand
+from experiments.language_models import lm_substrate as sub
 
-ROWS = sub.ROOT / "results" / "leftover.jsonl"
+ROWS = paths.ROWS / "leftover.jsonl"
 COUNTS = (64, 80, 96, 112, 128, 160, 192, 256, 384, 512, 640, 768, 1024)
 FIRST = (64, 96, 128, 192, 256, 512, 1024)  # the others only next to the price
 OWN = 20_000  # each model's own labelled sentences, used by `probe` only

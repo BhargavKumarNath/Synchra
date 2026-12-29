@@ -2,22 +2,22 @@
 
 Every condition trains two students with the anchors-first recipe of Experiment 6b
 and swaps their receivers with no bridge. Each finished pair appends one row to
-results/anchor_study.jsonl, so an interrupted run picks up where it stopped.
+results/rows/anchor_study.jsonl, so an interrupted run picks up where it stopped.
 
-uv run anchor_study.py capacity     # Exp 7a: MLP sender, teacher of the same size
-uv run anchor_study.py refine       # Exp 7a: finer counts, 256 hidden, no anchors
-uv run anchor_study.py fixed_code   # Exp 7b: MLP sender, teacher is always linear
-uv run anchor_study.py seeds        # Exp 8a: linear sender, 3 seed pairs
-uv run anchor_study.py draws        # Exp 8b: linear sender, 3 anchor draws
-uv run anchor_study.py draws_mlp    # Exp 8b: the same at 128 hidden units
-uv run anchor_study.py structured   # Exp 9a: structured messages
-uv run anchor_study.py spanning     # Exp 9a: anchors chosen to span the messages
-uv run anchor_study.py receiver     # Exp 9b: anchor to a frozen receiver instead
-uv run anchor_study.py teachers     # Exp 10: does a second teacher agree?
-uv run anchor_study.py engine       # Exp 10: Exp 7a points again on the CPU
-uv run anchor_study.py length       # Exp 11: 8, 12, 16 and 20 bit messages
-uv run anchor_study.py chosen       # Exp 12c: anchors chosen with the kernel
-uv run anchor_study.py --show capacity
+uv run python -m experiments.shared_codes.anchor_study capacity     # Exp 7a: MLP sender, teacher of the same size
+uv run python -m experiments.shared_codes.anchor_study refine       # Exp 7a: finer counts, 256 hidden, no anchors
+uv run python -m experiments.shared_codes.anchor_study fixed_code   # Exp 7b: MLP sender, teacher is always linear
+uv run python -m experiments.shared_codes.anchor_study seeds        # Exp 8a: linear sender, 3 seed pairs
+uv run python -m experiments.shared_codes.anchor_study draws        # Exp 8b: linear sender, 3 anchor draws
+uv run python -m experiments.shared_codes.anchor_study draws_mlp    # Exp 8b: the same at 128 hidden units
+uv run python -m experiments.shared_codes.anchor_study structured   # Exp 9a: structured messages
+uv run python -m experiments.shared_codes.anchor_study spanning     # Exp 9a: anchors chosen to span the messages
+uv run python -m experiments.shared_codes.anchor_study receiver     # Exp 9b: anchor to a frozen receiver instead
+uv run python -m experiments.shared_codes.anchor_study teachers     # Exp 10: does a second teacher agree?
+uv run python -m experiments.shared_codes.anchor_study engine       # Exp 10: Exp 7a points again on the CPU
+uv run python -m experiments.shared_codes.anchor_study length       # Exp 11: 8, 12, 16 and 20 bit messages
+uv run python -m experiments.shared_codes.anchor_study chosen       # Exp 12c: anchors chosen with the kernel
+uv run python -m experiments.shared_codes.anchor_study --show capacity
 """
 
 import argparse
@@ -25,14 +25,14 @@ import functools
 import json
 import multiprocessing as mp
 import time
-from pathlib import Path
 
 import torch
 import torch.nn.functional as F
 from torch import nn
 
-from receiver import Receiver, all_messages
-from sender import MESSAGE_BITS, Sender
+from experiments import paths
+from experiments.shared_codes.receiver import Receiver, all_messages
+from experiments.shared_codes.sender import MESSAGE_BITS, Sender
 
 WIDTH = 8  # channel floats
 SIGMA = 0.01
@@ -44,9 +44,8 @@ SPANNING = -1  # anchor "draw" that means chosen on purpose, not at random
 KERNEL = -2  # the same, but chosen with the kernel of an untrained sender (Exp 12c)
 # Settings that every pair in one GPU batch has in common.
 SHARED = ("hidden", "data", "mode", "teacher_hidden", "teacher_seed", "pre_steps")
-RESULTS = Path(__file__).parent / "results"
-ROWS = RESULTS / "anchor_study.jsonl"
-CACHE = RESULTS / "teachers"
+ROWS = paths.ROWS / "anchor_study.jsonl"
+CACHE = paths.CHECKPOINTS / "teachers"
 
 
 class MLPSender(nn.Module):
@@ -133,7 +132,7 @@ def kernel_anchors(data: str, count: int, hidden: int) -> torch.Tensor:
 
     Each pick is the message whose output the earlier picks say least about.
     """
-    from price import kernel_senders, tangent_kernel
+    from experiments.shared_codes.price import kernel_senders, tangent_kernel
 
     x, _ = dataset(data)
     pool = pick_anchors(data, 4096, 123)
@@ -381,7 +380,7 @@ def score(spec: dict, students: list[tuple]) -> dict:
 
 def run_batched(todo: list[dict]) -> None:
     """GPU engine: one batch per sender size, data set and mode."""
-    from batched import train_batch
+    from experiments.shared_codes.batched import train_batch
 
     groups: dict[str, list[dict]] = {}
     for spec in todo:

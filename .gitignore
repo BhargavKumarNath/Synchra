@@ -5,7 +5,7 @@ __pycache__/
 .DS_Store
 .vscode/
 .claude/settings.local.json
-results/.lock
+results/rows/.lock
 # Language model weights and cached activations: large, and can be rebuilt.
 hf_cache/
 activations/

@@ -8,9 +8,9 @@ Every student copies the code of the same teacher as before, Pythia-70m seed 3, 
 same sentences. So a new family joins without the others being trained again. For the
 new families the language model is fixed and the seed changes the adapters only.
 
-uv run lm_family.py cache --model distil
-uv run lm_family.py train --model distil --seed 1 --count 128   # 0: no anchors
-uv run lm_family.py swap --model distil --seed 1                # everything finished
+uv run python -m experiments.language_models.lm_family cache --model distil
+uv run python -m experiments.language_models.lm_family train --model distil --seed 1 --count 128   # 0: no anchors
+uv run python -m experiments.language_models.lm_family swap --model distil --seed 1                # everything finished
 """
 
 import argparse
@@ -23,16 +23,17 @@ from torch import nn
 from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 from transformers.pytorch_utils import Conv1D
 
-import leftover
-import lm_handoff as hand
-import lm_substrate as sub
+from experiments import paths
+from experiments.language_models import leftover
+from experiments.language_models import lm_handoff as hand
+from experiments.language_models import lm_substrate as sub
 
 FOLDER = {"distil": "distilgpt2", "smol": "smollm2-135m"}
 SEEDS = (1, 4, 6)
 COUNTS = (64, 128, 256, 384, 512, 1024)
 OWN = 20_000
 STEPS = hand.STEPS
-ROWS = sub.ROOT / "results" / "lm_family.jsonl"
+ROWS = paths.ROWS / "lm_family.jsonl"
 
 
 @functools.lru_cache

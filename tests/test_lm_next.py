@@ -4,10 +4,8 @@ import pytest
 import torch
 import torch.nn.functional as F
 
-import leftover
-import lm_family
-import lm_meaning
-import lm_substrate as sub
+from experiments.language_models import leftover, lm_family, lm_meaning
+from experiments.language_models import lm_substrate as sub
 
 needs_states = pytest.mark.skipif(
     not (sub.CACHE / "seed1.pt").exists(), reason="no cached states"

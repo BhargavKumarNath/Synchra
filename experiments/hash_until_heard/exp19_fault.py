@@ -1,16 +1,16 @@
 """Watch the old listener refuse to ask because of rounding (Experiment 19).
 
-uv run huh_safe_fault.py audit 15      # ending 15 of Experiment 18
-uv run huh_safe_fault.py test 84       # ending 84 of Experiment 19. Also 60, 72, 78, 85, 92
+uv run python -m experiments.hash_until_heard.exp19_fault audit 15      # ending 15 of Experiment 18
+uv run python -m experiments.hash_until_heard.exp19_fault test 84       # ending 84 of Experiment 19. Also 60, 72, 78, 85, 92
 """
 
 import json
 import sys
-from pathlib import Path
 
 import huh
 import huh_audit
 import huh_safe
+from experiments.paths import ROWS
 
 
 class Watched(huh.Listener):
@@ -42,7 +42,7 @@ def main() -> None:
     row |= {"questions": len(got["questions"]), "lost": len(listener.seen)}
     row |= {"refused": len(refused), "lowest": min(refused, default=None)}
     row |= {"highest": max(refused, default=None)}
-    with Path("results/huh_safe_fault.jsonl").open("a") as file:
+    with (ROWS / "huh_safe_fault.jsonl").open("a") as file:
         file.write(json.dumps(row) + "\n")
     print(row)
 

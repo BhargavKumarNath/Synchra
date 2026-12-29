@@ -1,21 +1,13 @@
 """Plots for the audit of Hash Until Heard (Experiment 18).
 
-uv run huh_audit_plots.py
+uv run python -m experiments.hash_until_heard.huh_audit_plots
 """
 
 import numpy as np
 
-from anchor_plots import INK, MUTED
-from huh_audit_report import charged, fit, main_rows, read, total
-from lm_plots import AQUA, BLUE, ORANGE, axes, finish
-
-
-def one(across: str, up: str, title: str) -> tuple:
-    fig, (ax,) = axes(1, (8, 4.8))
-    ax.set_xlabel(across, color=INK)
-    ax.set_ylabel(up, color=INK)
-    ax.set_title(title, color=INK, loc="left", fontsize=12)
-    return fig, ax
+from experiments.hash_until_heard.exp18_report import charged, fit, main_rows, total
+from experiments.plotstyle import AQUA, BLUE, INK, MUTED, ORANGE, finish, one
+from experiments.rows import read
 
 
 def threshold(rows: list[dict]) -> None:

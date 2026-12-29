@@ -3,12 +3,12 @@
 Fits each teacher's code, before the tanh, with single-bit terms (17 coefficients
 per float) and then with every pair of bits added (137 coefficients per float).
 
-uv run code_complexity.py    (a few seconds; needs the cached teachers)
+uv run python -m experiments.shared_codes.code_complexity    (a few seconds; needs the cached teachers)
 """
 
 import torch
 
-import anchor_study as study
+from experiments.shared_codes import anchor_study as study
 
 
 def explained(features: torch.Tensor, target: torch.Tensor) -> float:

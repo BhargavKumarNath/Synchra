@@ -7,9 +7,9 @@ sender_A's message to receiver_B, then measure how many paired examples
 Channels: analog (4 floats), analog6 to analog16 (that many floats), binary
 (16 x +-1) and codebook (8 slots, 4 symbols each).
 
-uv run experiment.py                       # everything
-uv run experiment.py --channels analog16   # one channel, merged into results.json
-uv run experiment.py --structure-only      # refresh diagnostics, keep bridge results
+uv run python -m experiments.shared_codes.bridges                       # everything
+uv run python -m experiments.shared_codes.bridges --channels analog16   # one channel, merged into results.json
+uv run python -m experiments.shared_codes.bridges --structure-only      # refresh diagnostics, keep bridge results
 
 analog8_anchorN: 8 floats, where both senders also see the same N (x, m_anchor)
 pairs during training. The anchors come from a third trained pair (seed 3).
@@ -24,18 +24,21 @@ import functools
 import json
 import math
 import time
-from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import torch
 import torch.nn.functional as F
 from torch import nn
 
-from receiver import Receiver, all_messages
-from sender import BOTTLENECK, MESSAGE_BITS, Sender, make_messages
+from experiments.paths import FIGURES, ROWS
+from experiments.plotstyle import AQUA, BLUE, GRID, INK, MUTED, ORANGE, RAMP
+from experiments.shared_codes.receiver import Receiver, all_messages
+from experiments.shared_codes.sender import (
+    BOTTLENECK,
+    MESSAGE_BITS,
+    Sender,
+    make_messages,
+)
 
 SIGMA = 0.01
 SEEDS = {
@@ -62,7 +65,6 @@ DEEP_COUNTS = (16, 64, 256, 1024, 4096, 16384, 61440)
 SLOTS, SYMBOLS = 8, 4
 TEACHER_SEED = 3
 ANCHOR_WEIGHT = 10.0
-OUT = Path(__file__).parent / "results"
 
 
 class BinarySender(nn.Module):
@@ -350,12 +352,12 @@ def run_channel(channel: str, x_all: torch.Tensor, bridges: dict) -> dict:
 
 
 def plot(results: dict) -> None:
-    ink, muted, grid = "#191919", "#666666", "#e6e6e6"
+    ink, muted, grid = INK, MUTED, GRID
     colors = {
-        "analog": "#257de0",
-        "analog16": "#257de0",
-        "binary": "#f47230",
-        "codebook": "#00b894",
+        "analog": BLUE,
+        "analog16": BLUE,
+        "binary": ORANGE,
+        "codebook": AQUA,
     }
     markers = {"analog": "o", "analog16": "D", "binary": "s", "codebook": "^"}
     labels = {
@@ -411,7 +413,7 @@ def plot(results: dict) -> None:
     handles, names = axes[0].get_legend_handles_labels()
     fig.legend(handles, names, loc="upper center", ncol=4, frameon=False)
     fig.tight_layout(rect=(0, 0, 1, 0.91))
-    fig.savefig(OUT / "alignment.png", dpi=170)
+    fig.savefig(FIGURES / "alignment.png", dpi=170)
     plt.close(fig)
 
 
@@ -427,17 +429,17 @@ def pairs_needed(rows: list[dict], target: float) -> int | None:
 
 def plot_widths(results: dict) -> None:
     """Pairs needed for 99% exact match, by analog channel width."""
-    ink, muted, grid = "#191919", "#666666", "#e6e6e6"
+    ink, muted, grid = INK, MUTED, GRID
     channels = [c for c in results if c.startswith("analog") and "_" not in c]
     dims = [channel_dim(c) for c in channels]
     never = 4**9.2  # plotting position only, above the largest tested count
     styles = {
-        "linear": ("Linear bridge", "#257de0", "o"),
-        "mlp1024": ("MLP bridge, 1,024 hidden", "#f47230", "s"),
-        "deep": ("Control: MLP, 3 x 256", "#00b894", "^"),
+        "linear": ("Linear bridge", BLUE, "o"),
+        "mlp1024": ("MLP bridge, 1,024 hidden", ORANGE, "s"),
+        "deep": ("Control: MLP, 3 x 256", AQUA, "^"),
     }
     fig, axes = plt.subplots(1, 2, figsize=(12.5, 4.8))
-    ramp = ["#84b9f3", "#519ced", "#257de0", "#1b64be", "#0e3d7e"]
+    ramp = RAMP
     shades = dict(zip(channels, ramp)) if len(channels) == len(ramp) else {}
     marks = ["o", "s", "^", "D", "v", "P", "X"]
 
@@ -495,17 +497,17 @@ def plot_widths(results: dict) -> None:
             columnspacing=1.2,
         )
     fig.tight_layout()
-    fig.savefig(OUT / "width_sweep.png", dpi=170)
+    fig.savefig(FIGURES / "width_sweep.png", dpi=170)
     plt.close(fig)
 
 
 def plot_anchors(results: dict) -> None:
     """Effect of shared anchors on the 8-float channel."""
-    ink, muted, grid = "#191919", "#666666", "#e6e6e6"
+    ink, muted, grid = INK, MUTED, GRID
     channels = ["analog8", *(c for c in results if "_anchor" in c)]
     if len(channels) < 2 or "analog8" not in results:
         return
-    ramp = ["#84b9f3", "#519ced", "#257de0", "#1b64be", "#0e3d7e"]
+    ramp = RAMP
     marks = ["o", "s", "^", "D", "v"]
     fig, axes = plt.subplots(1, 2, figsize=(12.5, 4.8), sharey=True)
 
@@ -535,8 +537,8 @@ def plot_anchors(results: dict) -> None:
     where = range(len(channels))
     overlap = [100 * results[c]["structure"]["subspace_overlap"] for c in channels]
     swap = [100 * results[c]["swap"]["A_to_B"] for c in channels]
-    ax.plot(where, overlap, color="#257de0", marker="o", linewidth=2)
-    ax.plot(where, swap, color="#f47230", marker="s", linewidth=2)
+    ax.plot(where, overlap, color=BLUE, marker="o", linewidth=2)
+    ax.plot(where, swap, color=ORANGE, marker="s", linewidth=2)
     ax.lines[0].set_label("subspace overlap")
     ax.lines[1].set_label("exact match with no bridge")
     ax.set_xticks(list(where))
@@ -559,7 +561,7 @@ def plot_anchors(results: dict) -> None:
             bbox_to_anchor=(0.5, -0.16),
         )
     fig.tight_layout()
-    fig.savefig(OUT / "anchors.png", dpi=170)
+    fig.savefig(FIGURES / "anchors.png", dpi=170)
     plt.close(fig)
 
 
@@ -568,17 +570,17 @@ def main() -> None:
     parser.add_argument("--channels", nargs="+", choices=SEEDS, default=list(SEEDS))
     parser.add_argument("--structure-only", action="store_true")
     args = parser.parse_args()
-    OUT.mkdir(exist_ok=True)
+    ROWS.mkdir(parents=True, exist_ok=True)
     x_all = all_messages()
     print(f"chance exact match = 1/65536 = {math.pow(2, -16):.4%}")
-    path = OUT / "results.json"
+    path = ROWS / "results.json"
     for channel in args.channels:
         bridges = {} if args.structure_only else BRIDGES
         if bridges and anchor_count(channel):
             bridges = {"linear": BRIDGES["linear"]}
         new = run_channel(channel, x_all, bridges)
         # Lock, re-read, merge: lets several channels run in parallel processes.
-        with open(OUT / ".lock", "w") as lock:
+        with open(ROWS / ".lock", "w") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             results = json.loads(path.read_text()) if path.exists() else {}
             if args.structure_only:
@@ -589,7 +591,7 @@ def main() -> None:
     plot(results)
     plot_widths(results)
     plot_anchors(results)
-    print(f"\nSaved results.json and plots in {OUT}")
+    print(f"\nSaved results.json and plots in {FIGURES}")
 
 
 if __name__ == "__main__":

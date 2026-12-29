@@ -2,10 +2,10 @@
 
 import numpy as np
 import pytest
+from test_huh import CONTEXT, TEXT, needs_weights, one_thread  # noqa: F401
 
 import huh
 import huh_safe
-from test_huh import CONTEXT, TEXT, needs_weights, one_thread  # noqa: F401
 
 np.seterr(over="ignore", divide="ignore")
 

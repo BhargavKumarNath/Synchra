@@ -4,7 +4,7 @@ Each anchor gives 8 equations, one per channel float. The rank of the Jacobian
 d(codes) / d(weights) counts the independent ones. Until it equals the parameter
 count P, some weights can change without changing any anchor's code.
 
-uv run anchor_rank.py    (a few seconds; needs the cached teachers)
+uv run python -m experiments.shared_codes.anchor_rank    (a few seconds; needs the cached teachers)
 """
 
 import math
@@ -12,7 +12,7 @@ import math
 import torch
 from torch.func import functional_call, jacrev, vmap
 
-import anchor_study as study
+from experiments.shared_codes import anchor_study as study
 
 
 def jacobian(sender, x: torch.Tensor) -> torch.Tensor:

@@ -1,44 +1,25 @@
-"""Plots for Experiments 13 to 16, from the rows in results/.
+"""Plots for Experiments 13 to 16, from the rows in results/rows/.
 
-uv run lm_plots.py            # every plot whose data exists
+uv run python -m experiments.language_models.lm_plots            # every plot whose data exists
 """
 
-import json
 import statistics as st
 from collections import defaultdict
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-
-import leftover
-from anchor_plots import GRID, HUES, INK, MUTED
-from lm_substrate import ROOT
-
-OUT = ROOT / "results"
-BLUE, ORANGE, AQUA = HUES
-YELLOW, MAGENTA, VIOLET = "#f2a600", "#ee7fac", "#6a4ce2"
-
-
-def load(name: str) -> list[dict]:
-    file = OUT / name
-    return (
-        [json.loads(x) for x in file.read_text().splitlines()] if file.exists() else []
-    )
-
-
-def axes(count: int, size=(9.6, 4.2), rows: int = 1):
-    fig, axs = plt.subplots(rows, count // rows, figsize=size, squeeze=False)
-    for ax in axs.flat:
-        ax.grid(color=GRID, linewidth=0.8)
-        ax.set_axisbelow(True)
-        ax.tick_params(colors=MUTED, labelsize=9)
-        for side in ("top", "right"):
-            ax.spines[side].set_visible(False)
-        for side in ("left", "bottom"):
-            ax.spines[side].set_color(MUTED)
-    return fig, axs.flat
+from experiments.language_models import leftover
+from experiments.plotstyle import (
+    AQUA,
+    BLUE,
+    INK,
+    MAGENTA,
+    MUTED,
+    ORANGE,
+    VIOLET,
+    YELLOW,
+    axes,
+    finish,
+)
+from experiments.rows import read
 
 
 def anchors_axis(ax, ticks) -> None:
@@ -61,12 +42,6 @@ def curve(
         if len(xs) == 1:
             ax.vlines(xs, low, high, color=color, lw=1.5)
     ax.plot([], [], style, color=color, marker=marker, ms=5, label=label)
-
-
-def finish(fig, name: str) -> None:
-    fig.tight_layout()
-    fig.savefig(OUT / name, dpi=160)
-    print(name)
 
 
 def plot_leftover() -> None:
@@ -129,7 +104,7 @@ def plot_meaning() -> None:
     # A stopped run can score a pair twice, with the same result: keep one.
     rows = {
         (r["kind"], r["brain"], r["from"], r["to"], r["count"]): r
-        for r in load("lm_meaning.jsonl")
+        for r in read("lm_meaning")
     }
     by: dict = defaultdict(lambda: defaultdict(list))
     cells: dict = defaultdict(list)
@@ -206,7 +181,7 @@ def family(name: str) -> str:
 
 
 def plot_family() -> None:
-    old, new = load("lm_handoff.jsonl"), load("lm_family.jsonl")
+    old, new = read("lm_handoff"), read("lm_family")
     panels: dict = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))
     first = panels["Pythia with Pythia"]
     for r in old:
@@ -303,6 +278,5 @@ def plot_family() -> None:
 
 if __name__ == "__main__":
     plot_leftover()
-    if (OUT / "lm_meaning.jsonl").exists():
-        plot_meaning()
+    plot_meaning()
     plot_family()

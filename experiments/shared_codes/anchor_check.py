@@ -1,8 +1,8 @@
 """How reliably does a pair adopt the shared anchor code, seed by seed?
 
 Trains pairs on N anchors and tests whether each receiver can read the teacher's
-messages with no bridge. Usage: uv run anchor_check.py 64:4 256:2 (anchors:seed)
-or, to fit anchors before the task: uv run anchor_check.py --first 16 32
+messages with no bridge. Usage: uv run python -m experiments.shared_codes.anchor_check 64:4 256:2 (anchors:seed)
+or, to fit anchors before the task: uv run python -m experiments.shared_codes.anchor_check --first 16 32
 """
 
 import sys
@@ -10,8 +10,14 @@ import sys
 import torch
 import torch.nn.functional as F
 
-from experiment import TEACHER_SEED, anchor_ids, code_structure, exact_match, train_pair
-from receiver import all_messages
+from experiments.shared_codes.bridges import (
+    TEACHER_SEED,
+    anchor_ids,
+    code_structure,
+    exact_match,
+    train_pair,
+)
+from experiments.shared_codes.receiver import all_messages
 
 
 def anchors_first(counts: list[int], x_all: torch.Tensor, m_teacher) -> None:

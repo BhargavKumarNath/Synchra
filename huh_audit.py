@@ -25,7 +25,7 @@ import torch
 
 import huh
 
-OUT = Path("results/huh_audit.jsonl")
+OUT = Path("results/rows/huh_audit.jsonl")
 
 
 # ---------------------------------------------------------------- the maths
@@ -362,7 +362,7 @@ def endings() -> list[tuple]:
 def papers() -> list[tuple]:
     """Abstracts that are newer than all three models. See Experiment 18."""
     out = []
-    lines = Path("results/huh_papers.jsonl").read_text().splitlines()
+    lines = Path("results/rows/huh_papers.jsonl").read_text().splitlines()
     for i, row in enumerate(map(json.loads, lines)):
         message, words = row["message"], f"{row['title']} {row['rest']}"
         copy = huh.roughen(message, words, i)
@@ -437,7 +437,7 @@ def prompts(part: int, parts: int) -> None:
     of the development split, which both sides could agree on beforehand."""
     torch.set_num_threads(1)
     shots = "\n\n".join(f"News summary: {m}" for _, m in huh.stories("val", 40)[-3:])
-    pairs, out = huh.stories("test", 48), Path("results/huh_prompts.jsonl")
+    pairs, out = huh.stories("test", 48), Path("results/rows/huh_prompts.jsonl")
     jobs = [("arxiv", n, i, case, c, t) for _, n, _, case, i, c, t in papers()]
     for name, end in (("smol", 48), ("gpt2", 48), ("qwen", 36)):
         for i in range(24, end):

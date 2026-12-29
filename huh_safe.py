@@ -25,7 +25,7 @@ import torch
 import huh
 from huh_audit import Length, Noted
 
-OUT = Path("results/huh_safe.jsonl")
+OUT = Path("results/rows/huh_safe.jsonl")
 TAG_BITS = 20
 TAGS = 4  # tags per text at most, so a wrong text is accepted with probability <= 4 / 2**20
 # Two new questions join the price table: "the tag", about once per text, and "spell it out".

@@ -15,8 +15,8 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
-import anchor_study as study
-from receiver import Receiver
+from experiments.shared_codes import anchor_study as study
+from experiments.shared_codes.receiver import Receiver
 
 
 def linears(module: nn.Module) -> list[nn.Linear]:

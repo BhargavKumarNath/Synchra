@@ -1,16 +1,16 @@
 """Experiment 17: writes down whole conversations, one row per question.
 
-uv run huh_trace.py 28
+uv run python -m experiments.hash_until_heard.exp17_trace 28
 """
 
 import json
 import sys
-from pathlib import Path
 
 import numpy as np
 import torch
 
 import huh
+from experiments.paths import ROWS
 
 
 class Traced(huh.Listener):
@@ -50,5 +50,5 @@ if __name__ == "__main__":
         listener.log = []
         got = listener.hear(huh.Speaker(" " + pairs[i][1]))
         row = {"i": i, "mind": "smol", "case": case, "message": pairs[i][1], **got}
-        with Path("results/huh_trace.jsonl").open("a") as file:
+        with (ROWS / "huh_trace.jsonl").open("a") as file:
             file.write(json.dumps(row | {"trace": listener.log}) + "\n")

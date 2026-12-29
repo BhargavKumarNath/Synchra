@@ -733,7 +733,7 @@ def main() -> None:
     parser.add_argument("--part", type=int, default=0)
     parser.add_argument("--parts", type=int, default=1)
     parser.add_argument("--stream", type=int, default=0)
-    parser.add_argument("--out", default="results/huh.jsonl")
+    parser.add_argument("--out", default="results/rows/huh.jsonl")
     args = parser.parse_args()
     torch.set_num_threads(1)
     np.seterr(over="ignore")

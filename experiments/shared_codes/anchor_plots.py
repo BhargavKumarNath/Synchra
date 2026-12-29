@@ -1,22 +1,16 @@
-"""Tables and plots for Experiments 7 to 9, from results/anchor_study.jsonl.
+"""Tables and plots for Experiments 7 to 9, from results/rows/anchor_study.jsonl.
 
-uv run anchor_plots.py
+uv run python -m experiments.shared_codes.anchor_plots
 """
 
 import statistics as st
 from collections import defaultdict
 
-import matplotlib
-
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from anchor_study import RESULTS, WIDTH, load_rows, param_count
-
-INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
-RAMP = ["#84b9f3", "#519ced", "#257de0", "#1b64be", "#0e3d7e"]
-HUES = ["#257de0", "#f47230", "#00b894"]
-MARKS = ["o", "s", "^", "D", "v"]
+from experiments.paths import FIGURES
+from experiments.plotstyle import GRID, HUES, INK, MARKS, MUTED, RAMP
+from experiments.shared_codes.anchor_study import WIDTH, load_rows, param_count
 
 
 def swaps(rows) -> list[float]:
@@ -162,7 +156,7 @@ def plot_capacity(rows) -> None:
             bbox_to_anchor=(0.5, -0.14),
         )
     fig.tight_layout()
-    fig.savefig(RESULTS / "capacity.png", dpi=170)
+    fig.savefig(FIGURES / "capacity.png", dpi=170)
     plt.close(fig)
 
 
@@ -203,7 +197,7 @@ def plot_structured(rows) -> None:
             bbox_to_anchor=(0.5, -0.16),
         )
     fig.tight_layout()
-    fig.savefig(RESULTS / "structured.png", dpi=170)
+    fig.savefig(FIGURES / "structured.png", dpi=170)
     plt.close(fig)
 
 

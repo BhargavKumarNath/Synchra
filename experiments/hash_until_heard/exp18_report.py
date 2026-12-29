@@ -1,25 +1,17 @@
 """All numbers of the audit (Experiment 18), from the raw rows. Runs no model.
 
-uv run huh_audit_report.py
+uv run python -m experiments.hash_until_heard.exp18_report
 """
 
 import heapq
-import json
 from collections import defaultdict
-from pathlib import Path
 
 import numpy as np
 
 import huh
+from experiments.rows import read
 
 RNG = np.random.default_rng(0)
-
-
-def read(name: str) -> list[dict]:
-    path = Path("results") / f"{name}.jsonl"
-    return (
-        [json.loads(x) for x in path.read_text().splitlines()] if path.exists() else []
-    )
 
 
 def total(r: dict) -> float:

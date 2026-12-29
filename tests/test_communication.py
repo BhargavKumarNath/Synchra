@@ -1,6 +1,6 @@
-"""Checks the trained pair. Run `uv run receiver.py` first.
+"""Checks the trained pair. Run `uv run python -m experiments.shared_codes.receiver` first.
 
-uv run test_communication.py   # sample outputs, accuracy, then the tests
+uv run python -m tests.test_communication   # sample outputs, accuracy, then the tests
 uv run pytest -v               # tests only
 """
 
@@ -9,22 +9,21 @@ import sys
 import pytest
 import torch
 
-from receiver import CHECKPOINT, Receiver, all_messages
-from sender import BOTTLENECK, MESSAGE_BITS, Sender
-
-
-def load_models() -> tuple[Sender, Receiver]:
-    state = torch.load(CHECKPOINT, map_location="cpu", weights_only=True)
-    sender, receiver = Sender(), Receiver()
-    sender.load_state_dict(state["sender"])
-    receiver.load_state_dict(state["receiver"])
-    return sender.eval(), receiver.eval()
+from experiments.shared_codes.receiver import (
+    CHECKPOINT,
+    Receiver,
+    all_messages,
+    load_models,
+)
+from experiments.shared_codes.sender import BOTTLENECK, MESSAGE_BITS, Sender
 
 
 @pytest.fixture(scope="module")
 def models() -> tuple[Sender, Receiver]:
     if not CHECKPOINT.exists():
-        pytest.fail(f"{CHECKPOINT.name} not found. Run `uv run receiver.py` first.")
+        pytest.fail(
+            f"{CHECKPOINT.name} not found. Run `uv run python -m experiments.shared_codes.receiver` first."
+        )
     return load_models()
 
 

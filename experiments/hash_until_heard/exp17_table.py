@@ -3,16 +3,16 @@
 An order-5 byte model (Witten-Bell smoothing) counted on the development summaries. Both sides
 would need the same table. The number is its ideal code length, plus 9 bits for the length.
 
-uv run huh_table.py
+uv run python -m experiments.hash_until_heard.exp17_table
 """
 
 import json
 from collections import Counter, defaultdict
 from math import log2
-from pathlib import Path
 
 import pyarrow.parquet as pq
 
+from experiments.paths import MODELS, ROWS
 from huh import LENGTH_BITS, stories
 
 ORDER = 5
@@ -41,11 +41,11 @@ def cost(text: bytes, seen: dict, size: dict) -> float:
 
 
 if __name__ == "__main__":
-    table = pq.read_table("hf_cache/data/cnn_val.parquet")
+    table = pq.read_table(MODELS / "data" / "cnn_val.parquet")
     summaries = table["highlights"].to_pylist()
     lines = [" ".join(x.replace(" .", ".").split()).encode() for x in summaries]
     seen, size = count(lines)
-    with Path("results/huh_table.jsonl").open("a") as file:
+    with (ROWS / "huh_table.jsonl").open("a") as file:
         for i, (_, message) in enumerate(stories("test", 48)):
             bits = LENGTH_BITS + cost(message.encode(), seen, size)
             row = {

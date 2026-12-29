@@ -17,7 +17,7 @@ jobs:
       - run: pipx install uv && uv sync --locked
       - run: |
           uv run python - <<'PY'
-          import anchor_study as study
+          from experiments.shared_codes import anchor_study as study
           row = study.run_job(study.job("ci", count=20, teacher_seed=study.SECOND_TEACHER))
           study.show([row])
           assert min(row["a_to_b"], row["b_to_a"]) >= 0.99

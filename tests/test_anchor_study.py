@@ -4,9 +4,9 @@ import pytest
 import torch
 from torch import nn
 
-import anchor_study as study
-import price
-from batched import one_cycle
+from experiments.shared_codes import anchor_study as study
+from experiments.shared_codes import price
+from experiments.shared_codes.batched import one_cycle
 
 
 @pytest.mark.parametrize(

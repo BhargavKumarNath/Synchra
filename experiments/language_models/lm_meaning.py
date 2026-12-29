@@ -17,9 +17,9 @@ What stands in for the language model (`--brain`):
   mlp     no LM: a trained MLP on the same input
   pointer no LM: one trained attention head over the lines of the table
 
-uv run lm_meaning.py train --code base --seed 1 [--brain lm]
-uv run lm_meaning.py swap --code n384 --seed 1         # own, controls, stranger
-uv run lm_meaning.py late --seed 1                     # bridge and late refits
+uv run python -m experiments.language_models.lm_meaning train --code base --seed 1 [--brain lm]
+uv run python -m experiments.language_models.lm_meaning swap --code n384 --seed 1         # own, controls, stranger
+uv run python -m experiments.language_models.lm_meaning late --seed 1                     # bridge and late refits
 """
 
 import argparse
@@ -29,14 +29,15 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
-import leftover
-import lm_handoff as hand
-import lm_substrate as sub
+from experiments import paths
+from experiments.language_models import leftover
+from experiments.language_models import lm_handoff as hand
+from experiments.language_models import lm_substrate as sub
 
 LINES, STEPS = 4, 3000
 WORDS = "apple bread milk fish rice soup cake egg corn meat tea wine salt sugar honey"
 WORDS = [*WORDS.split(), "butter"]
-ROWS = sub.ROOT / "results" / "lm_meaning.jsonl"
+ROWS = paths.ROWS / "lm_meaning.jsonl"
 
 
 def draw(truth: torch.Tensor, g: torch.Generator | None = None):

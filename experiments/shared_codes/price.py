@@ -9,11 +9,11 @@ teacher's receiver at 99%.
              regressed from the anchors with the tangent kernel of a randomly
              initialised sender.
 
-uv run price.py measure    # trains anchors only, appends to results/price.jsonl
-uv run price.py predict    # kernel prediction, appends to results/price.jsonl
-uv run price.py unexplained   # the same from the kernel alone, with no code
-uv run price.py fresh      # Exp 12b: fixed rules on conditions they never saw
-uv run price.py report     # both, and the baselines, against each other
+uv run python -m experiments.shared_codes.price measure    # trains anchors only, appends to results/rows/price.jsonl
+uv run python -m experiments.shared_codes.price predict    # kernel prediction, appends to results/rows/price.jsonl
+uv run python -m experiments.shared_codes.price unexplained   # the same from the kernel alone, with no code
+uv run python -m experiments.shared_codes.price fresh      # Exp 12b: fixed rules on conditions they never saw
+uv run python -m experiments.shared_codes.price report     # both, and the baselines, against each other
 """
 
 import argparse
@@ -25,9 +25,10 @@ import time
 import torch
 import torch.nn.functional as F
 
-import anchor_study as study
+from experiments import paths
+from experiments.shared_codes import anchor_study as study
 
-ROWS = study.RESULTS / "price.jsonl"
+ROWS = paths.ROWS / "price.jsonl"
 # About 1.2 between steps, so the grid cannot hide a factor of 1.5.
 GRID = (12, 14, 17, 20, 24, 28, 34, 40, 48, 56, 68, 80, 96)
 GRID += (112, 136, 160, 192, 224, 272, 320, 384, 448, 544, 640)
@@ -220,7 +221,7 @@ def curves(kind: str) -> dict[tuple, dict[int, dict]]:
 
 
 def report() -> None:
-    """Score the rules written in results/predictions.md before the measurement."""
+    """Score the rules written in docs/record/predictions.md before the measurement."""
     kernel, real = curves("predict"), curves("measure")
     measured = {
         c: first_from(list(r), [min(v["readable"]) >= 0.99 for v in r.values()])

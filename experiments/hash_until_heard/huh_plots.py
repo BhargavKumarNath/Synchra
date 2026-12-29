@@ -1,15 +1,15 @@
-"""Tables and plots for Experiment 17, from results/huh.jsonl.
+"""Tables and plots for Experiment 17, from results/rows/huh.jsonl.
 
-uv run huh_plots.py
+uv run python -m experiments.hash_until_heard.huh_plots
 """
 
 import statistics as st
 
 import numpy as np
 
-from anchor_plots import INK, MUTED
+from experiments.plotstyle import AQUA, BLUE, INK, MUTED, ORANGE, axes, finish
+from experiments.rows import read
 from huh import CASES
-from lm_plots import AQUA, BLUE, ORANGE, axes, finish, load
 
 NAMES = {"smol": "SmolLM2-135M", "gpt2": "GPT-2", "qwen": "Qwen2.5-0.5B"}
 COLORS = {"smol": BLUE, "gpt2": ORANGE, "qwen": AQUA}
@@ -210,9 +210,7 @@ def cases_plot(rows: list[dict]) -> None:
             )
         ax.axvline(shared, color=INK, lw=1.2, ls="--")
         messages = {r["i"] for r in main if r["mind"] == name}
-        table = st.median(
-            r["bits"] for r in load("huh_table.jsonl") if r["i"] in messages
-        )
+        table = st.median(r["bits"] for r in read("huh_table") if r["i"] in messages)
         ax.axvline(table, color=MUTED, lw=1.2, ls="-.")
         ax.text(
             table,
@@ -285,7 +283,7 @@ def pace_plot(rows: list[dict]) -> None:
 
 
 if __name__ == "__main__":
-    every = [r for r in load("huh.jsonl") if r["split"] == "test"]
+    every = [r for r in read("huh") if r["split"] == "test"]
     first = [r for r in every if r.get("version", 1) == 1]
     second = [r for r in every if r.get("version", 1) == 2]
     print("==== 17a, messages 0 to 23, version 1")

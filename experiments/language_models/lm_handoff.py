@@ -8,13 +8,13 @@
 A student with seed s uses the frozen Pythia-70m of seed s on both sides, and learns
 its own two adapters. The swap sends s's code to the receiver of another student.
 
-uv run lm_handoff.py time                        # milliseconds per training step
-uv run lm_handoff.py base --seed 3               # a pair without anchors
-uv run lm_handoff.py nolm --seed 3               # the receiver without its LM
-uv run lm_handoff.py only --seed 1               # anchors stage alone, all counts
-uv run lm_handoff.py full --seed 1 --count 64    # anchors first, then the task
-uv run lm_handoff.py after --seed 1              # controls, bridges, late refit
-uv run lm_handoff.py swap --seed 1 --count 64    # two anchored students swapped
+uv run python -m experiments.language_models.lm_handoff time                        # milliseconds per training step
+uv run python -m experiments.language_models.lm_handoff base --seed 3               # a pair without anchors
+uv run python -m experiments.language_models.lm_handoff nolm --seed 3               # the receiver without its LM
+uv run python -m experiments.language_models.lm_handoff only --seed 1               # anchors stage alone, all counts
+uv run python -m experiments.language_models.lm_handoff full --seed 1 --count 64    # anchors first, then the task
+uv run python -m experiments.language_models.lm_handoff after --seed 1              # controls, bridges, late refit
+uv run python -m experiments.language_models.lm_handoff swap --seed 1 --count 64    # two anchored students swapped
 """
 
 import argparse
@@ -27,7 +27,8 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
-import lm_substrate as sub
+from experiments import paths
+from experiments.language_models import lm_substrate as sub
 
 WIDTH, SIGMA = 8, 0.01
 SOFT = 4  # soft prompt vectors
@@ -41,7 +42,7 @@ SEED_PAIRS = ((1, 2), (4, 5), (6, 7))
 COARSE = (16, 32, 64, 96, 128, 192, 256, 512, 1024)  # bridges and late refit
 FINE = (16, 24, 32, 48, 64, 80, 96, 128, 160, 192, 256, 384, 512, 1024)
 CHECKPOINTS = sub.CACHE / "adapters"
-ROWS = sub.ROOT / "results" / "lm_handoff.jsonl"
+ROWS = paths.ROWS / "lm_handoff.jsonl"
 
 
 @functools.lru_cache

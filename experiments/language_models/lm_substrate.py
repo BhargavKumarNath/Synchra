@@ -3,21 +3,20 @@
 A fixed sentence with 4 slots of 16 values is 16 bits, so 65,536 messages. Bits 0 to
 3 of the message number pick the name, bits 4 to 7 the colour, and so on.
 
-uv run lm_substrate.py cache 1 2 3    # hidden states of these Pythia-70m seeds
-uv run lm_substrate.py check 1 2 3    # probe, rank, and reading from plain text
+uv run python -m experiments.language_models.lm_substrate cache 1 2 3    # hidden states of these Pythia-70m seeds
+uv run python -m experiments.language_models.lm_substrate check 1 2 3    # probe, rank, and reading from plain text
 """
 
 import argparse
 import json
-from pathlib import Path
 
 import torch
 from transformers import AutoTokenizer, GPTNeoXForCausalLM
 
-ROOT = Path(__file__).parent
-MODELS = ROOT / "hf_cache"
-CACHE = ROOT / "activations"
-ROWS = ROOT / "results" / "lm_substrate.jsonl"
+from experiments import paths
+
+MODELS, CACHE = paths.MODELS, paths.ACTIVATIONS
+ROWS = paths.ROWS / "lm_substrate.jsonl"
 LAYER = 3  # of 6, the middle
 SLOTS = {
     "name": "Sarah John Mary David Anna Peter Emma James "

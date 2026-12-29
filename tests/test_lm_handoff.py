@@ -4,8 +4,8 @@ where hf_cache/ is missing, as on GitHub."""
 import pytest
 import torch
 
-import lm_handoff as hand
-import lm_substrate as sub
+from experiments.language_models import lm_handoff as hand
+from experiments.language_models import lm_substrate as sub
 
 needs_models = pytest.mark.skipif(
     not (sub.MODELS / "seed1" / "pytorch_model.bin").exists(), reason="no model weights"

@@ -1,12 +1,14 @@
-"""How many bits does the trained 4-float m carry? Needs model.pt."""
+"""How many bits does the trained 4-float m carry? Needs model.pt.
+
+uv run python -m experiments.shared_codes.effective_bits
+"""
 
 import math
 
 import torch
 import torch.nn.functional as F
 
-from receiver import all_messages
-from test_communication import load_models
+from experiments.shared_codes.receiver import all_messages, load_models
 
 torch.manual_seed(0)
 s, r = load_models()
