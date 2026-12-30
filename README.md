@@ -146,7 +146,7 @@ From Experiment 10 on, every prediction was committed before its run, and the gi
 You need [uv](https://docs.astral.sh/uv/). A GPU is not needed.
 
 ```bash
-git clone https://github.com/BhargavKumarNath/AI-communication.git && cd AI-communication
+git clone https://github.com/BhargavKumarNath/Synchra.git && cd Synchra
 uv sync
 ```
 
