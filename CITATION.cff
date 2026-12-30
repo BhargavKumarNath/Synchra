@@ -7,7 +7,7 @@ authors:
     given-names: "Bhargav Kumar"
 version: 1.0.0
 date-released: "2026-12-29"
-repository-code: "https://github.com/BhargavKumarNath/AI-communication"
+repository-code: "https://github.com/BhargavKumarNath/Synchra"
 license: MIT
 abstract: >-
   A listener with a language model and private context recovers an exact text from a speaker that
